@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran QRIS - DeKa Reload</title>
+    <title>Pembayaran - DeKa Reload</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@
             <p class="text-sm text-gray-400 font-medium tracking-wide">Memeriksa status pesanan...</p>
         </div>
 
-        <!-- CONTAINER UTAMA (Instruksi QRIS) -->
+        <!-- CONTAINER UTAMA (Instruksi Pembayaran) -->
         <main id="main-content" class="hidden p-4 space-y-5 flex-1 pb-24">
 
             <!-- Status Badge Banner -->
@@ -82,48 +82,85 @@
                 <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 mt-3 text-left flex items-start gap-2">
                     <i class="fas fa-exclamation-circle text-amber-400 text-sm mt-0.5"></i>
                     <p class="text-[11px] text-amber-200/90 leading-tight">
-                        Transfer <b>HARUS PERSIS</b> hingga 3 digit terakhir agar pembayaran otomatis terverifikasi!
+                        Transfer <b>HARUS PERSIS</b> hingga 3 digit terakhir agar pembayaran mudah terverifikasi!
                     </p>
                 </div>
             </div>
 
-            <!-- KOTAK QRIS DAN INSTRUKSI -->
-            <div id="instruksi-pembayaran" class="space-y-5 transition-all duration-500">
-                <div class="bg-gray-800/80 border border-gray-700/80 rounded-2xl p-5 flex flex-col items-center justify-center shadow-lg">
+            <!-- KOTAK QRIS GANGGUAN + TRANSFER MANUAL -->
+            <div id="instruksi-pembayaran" class="space-y-4 transition-all duration-500">
+                <div class="bg-gray-800/80 border border-red-500/40 rounded-2xl p-5 flex flex-col items-center justify-center shadow-lg">
                     <div class="flex items-center gap-2 mb-3">
-                        <i class="fas fa-qrcode text-blue-400 text-base"></i>
-                        <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wider">Scan QRIS All Payment</h3>
+                        <i class="fas fa-exclamation-triangle text-amber-400 text-base"></i>
+                        <h3 class="text-xs font-bold text-amber-300 uppercase tracking-wider">Info Pembayaran</h3>
                     </div>
                     
-                    <div class="bg-white p-3 rounded-2xl shadow-xl border-2 border-blue-500/40 my-1">
-                        <img id="gambar-qris" src="qris.jpg" alt="QRIS DeKa Reload" class="w-52 h-52 object-contain" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=DEKA_RELOAD_QRIS'">
+                    <div class="bg-white p-2.5 rounded-2xl shadow-xl border-2 border-red-500/40 my-1">
+                        <img id="gambar-qris" src="qris-gangguan.png" alt="QRIS Sedang Gangguan" class="w-56 h-56 object-contain rounded-xl">
                     </div>
 
-                    <p class="text-[10px] text-gray-400 text-center mt-3 max-w-[280px]">
-                        Mendukung GoPay, OVO, DANA, ShopeePay, BCA, BRI, Mandiri, & Seluruh e-Wallet / Mobile Banking.
+                    <p class="text-xs font-semibold text-amber-300 text-center mt-3">
+                        QRIS sedang gangguan. Silakan transfer langsung ke rekening / e-Wallet berikut:
                     </p>
                 </div>
 
-                <div class="bg-gray-800/40 border border-gray-700/60 rounded-2xl p-4 text-xs space-y-2.5">
-                    <h3 class="font-bold text-gray-200 text-xs border-b border-gray-700/60 pb-2 flex items-center gap-2">
-                        <i class="fas fa-mobile-alt text-blue-400"></i> Cara Bayar dari HP yang sama:
+                <!-- Daftar Rekening Tujuan -->
+                <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3 text-xs shadow-lg">
+                    <h3 class="font-bold text-gray-200 text-xs border-b border-gray-700 pb-2 flex items-center gap-2">
+                        <i class="fas fa-university text-blue-400"></i> Rekening & E-Wallet Tujuan
                     </h3>
-                    <div class="space-y-2 text-gray-300 text-[11px] leading-relaxed">
-                        <div class="flex items-start gap-2.5">
-                            <span class="bg-blue-600/20 text-blue-400 font-bold px-2 py-0.5 rounded text-[10px] border border-blue-500/20">1</span>
-                            <p><b>Screenshot</b> layar yang menampilkan QRIS di atas.</p>
+
+                    <!-- Kelompok Rekening a/n Muchtar Santoso -->
+                    <div class="bg-gray-900/80 border border-gray-700/80 rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-gray-400">BCA</p>
+                                <p class="font-mono font-bold text-sm text-white tracking-wide">6880669689</p>
+                            </div>
+                            <button type="button" onclick="salinRek('6880669689', this)" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] px-2.5 py-1.5 rounded-lg border border-blue-500/30 transition active:scale-95">
+                                <i class="far fa-copy mr-1"></i>Salin
+                            </button>
                         </div>
-                        <div class="flex items-start gap-2.5">
-                            <span class="bg-blue-600/20 text-blue-400 font-bold px-2 py-0.5 rounded text-[10px] border border-blue-500/20">2</span>
-                            <p>Buka aplikasi Bank atau E-Wallet pilihan Anda.</p>
+
+                        <div class="flex items-center justify-between border-t border-gray-800 pt-2.5">
+                            <div>
+                                <p class="text-[11px] text-gray-400">BRI</p>
+                                <p class="font-mono font-bold text-sm text-white tracking-wide">211301013300507</p>
+                            </div>
+                            <button type="button" onclick="salinRek('211301013300507', this)" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] px-2.5 py-1.5 rounded-lg border border-blue-500/30 transition active:scale-95">
+                                <i class="far fa-copy mr-1"></i>Salin
+                            </button>
                         </div>
-                        <div class="flex items-start gap-2.5">
-                            <span class="bg-blue-600/20 text-blue-400 font-bold px-2 py-0.5 rounded text-[10px] border border-blue-500/20">3</span>
-                            <p>Pilih menu <b>Scan / QRIS</b> lalu klik ikon <b>Galeri / Foto</b>.</p>
+
+                        <div class="flex items-center justify-between border-t border-gray-800 pt-2.5">
+                            <div>
+                                <p class="text-[11px] text-gray-400">GoPay / DANA</p>
+                                <p class="font-mono font-bold text-sm text-white tracking-wide">08811168230</p>
+                            </div>
+                            <button type="button" onclick="salinRek('08811168230', this)" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] px-2.5 py-1.5 rounded-lg border border-blue-500/30 transition active:scale-95">
+                                <i class="far fa-copy mr-1"></i>Salin
+                            </button>
                         </div>
-                        <div class="flex items-start gap-2.5">
-                            <span class="bg-blue-600/20 text-blue-400 font-bold px-2 py-0.5 rounded text-[10px] border border-blue-500/20">4</span>
-                            <p>Pilih foto hasil screenshot QRIS tadi dan masukkan nominal persis.</p>
+
+                        <div class="pt-1.5 border-t border-gray-800 text-[11px] text-emerald-400">
+                            a/n <em class="font-semibold not-italic underline">Muchtar Santoso</em>
+                        </div>
+                    </div>
+
+                    <!-- Kelompok Rekening a/n Dwi Khomariyah -->
+                    <div class="bg-gray-900/80 border border-gray-700/80 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-gray-400">ShopeePay</p>
+                                <p class="font-mono font-bold text-sm text-white tracking-wide">085313937386</p>
+                            </div>
+                            <button type="button" onclick="salinRek('085313937386', this)" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] px-2.5 py-1.5 rounded-lg border border-blue-500/30 transition active:scale-95">
+                                <i class="far fa-copy mr-1"></i>Salin
+                            </button>
+                        </div>
+
+                        <div class="pt-1.5 border-t border-gray-800 text-[11px] text-emerald-400">
+                            a/n <em class="font-semibold not-italic underline">Dwi Khomariyah</em>
                         </div>
                     </div>
                 </div>
@@ -326,6 +363,13 @@
             setTimeout(() => { teksSalin.innerText = 'Salin'; }, 2000);
         }
 
+        function salinRek(nomorRek, btn) {
+            navigator.clipboard.writeText(nomorRek);
+            const teksAsli = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check mr-1"></i>Tersalin';
+            setTimeout(() => { btn.innerHTML = teksAsli; }, 1500);
+        }
+
         function salinIdTrx() {
             navigator.clipboard.writeText(idTrx);
             alert("ID Transaksi disalin!");
@@ -370,32 +414,26 @@
                 // LOGIKA CERDAS: EKSTRAK SN LANGSUNG DARI JAVASCRIPT
                 // ========================================================
                 let finalSN = '-';
-                // Ambil data teks sumber (bisa dari kolom Keterangan atau SN)
                 let teksSumber = data.keterangan || data.sn || "";
 
                 if (teksSumber && teksSumber !== '#N/A' && teksSumber !== '-') {
-                    // Coba Pola 1: Mencari tulisan "SN: (kode_sn) Saldo" atau "hrg"
                     let match1 = teksSumber.match(/SN:\s*(.*?)\s*(?:Saldo|hrg)/i);
                     if (match1 && match1[1]) {
                         finalSN = match1[1].trim();
                     } else {
-                        // Coba Pola 2: Mengambil teks awal sebelum tulisan "Saldo" atau "hrg"
                         let match2 = teksSumber.match(/^(.*?)\s*(?:Saldo|hrg)/i);
                         if (match2 && match2[1]) {
                             finalSN = match2[1].trim();
                         } else {
-                            // Jika tidak masuk pola apapun, tapi datanya valid (bukan error)
                             if(data.sn && data.sn !== '#N/A' && data.sn !== '-') {
                                 finalSN = data.sn; 
                             } else {
-                                // Potong teks agar tidak kepanjangan di layar jika formatnya aneh
                                 finalSN = teksSumber.length > 30 ? teksSumber.substring(0, 30) + "..." : teksSumber;
                             }
                         }
                     }
                 }
                 
-                // Tampilkan SN ke layar detail
                 document.getElementById('detail-sn').innerText = finalSN;
                 // ========================================================
 
@@ -438,7 +476,6 @@
                     document.getElementById('struk-nomor').innerText = nomor;
                     document.getElementById('struk-id').innerText = idTrx;
                     
-                    // Masukkan hasil ekstrak SN tadi ke dalam Struk!
                     document.getElementById('struk-sn').innerText = finalSN;
                     document.getElementById('struk-total').innerText = formatRupiah(totalUnik);
 
