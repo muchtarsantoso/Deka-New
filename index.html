@@ -224,6 +224,7 @@
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
 
         function formatRupiah(angka) {
+            if (Number(angka) === 0) return 'Gratis';
             return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
@@ -360,19 +361,18 @@
                     </div>`;
             }
         }
+
         // ==========================================
         // FITUR BANNER SLIDER OTOMATIS
         // ==========================================
         const carouselInner = document.getElementById('carousel-inner');
         const dots = document.querySelectorAll('.dot-indicator');
         let currentSlide = 0;
-        const totalSlides = 2; // Sesuai jumlah banner
+        const totalSlides = 2;
 
         function updateCarousel() {
-            // Menggeser posisi banner
             carouselInner.style.transform = `translateX(-${currentSlide * 100}%)`;
             
-            // Update warna indikator titik
             dots.forEach((dot, index) => {
                 if(index === currentSlide) {
                     dot.classList.remove('bg-white/30');
@@ -384,7 +384,6 @@
             });
         }
 
-        // Jalankan otomatis setiap 3.5 detik (3500 milidetik)
         setInterval(() => {
             currentSlide = (currentSlide + 1) % totalSlides;
             updateCarousel();
