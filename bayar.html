@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran QRIS - DeKa Reload</title>
+    <title>Detail Transaksi - DeKa Reload</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -56,7 +56,7 @@
             <p class="text-sm text-gray-400 font-medium tracking-wide">Memeriksa status pesanan...</p>
         </div>
 
-        <!-- CONTAINER UTAMA (Instruksi Pembayaran QRIS Dinamis) -->
+        <!-- CONTAINER UTAMA -->
         <main id="main-content" class="hidden p-4 space-y-5 flex-1 pb-24">
 
             <!-- Status Badge Banner -->
@@ -125,12 +125,10 @@
                         <i class="far fa-clock mr-1"></i>Berlaku hingga: <span id="nilai-expired-qris">-</span>
                     </p>
 
-                    <!-- Tombol Simpan Gambar QRIS -->
                     <button type="button" id="btn-download-qris" onclick="downloadQris()" class="mt-3.5 w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-2.5 px-4 rounded-xl transition shadow flex items-center justify-center gap-2 active:scale-95">
                         <i class="fas fa-download"></i> Simpan Gambar QRIS
                     </button>
 
-                    <!-- Panduan Singkat -->
                     <div class="w-full bg-gray-900/80 border border-gray-700/80 rounded-xl p-3 mt-4 text-[11px] text-gray-300 space-y-1.5">
                         <p class="font-bold text-gray-200"><i class="fas fa-info-circle text-blue-400 mr-1"></i> Cara Bayar:</p>
                         <p>1. Buka aplikasi <b>GoPay, DANA, OVO, ShopeePay, LinkAja</b>, atau <b>Mobile Banking</b> (BCA, BRI, Mandiri, BNI, dll).</p>
@@ -218,7 +216,6 @@
                             <span class="font-bold text-gray-800 font-mono" id="struk-nomor">-</span>
                         </div>
                         
-                        <!-- KETERANGAN KHUSUS TOKEN PLN BOLD -->
                         <div id="blok-keterangan" class="hidden flex-col items-center bg-blue-50 border border-blue-200 p-3 rounded-lg my-2 text-center">
                             <span class="text-[10px] text-blue-500 uppercase font-bold tracking-wider mb-1">TOKEN PLN</span>
                             <span class="font-extrabold text-gray-900 font-mono text-lg leading-tight break-all" id="struk-keterangan">-</span>
@@ -307,6 +304,7 @@
         const produk = urlParams.get('produk') || '-';
         const nomor = urlParams.get('nomor') || '-';
         let nominalBayar = parseInt(urlParams.get('total_unik')) || 0;
+        const isOrderGratis = (urlParams.get('gratis') === '1' || nominalBayar === 0);
         const providerUrl = urlParams.get('provider') || '';
         
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
@@ -315,6 +313,7 @@
         let currentQrImageUrl = "";
 
         function formatRupiah(angka) {
+            if (Number(angka) === 0) return 'Gratis';
             return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
@@ -327,6 +326,12 @@
         
         let namaProvider = providerUrl !== '' ? decodeURIComponent(providerUrl) : '-';
         document.getElementById('detail-provider').innerText = namaProvider;
+
+        // Jika order gratis, sembunyikan kotak QRIS sejak awal
+        if (isOrderGratis) {
+            document.getElementById('instruksi-pembayaran').classList.add('hidden');
+            document.getElementById('card-nominal-transfer').classList.add('hidden');
+        }
 
         function salinNominal() {
             navigator.clipboard.writeText(nominalBayar.toString());
@@ -342,6 +347,8 @@
 
         // --- RENDER QRIS DINAMIS INDOAPI ---
         function renderQrisDinamis(qrisString, qrImage, invoiceId, expiredAt) {
+            if (isOrderGratis || nominalBayar === 0) return;
+
             if (invoiceId) {
                 const elInv = document.getElementById('teks-invoice-qris');
                 elInv.innerText = invoiceId;
@@ -414,28 +421,30 @@
         }
 
         // Cek cache instan dari transaksi.html
-        try {
-            const cachedRaw = sessionStorage.getItem('qris_data_' + idTrx);
-            if (cachedRaw) {
-                const cachedObj = JSON.parse(cachedRaw);
-                renderQrisDinamis(cachedObj.qris_string, cachedObj.qr_image, cachedObj.invoice, cachedObj.expired_at);
-            }
-        } catch (eCache) {}
+        if (!isOrderGratis) {
+            try {
+                const cachedRaw = sessionStorage.getItem('qris_data_' + idTrx);
+                if (cachedRaw) {
+                    const cachedObj = JSON.parse(cachedRaw);
+                    renderQrisDinamis(cachedObj.qris_string, cachedObj.qr_image, cachedObj.invoice, cachedObj.expired_at);
+                }
+            } catch (eCache) {}
+        }
 
         let statusInterval;
         async function cekStatusTransaksi() {
             try {
                 let res = await fetch(`${webAppUrl}?action=getProducts&sub_action=cekStatus&id_trx=${idTrx}`);
                 let data = await res.json();
-                let statusInfo = data.status ? data.status.toUpperCase() : "MENUNGGU PEMBAYARAN";
+                let statusInfo = data.status ? data.status.toUpperCase() : (isOrderGratis ? "PROSES" : "MENUNGGU PEMBAYARAN");
 
-                if (data.total_bayar && Number(data.total_bayar) > 0) {
-                    nominalBayar = Number(data.total_bayar);
+                if (data.total_bayar !== undefined && data.total_bayar !== null) {
+                    nominalBayar = Number(data.total_bayar) || 0;
                     document.getElementById('nominal-tf').innerText = formatRupiah(nominalBayar);
                     document.getElementById('detail-total-akhir').innerText = formatRupiah(nominalBayar);
                 }
 
-                if (data.qris_string || data.qr_image) {
+                if (nominalBayar > 0 && (data.qris_string || data.qr_image)) {
                     renderQrisDinamis(data.qris_string, data.qr_image, data.invoice, data.expired_at);
                 }
 
@@ -491,7 +500,7 @@
                 
                 document.getElementById('detail-sn').innerText = finalSN;
 
-                if (statusInfo === 'PROSES' || statusInfo === 'DIPROSES') {
+                if (statusInfo === 'PROSES' || statusInfo === 'DIPROSES' || (isOrderGratis && statusInfo !== 'SUKSES' && statusInfo !== 'SUCCESS' && statusInfo !== 'GAGAL' && statusInfo !== 'FAILED')) {
                     if(boxQris) boxQris.classList.add('hidden');
                     if(cardNominal) cardNominal.classList.add('hidden');
                     
