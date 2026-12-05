@@ -58,9 +58,9 @@
                 <!-- CONTAINER TAB KATEGORI -->
                 <div id="kategori-container" class="flex gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar"></div>
 
-                <!-- Grid Produk -->
-                <div class="grid grid-cols-2 gap-3" id="daftar-produk">
-                    <div class="col-span-2 text-center text-gray-400 py-6">Sedang mengambil produk dari Google Sheets...</div>
+                <!-- List Produk 1 Kolom (Rata Kiri) -->
+                <div class="grid grid-cols-1 gap-3" id="daftar-produk">
+                    <div class="col-span-1 text-center text-gray-400 py-6">Sedang mengambil produk dari Google Sheets...</div>
                 </div>
             </div>
 
@@ -72,10 +72,10 @@
                 </div>
                 <div id="metode-qris" class="bg-gray-800 border-2 border-blue-500 rounded-xl p-4 flex justify-between items-center cursor-pointer transition">
                     <div class="flex items-center gap-3 pointer-events-none">
-                        <i class="fas fa-qrcode text-2xl text-blue-400"></i>
+                        <i id="ikon-pembayaran" class="fas fa-qrcode text-2xl text-blue-400"></i>
                         <div>
-                            <h4 class="font-bold text-sm">QRIS All Payment (Otomatis)</h4>
-                            <p class="text-xs text-gray-400">Nominal pas tanpa biaya admin</p>
+                            <h4 id="judul-pembayaran" class="font-bold text-sm">QRIS All Payment (Otomatis)</h4>
+                            <p id="subjudul-pembayaran" class="text-xs text-gray-400">Nominal pas tanpa biaya admin</p>
                         </div>
                     </div>
                     <div id="radio-qris" class="w-5 h-5 rounded-full border-2 border-blue-500 bg-blue-500 flex items-center justify-center pointer-events-none transition">
@@ -171,6 +171,7 @@
         });
 
         function formatRupiah(angka) {
+            if (Number(angka) === 0) return 'Gratis';
             return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
@@ -214,7 +215,7 @@
                 semuaProduk = await response.json();
             
                 if (semuaProduk.length === 0) {
-                    daftarProduk.innerHTML = `<div class="col-span-2 text-center text-gray-400 py-6">Tidak ada produk ${providerTarget} yang aktif.</div>`;
+                    daftarProduk.innerHTML = `<div class="col-span-1 text-center text-gray-400 py-6">Tidak ada produk ${providerTarget} yang aktif.</div>`;
                     return;
                 }
 
@@ -232,7 +233,7 @@
 
             } catch (error) {
                 console.error('Error:', error);
-                daftarProduk.innerHTML = '<div class="col-span-2 text-center text-red-400 py-6">Gagal memuat produk dari server.</div>';
+                daftarProduk.innerHTML = '<div class="col-span-1 text-center text-red-400 py-6">Gagal memuat produk dari server.</div>';
             }
         }
 
@@ -267,10 +268,27 @@
             });
         }
 
+        function updateInfoMetodeBayar(harga) {
+            const ikonBayar = document.getElementById('ikon-pembayaran');
+            const judulBayar = document.getElementById('judul-pembayaran');
+            const subjudulBayar = document.getElementById('subjudul-pembayaran');
+
+            if (Number(harga) === 0) {
+                ikonBayar.className = 'fas fa-bolt text-2xl text-emerald-400';
+                judulBayar.innerText = 'Layanan Gratis (Langsung Diproses)';
+                subjudulBayar.innerText = 'Tanpa pembayaran QRIS, otomatis diproses setelah klik Pesan';
+            } else {
+                ikonBayar.className = 'fas fa-qrcode text-2xl text-blue-400';
+                judulBayar.innerText = 'QRIS All Payment (Otomatis)';
+                subjudulBayar.innerText = 'Nominal pas tanpa biaya admin';
+            }
+        }
+
         function tampilkanProduk(kategoriAktif) {
             produkTerpilih = null;
             hargaTerpilih = 0;
             teksTotalHarga.innerText = '-';
+            updateInfoMetodeBayar(1);
             cekKelengkapan();
 
             produkSaatIni = kategoriAktif === 'Semua' 
@@ -284,22 +302,23 @@
             daftarProduk.innerHTML = '';
 
             if (produkSaatIni.length === 0) {
-                daftarProduk.innerHTML = '<div class="col-span-2 text-center text-gray-400 py-6">Tidak ada produk di kategori ini.</div>';
+                daftarProduk.innerHTML = '<div class="col-span-1 text-center text-gray-400 py-6">Tidak ada produk di kategori ini.</div>';
                 return;
             }
 
             produkSaatIni.forEach(p => {
                 const isSelected = produkTerpilih && produkTerpilih.kode === p.kode;
+                const isGratis = Number(p.harga) === 0;
                 
                 const colClass = isSelected 
-                    ? "col-span-2 bg-blue-600 border-blue-400 shadow-lg shadow-blue-900/50 scale-[1.02]" 
+                    ? "col-span-1 bg-blue-600 border-blue-400 shadow-lg shadow-blue-900/50 scale-[1.01]" 
                     : "col-span-1 bg-gray-800 border-gray-700 hover:border-gray-500 hover:bg-gray-700/80";
 
                 let detailHtml = '';
                 
                 if (isSelected) {
                     detailHtml = `
-                        <div class="mt-4 pt-3 border-t border-blue-400/40 text-xs space-y-2.5 text-blue-50 transition-all duration-300">
+                        <div class="mt-4 pt-3 border-t border-blue-400/40 text-xs space-y-2.5 text-blue-50 text-left transition-all duration-300">
                             <div class="flex flex-col gap-0.5">
                                 <span class="text-[10px] text-blue-300 uppercase font-bold tracking-wider">Kategori</span>
                                 <span class="font-semibold bg-blue-700/50 px-2 py-1 rounded w-fit">${p.kategori}</span>
@@ -316,25 +335,30 @@
                     `;
                 }
 
+                const hargaClass = isSelected
+                    ? 'text-blue-200'
+                    : (isGratis ? 'text-emerald-400' : 'text-blue-400');
+
                 const divProduk = document.createElement('div');
-                divProduk.className = `border rounded-xl p-3.5 cursor-pointer transition-all duration-300 ease-out flex flex-col justify-between ${colClass}`;
+                divProduk.className = `w-full border rounded-xl p-3.5 cursor-pointer transition-all duration-300 ease-out flex flex-col justify-between text-left ${colClass}`;
                 
                 divProduk.onclick = () => {
                     produkTerpilih = p;
                     kodeProdukTerpilih = p.kode;
                     namaProdukTerpilih = p.nama;
-                    hargaTerpilih = parseInt(p.harga);
+                    hargaTerpilih = parseInt(p.harga) || 0;
                     teksTotalHarga.innerText = formatRupiah(hargaTerpilih);
+                    updateInfoMetodeBayar(hargaTerpilih);
                     
                     cekKelengkapan();
                     renderGrid();
                 };
 
                 divProduk.innerHTML = `
-                    <div>
-                        <h4 class="font-bold text-sm ${isSelected ? 'text-white' : 'text-gray-200'} leading-tight mb-2">${p.nama}</h4>
+                    <div class="w-full">
+                        <h4 class="font-bold text-sm ${isSelected ? 'text-white' : 'text-gray-200'} leading-snug mb-1.5">${p.nama}</h4>
                     </div>
-                    <p class="${isSelected ? 'text-blue-200' : 'text-blue-400'} font-extrabold text-[15px]">${formatRupiah(p.harga)}</p>
+                    <p class="${hargaClass} font-extrabold text-[15px]">${formatRupiah(p.harga)}</p>
                     ${detailHtml}
                 `;
 
@@ -345,7 +369,7 @@
         ambilProduk();
 
         function cekKelengkapan() {
-            if (inputNomor.value.length >= 5 && hargaTerpilih > 0 && pembayaranTerpilih) {
+            if (inputNomor.value.length >= 5 && produkTerpilih !== null && hargaTerpilih >= 0 && pembayaranTerpilih) {
                 tombolPesan.classList.remove('opacity-50', 'cursor-not-allowed');
             } else {
                 tombolPesan.classList.add('opacity-50', 'cursor-not-allowed');
@@ -472,15 +496,18 @@
             }
         }
 
-        // KLIK TOMBOL PESAN SEKARANG (NOMINAL BULAT TANPA KODE UNIK)
+        // KLIK TOMBOL PESAN SEKARANG (NOMINAL BULAT ATAU GRATIS AUTO-PROSES)
         tombolPesan.addEventListener('click', async function() {
             if (!this.classList.contains('cursor-not-allowed')) {
                 let nomorTujuan = inputNomor.value;
                 let idTrx = Math.random().toString(36).substring(2, 10).toUpperCase();
                 let nominalBulat = hargaTerpilih;
+                let isGratis = (nominalBulat === 0);
 
                 tombolPesan.disabled = true;
-                tombolPesan.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membuat QRIS...';
+                tombolPesan.innerHTML = isGratis
+                    ? '<i class="fas fa-spinner fa-spin"></i> Memproses...'
+                    : '<i class="fas fa-spinner fa-spin"></i> Membuat QRIS...';
 
                 try {
                     let urlKirim = `${webAppUrl}?action=addTransaction&id_trx=${idTrx}&kode_produk=${encodeURIComponent(kodeProdukTerpilih)}&nama_produk=${encodeURIComponent(namaProdukTerpilih)}&no_hp=${encodeURIComponent(nomorTujuan)}&total_bayar=${nominalBulat}&total_unik=${nominalBulat}`;
@@ -489,18 +516,20 @@
                     let resJson = await resp.json();
 
                     if (resJson && resJson.status === "error") {
-                        alert("Gagal membuat QRIS: " + (resJson.message || "Terjadi kesalahan pada IndoApi."));
+                        alert("Gagal memproses pesanan: " + (resJson.message || "Terjadi kesalahan pada server."));
                         tombolPesan.disabled = false;
                         tombolPesan.innerHTML = '<i class="fas fa-shopping-bag"></i> Pesan Sekarang!';
                         return;
                     }
 
-                    // Simpan QRIS ke sessionStorage agar tampil instan di halaman bayar.html
-                    try {
-                        sessionStorage.setItem('qris_data_' + idTrx, JSON.stringify(resJson));
-                    } catch (eStore) {}
+                    // Simpan QRIS ke sessionStorage hanya untuk order berbayar
+                    if (!isGratis && !resJson.is_free) {
+                        try {
+                            sessionStorage.setItem('qris_data_' + idTrx, JSON.stringify(resJson));
+                        } catch (eStore) {}
+                    }
 
-                    let paramBayar = `id_trx=${idTrx}&produk=${encodeURIComponent(namaProdukTerpilih)}&nomor=${encodeURIComponent(nomorTujuan)}&total_unik=${nominalBulat}&provider=${encodeURIComponent(providerTarget)}`;
+                    let paramBayar = `id_trx=${idTrx}&produk=${encodeURIComponent(namaProdukTerpilih)}&nomor=${encodeURIComponent(nomorTujuan)}&total_unik=${nominalBulat}&provider=${encodeURIComponent(providerTarget)}${isGratis ? '&gratis=1' : ''}`;
                     window.location.href = `bayar.html?${paramBayar}`;
 
                 } catch (err) {
