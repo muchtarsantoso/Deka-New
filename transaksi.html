@@ -6,539 +6,577 @@
     <title>Transaksi - DeKa Reload</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Poppins', sans-serif; }
         ::-webkit-scrollbar { display: none; }
-        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+        /* Animasi halus buka-tutup detail produk (tinggi natural tanpa lompat) */
+        .detail-accordion {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        .detail-accordion.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .detail-accordion-inner {
+            overflow: hidden;
+        }
+        .produk-card {
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+        }
     </style>
 </head>
 <body class="bg-gray-900 text-white flex justify-center">
 
-    <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-24">
-        
+    <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-36">
+
         <!-- Header -->
-        <header class="flex items-center p-4 sticky top-0 bg-gray-900 z-50 border-b border-gray-800">
-            <a href="index.html" class="text-gray-400 hover:text-white mr-4 transition">
-                <i class="fas fa-arrow-left text-xl"></i>
-            </a>
-            <h1 id="judul-header" class="font-bold text-lg">Isi Produk</h1>
+        <header class="p-4 flex items-center justify-between bg-gray-900/95 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 flex items-center justify-center text-gray-300 hover:text-white transition active:scale-90 flex-shrink-0">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </a>
+                <div class="flex items-center gap-2 min-w-0">
+                    <h1 id="judul-header" class="font-bold text-base truncate">Isi Produk</h1>
+                    <span id="badge-admin-trx" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-1.5 py-0.5 rounded uppercase flex-shrink-0">Admin</span>
+                </div>
+            </div>
+            <span id="indikator-sync" class="hidden text-[10px] text-blue-400 items-center gap-1">
+                <i class="fas fa-sync-alt fa-spin"></i>
+            </span>
         </header>
 
-        <!-- Info Provider Dinamis -->
-        <div class="p-4 flex items-center gap-4 bg-gray-800 border-b border-gray-700">
-            <div id="badge-logo" class="w-16 h-16 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center shadow-lg overflow-hidden">
-                <i class="fas fa-spinner fa-spin text-gray-400"></i>
-            </div>
-            <div>
-                <h2 id="nama-provider" class="font-bold text-xl">Memuat...</h2>
-                <p class="text-xs text-gray-400"><i class="fas fa-bolt text-yellow-400"></i> Proses Otomatis 24/7</p>
-            </div>
-        </div>
-
-        <main class="p-4 space-y-6">
-            <!-- Langkah 1: Nomor HP -->
-            <div>
-                <div class="flex items-center gap-2 mb-3">
-                    <div class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold">1</div>
-                    <h3 class="font-bold">Masukkan Nomor / ID Tujuan</h3>
+        <!-- Banner Info Provider -->
+        <section class="px-4 pt-4">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5 flex items-center gap-3.5 shadow-lg">
+                <div class="w-12 h-12 rounded-xl bg-gray-900 border border-gray-700 overflow-hidden flex items-center justify-center flex-shrink-0">
+                    <img id="img-provider" src="logo.png" alt="Provider" class="w-full h-full object-cover">
                 </div>
-                <label class="text-xs text-gray-400 mb-1 block">Nomor Tujuan *</label>
-                <input type="text" inputmode="numeric" id="input-nomor" placeholder="08xxxxxxxxxx" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white focus:outline-none focus:border-blue-500 transition">
-            </div>
-
-            <!-- Langkah 2: Pilih Nominal & Filter Kategori -->
-            <div>
-                <div class="flex items-center gap-2 mb-3">
-                    <div class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold">2</div>
-                    <h3 class="font-bold">Pilih Nominal / Paket</h3>
-                </div>
-
-                <!-- CONTAINER TAB KATEGORI -->
-                <div id="kategori-container" class="flex gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar"></div>
-
-                <!-- List Produk 1 Kolom (Rata Kiri) -->
-                <div class="grid grid-cols-1 gap-3" id="daftar-produk">
-                    <div class="col-span-1 text-center text-gray-400 py-6">Sedang mengambil produk dari Google Sheets...</div>
+                <div class="min-w-0">
+                    <h2 id="nama-provider-card" class="font-bold text-base text-white truncate">-</h2>
+                    <p class="text-xs text-blue-400 flex items-center gap-1.5 mt-0.5">
+                        <i class="fas fa-bolt text-amber-400"></i> Proses Otomatis 24/7
+                    </p>
                 </div>
             </div>
+        </section>
 
-            <!-- Langkah 3: Pilih Pembayaran -->
-            <div>
-                <div class="flex items-center gap-2 mb-3">
-                    <div class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold">3</div>
-                    <h3 class="font-bold">Pilih Pembayaran</h3>
+        <!-- Step 1: Input Nomor Tujuan -->
+        <section class="px-4 pt-4">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-lg">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">1</span>
+                    <h3 id="judul-step-1" class="font-bold text-sm text-white">Masukkan Nomor / ID Tujuan</h3>
                 </div>
-                <div id="metode-qris" class="bg-gray-800 border-2 border-blue-500 rounded-xl p-4 flex justify-between items-center cursor-pointer transition">
-                    <div class="flex items-center gap-3 pointer-events-none">
-                        <i id="ikon-pembayaran" class="fas fa-qrcode text-2xl text-blue-400"></i>
-                        <div>
-                            <h4 id="judul-pembayaran" class="font-bold text-sm">QRIS All Payment (Otomatis)</h4>
-                            <p id="subjudul-pembayaran" class="text-xs text-gray-400">Nominal pas tanpa biaya admin</p>
+
+                <label id="label-nomor" class="block text-[11px] text-gray-400 mb-1.5">Nomor Tujuan <span class="text-red-400">*</span></label>
+                <div class="relative flex items-center">
+                    <input type="text" id="input-nomor" inputmode="numeric" oninput="validasiForm()" placeholder="081xxxxxxxxx" class="w-full bg-gray-900 border border-gray-600 rounded-xl py-3 pl-3.5 pr-20 text-sm font-semibold text-white tracking-wide focus:outline-none focus:border-blue-500 transition">
+                    <div class="absolute right-2 flex items-center gap-1">
+                        <button type="button" id="btn-clear-nomor" onclick="hapusNomor()" class="hidden w-7 h-7 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white flex items-center justify-center text-xs transition" title="Hapus">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button type="button" onclick="tempelNomor()" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 text-[10px] font-bold transition">
+                            Tempel
+                        </button>
+                    </div>
+                </div>
+                <p id="hint-nomor" class="text-[10px] text-gray-400 mt-1.5 hidden"></p>
+            </div>
+        </section>
+
+        <!-- Step 2: Pilih Nominal / Paket -->
+        <section class="px-4 pt-4">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">2</span>
+                        <h3 class="font-bold text-sm text-white">Pilih Nominal / Paket</h3>
+                    </div>
+                    <span id="jumlah-produk-badge" class="text-[10px] text-gray-400 font-medium"></span>
+                </div>
+
+                <!-- Filter Kategori Horizontal -->
+                <div id="filter-kategori" class="flex gap-2 overflow-x-auto pb-2.5 mb-2"></div>
+
+                <!-- Daftar Produk 1 Kolom -->
+                <div id="daftar-produk" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- Step 3: Pilih Pembayaran -->
+        <section class="px-4 pt-4">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-lg">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">3</span>
+                    <h3 class="font-bold text-sm text-white">Pilih Pembayaran</h3>
+                </div>
+
+                <div class="bg-blue-950/40 border-2 border-blue-500 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-qrcode text-gray-900 text-xl"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-xs text-white truncate">QRIS All Payment (Otomatis)</h4>
+                            <p class="text-[10px] text-blue-300 mt-0.5 truncate">Nominal pas tanpa biaya admin</p>
                         </div>
                     </div>
-                    <div id="radio-qris" class="w-5 h-5 rounded-full border-2 border-blue-500 bg-blue-500 flex items-center justify-center pointer-events-none transition">
-                        <i class="fas fa-check text-[10px] text-white"></i>
+                    <div class="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0 text-[10px]">
+                        <i class="fas fa-check"></i>
                     </div>
                 </div>
             </div>
-        </main>
+        </section>
 
-        <!-- Tombol Checkout Bawah -->
-        <div class="fixed bottom-12 w-full max-w-md bg-gray-900 border-t border-gray-800 p-4 flex justify-between items-center z-40">
-            <div>
-                <p class="text-xs text-gray-400 mb-1">Total Harga</p>
-                <p id="total-harga-teks" class="font-bold text-lg text-blue-400">-</p>
+        <!-- Sticky Checkout Bar -->
+        <div class="fixed bottom-14 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 px-4 py-3 flex items-center justify-between gap-3 z-40">
+            <div class="min-w-0">
+                <p class="text-[11px] text-gray-400">Total Harga</p>
+                <p id="total-harga-display" class="font-bold text-base text-white truncate">-</p>
             </div>
-            <button id="tombol-pesan" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full transition shadow-lg flex items-center gap-2 opacity-50 cursor-not-allowed">
-                <i class="fas fa-shopping-bag"></i> Pesan Sekarang!
+            <button id="btn-pesan" onclick="prosesPesanSekarang()" disabled class="bg-gray-700 text-gray-400 font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg cursor-not-allowed flex-shrink-0">
+                <i class="fas fa-shopping-bag"></i>
+                <span>Pesan Sekarang!</span>
             </button>
         </div>
 
         <!-- Bottom Navigation Bar -->
-        <nav class="fixed bottom-0 w-full max-w-md bg-gray-900/90 backdrop-blur-md border-t border-gray-800 p-2 flex justify-around items-center z-50">
-            <a href="index.html" class="flex flex-col items-center gap-1 text-gray-500 hover:text-gray-300">
+        <nav class="fixed bottom-0 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 p-2 flex justify-around items-center z-50">
+            <a href="index.html" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white transition">
                 <i class="fas fa-home text-lg"></i>
                 <span class="text-[10px] font-medium">Beranda</span>
             </a>
-            <button onclick="bukaRiwayat()" class="flex flex-col items-center gap-1 text-blue-500 transition">
+            <a href="index.html" class="flex flex-col items-center gap-1 text-blue-500">
                 <i class="fas fa-history text-lg"></i>
                 <span class="text-[10px] font-medium">Riwayat Transaksi</span>
-            </button>
+            </a>
         </nav>
-
-        <!-- MODAL RIWAYAT TRANSAKSI -->
-        <div id="modal-riwayat" class="fixed inset-0 bg-gray-900 z-[60] flex-col hidden transition-opacity duration-300">
-            <header class="flex items-center justify-between p-4 sticky top-0 bg-gray-900 border-b border-gray-800 shadow-md">
-                <div class="flex items-center gap-3">
-                    <button onclick="tutupRiwayat()" class="text-gray-400 hover:text-white active:scale-90 transition">
-                        <i class="fas fa-arrow-left text-xl"></i>
-                    </button>
-                    <h1 class="font-bold text-lg">Riwayat Transaksi</h1>
-                </div>
-            </header>
-            <div id="list-riwayat" class="flex-1 overflow-y-auto p-3 space-y-2 pb-10 bg-gray-900"></div>
-        </div>
-
-        <!-- MODAL PASSWORD VERIFIKASI -->
-        <div id="modal-password" class="fixed inset-0 bg-gray-900/95 z-[70] hidden flex-col items-center justify-center p-4 backdrop-blur-sm transition-opacity">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative">
-                <button onclick="tutupPassword()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-                <div class="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-500/30">
-                    <i class="fas fa-lock text-2xl text-blue-400"></i>
-                </div>
-                <h3 class="font-bold text-lg text-white mb-1">Verifikasi Keamanan</h3>
-                <p class="text-[11px] text-gray-400 mb-4 leading-relaxed">Demi privasi, masukkan <b class="text-blue-400">3 Angka yang disensor</b> dari nomor tujuan untuk membuka halaman ini.</p>
-                <div class="bg-gray-900 p-3 rounded-xl border border-gray-700 mb-5 font-mono text-sm text-gray-300 flex items-center justify-center gap-2" id="teks-petunjuk-password"></div>
-                <input type="number" id="input-password" class="w-full bg-gray-900 border border-gray-600 text-center text-2xl font-bold text-white rounded-xl p-3 mb-2 focus:outline-none focus:border-blue-500 tracking-[0.5em]" placeholder="•••" maxlength="3" oninput="if(this.value.length > 3) this.value = this.value.slice(0,3);">
-                <p id="error-password" class="text-[11px] text-red-400 font-bold h-4 mb-3"></p>
-                <button onclick="cekPassword()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg active:scale-95">Buka Transaksi</button>
-            </div>
-        </div>
 
     </div>
 
-    <!-- SCRIPT LOGIKA TRANSAKSI -->
     <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        const providerTarget = urlParams.get('provider') || 'Telkomsel';
-
-        const judulHeader = document.getElementById('judul-header');
-        const namaProvider = document.getElementById('nama-provider');
-        const badgeLogo = document.getElementById('badge-logo');
-        const inputNomor = document.getElementById('input-nomor');
-        const teksTotalHarga = document.getElementById('total-harga-teks');
-        const tombolPesan = document.getElementById('tombol-pesan');
-        const kategoriContainer = document.getElementById('kategori-container');
-        const daftarProduk = document.getElementById('daftar-produk');
-
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+        const ADMIN_TOKEN_KEY = "deka_admin_session_token";
+        const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
+        const IS_DISKON_VERSION = true; // deka-new: Otomatis Diskon (&diskon=ya)
 
-        let semuaProduk = [];
-        let produkSaatIni = [];
-        
+        const urlParams = new URLSearchParams(window.location.search);
+        const providerParam = (urlParams.get("provider") || "Telkomsel").trim();
+
+        let semuaProdukProvider = [];
+        let kategoriAktif = "Semua";
         let produkTerpilih = null;
-        let kodeProdukTerpilih = '';
-        let namaProdukTerpilih = '';
-        let hargaTerpilih = 0;
-        let pembayaranTerpilih = true;
 
-        // SANITASI NOMOR HP
-        inputNomor.addEventListener('input', function() {
-            this.value = this.value.replace(/[^0-9]/g, '');
-            cekKelengkapan();
-        });
+        const PROVIDER_META = [
+            { key: "telkomsel", label: "Telkomsel", img: "https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t", placeholder: "0812xxxxxxxx" },
+            { key: "indosat", label: "Indosat", img: "https://lh3.googleusercontent.com/d/1WJ7ZccDWmHxvHV5ZFxxdLXEqITYYR3zf", placeholder: "0857xxxxxxxx" },
+            { key: "by.u", label: "By.U", img: "https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd", placeholder: "0851xxxxxxxx" },
+            { key: "byu", label: "By.U", img: "https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd", placeholder: "0851xxxxxxxx" },
+            { key: "xl", label: "XL", img: "https://lh3.googleusercontent.com/d/1CWc5DlujKGcijDWRzNKRsgdByemL6JuO", placeholder: "0817xxxxxxxx" },
+            { key: "axis", label: "AXIS", img: "https://lh3.googleusercontent.com/d/1IrFIrT35QEJx6NPsHdsSnbDkjFHS5R83", placeholder: "0838xxxxxxxx" },
+            { key: "tri", label: "Tri", img: "https://lh3.googleusercontent.com/d/1xLOcIFwS-E5cpw7TxRGlouV7cOZqUHC8", placeholder: "0896xxxxxxxx" },
+            { key: "smartfren", label: "Smartfren", img: "https://lh3.googleusercontent.com/d/1cWa6gihDQaBJYNfjFdnOujiIweoeZp2l", placeholder: "0881xxxxxxxx" },
+            { key: "pln", label: "Token PLN", img: "https://lh3.googleusercontent.com/d/1tyTu0mvaYjKG1ZgPF750mOBAKM6qpHzS", placeholder: "Masukkan ID Pelanggan / No. Meter PLN" },
+            { key: "wallet", label: "Top Up E-Wallet", img: "https://lh3.googleusercontent.com/d/15ja1tqi18l__WEiSYn8VB-D8SDeWeauo", placeholder: "08xxxxxxxxxx (Nomor Akun E-Wallet)" }
+        ];
+
+        function isAdminLoggedIn() {
+            return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim() !== "";
+        }
 
         function formatRupiah(angka) {
-            if (Number(angka) === 0) return 'Gratis';
-            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const num = Math.round(Number(angka) || 0);
+            if (num === 0) return "Gratis";
+            return "Rp " + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
 
-        function aturTampilanProvider(p) {
-            judulHeader.innerText = "Isi " + p;
-            namaProvider.innerText = p;
+        function escapeHtml(str) {
+            return (str || "").toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
 
-            let namaLower = p.toLowerCase();
-            let imgSrc = "";
-            
-            if (namaLower.includes('telkomsel')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t";
-            } else if (namaLower.includes('indosat')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/1WJ7ZccDWmHxvHV5ZFxxdLXEqITYYR3zf";
-            } else if (namaLower.includes('by.u') || namaLower.includes('byu')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd";
-            } else if (namaLower.includes('xl')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/1CWc5DlujKGcijDWRzNKRsgdByemL6JuO";
-            } else if (namaLower.includes('axis')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/1IrFIrT35QEJx6NPsHdsSnbDkjFHS5R83";
-            } else if (namaLower.includes('tri') || namaLower === '3') {
-                imgSrc = "https://lh3.googleusercontent.com/d/1xLOcIFwS-E5cpw7TxRGlouV7cOZqUHC8";
-            } else if (namaLower.includes('smartfren')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/1cWa6gihDQaBJYNfjFdnOujiIweoeZp2l";
-            } else if (namaLower.includes('pln') || namaLower.includes('token')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/1tyTu0mvaYjKG1ZgPF750mOBAKM6qpHzS";
-            } else if (namaLower.includes('wallet') || namaLower.includes('dana') || namaLower.includes('ovo')) {
-                imgSrc = "https://lh3.googleusercontent.com/d/15ja1tqi18l__WEiSYn8VB-D8SDeWeauo";
-            } else {
-                imgSrc = "logo.png";
+        function inisialisasiHeaderProvider() {
+            if (isAdminLoggedIn()) {
+                document.getElementById("badge-admin-trx").classList.remove("hidden");
             }
+            const pLower = providerParam.toLowerCase();
+            let meta = PROVIDER_META.find(m => pLower.includes(m.key));
+            const labelTampil = meta ? meta.label : providerParam;
+            const imgUrl = meta ? meta.img : "logo.png";
+            const placeholder = meta ? meta.placeholder : "081xxxxxxxxx";
 
-            badgeLogo.innerHTML = `<img src="${imgSrc}" alt="${p}" class="w-full h-full object-cover">`;
-        }
+            document.title = `Isi ${labelTampil} - DeKa Reload`;
+            document.getElementById("judul-header").innerText = `Isi ${labelTampil}`;
+            document.getElementById("nama-provider-card").innerText = labelTampil;
+            document.getElementById("img-provider").src = imgUrl;
+            document.getElementById("input-nomor").placeholder = placeholder;
 
-        async function ambilProduk() {
-            aturTampilanProvider(providerTarget);
-          
-            try {
-                const response = await fetch(`${webAppUrl}?action=getProducts&provider=${encodeURIComponent(providerTarget)}&diskon=ya`);
-                semuaProduk = await response.json();
-            
-                if (semuaProduk.length === 0) {
-                    daftarProduk.innerHTML = `<div class="col-span-1 text-center text-gray-400 py-6">Tidak ada produk ${providerTarget} yang aktif.</div>`;
-                    return;
-                }
-
-                const isPln = providerTarget.toLowerCase().includes('pln');
-
-                if (isPln) {
-                    kategoriContainer.innerHTML = '';
-                    kategoriContainer.style.display = 'none';
-                    tampilkanProduk('Semua');
-                } else {
-                    kategoriContainer.style.display = 'flex';
-                    buatTabKategori();
-                    tampilkanProduk('Semua');
-                }
-
-            } catch (error) {
-                console.error('Error:', error);
-                daftarProduk.innerHTML = '<div class="col-span-1 text-center text-red-400 py-6">Gagal memuat produk dari server.</div>';
+            if (pLower.includes("pln")) {
+                document.getElementById("judul-step-1").innerText = "Masukkan ID Pelanggan / No. Meter";
+                document.getElementById("label-nomor").innerHTML = 'ID Pelanggan / Nomor Meter <span class="text-red-400">*</span>';
             }
         }
 
-        function buatTabKategori() {
-            kategoriContainer.innerHTML = '';
-            const listKategori = ['Semua', ...new Set(semuaProduk.map(p => p.kategori))];
+        function cocokkanProvider(providerSheetRaw, providerDimintaRaw) {
+            const providerSheet = (providerSheetRaw || "").toLowerCase();
+            const providerDiminta = (providerDimintaRaw || "").toLowerCase();
+            if (!providerDiminta) return true;
+            if (providerDiminta.includes("indosat") && providerSheet.includes("indosat")) return true;
+            if ((providerDiminta.includes("by.u") || providerDiminta.includes("byu")) && (providerSheet.includes("by.u") || providerSheet.includes("byu"))) return true;
+            if (providerDiminta.includes("telkomsel") && providerSheet.includes("telkomsel")) return true;
+            if (providerDiminta.includes("xl") && providerSheet.includes("xl")) return true;
+            if (providerDiminta.includes("axis") && providerSheet.includes("axis")) return true;
+            if (providerDiminta.includes("tri") && (providerSheet.includes("tri") || providerSheet.includes("three"))) return true;
+            if (providerDiminta.includes("smartfren") && providerSheet.includes("smartfren")) return true;
+            if (providerDiminta.includes("pln") && providerSheet.includes("pln")) return true;
+            if ((providerDiminta.includes("ewallet") || providerDiminta.includes("e-wallet") || providerDiminta.includes("wallet")) && (providerSheet.includes("ewallet") || providerSheet.includes("e-wallet") || providerSheet.includes("wallet"))) return true;
+            return providerSheet.includes(providerDiminta) || providerDiminta.includes(providerSheet);
+        }
 
-            listKategori.forEach((kat, index) => {
-                let icon = '';
-                let kLower = kat.toLowerCase();
-                
-                if(kLower.includes('dana')) icon = '<i class="fas fa-wallet mr-1 text-blue-400"></i>';
-                else if(kLower.includes('ovo')) icon = '<i class="fas fa-circle mr-1 text-purple-400"></i>';
-                else if(kLower.includes('gopay')) icon = '<i class="fas fa-motorcycle mr-1 text-green-400"></i>';
-                else if(kLower.includes('shopee')) icon = '<i class="fas fa-shopping-bag mr-1 text-orange-400"></i>';
-                else if(kLower.includes('link')) icon = '<i class="fas fa-link mr-1 text-red-400"></i>';
-
-                const btn = document.createElement('button');
-                btn.className = `btn-kategori whitespace-nowrap px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center ${index === 0 ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 border border-gray-700 hover:text-white'}`;
-                btn.innerHTML = `${icon} ${kat}`;
-                
-                btn.addEventListener('click', function() {
-                    document.querySelectorAll('.btn-kategori').forEach(b => {
-                        b.className = 'btn-kategori whitespace-nowrap px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center bg-gray-800 text-gray-400 border border-gray-700 hover:text-white';
-                    });
-                    this.className = 'btn-kategori whitespace-nowrap px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center bg-blue-600 text-white';
-                    
-                    tampilkanProduk(kat);
-                });
-
-                kategoriContainer.appendChild(btn);
+        function terapkanHargaVersi(listRaw) {
+            return (listRaw || []).map(item => {
+                const hargaAsli = Number(item.harga_asli !== undefined ? item.harga_asli : item.harga) || 0;
+                if (!IS_DISKON_VERSION) {
+                    return Object.assign({}, item, { harga: hargaAsli, harga_asli: hargaAsli });
+                }
+                const katLower = (item.kategori || "").toLowerCase();
+                const provLower = (item.provider || "").toLowerCase();
+                const isPaketData = katLower.includes("kuota") || katLower.includes("paket") || katLower.includes("data") || katLower.includes("internet") || provLower.includes("kuota") || provLower.includes("paket");
+                let hargaFinal = hargaAsli;
+                if (isPaketData) {
+                    hargaFinal = (item.kode === "VBYUB3N30") ? Math.max(0, hargaAsli - 4000) : Math.max(0, hargaAsli - 3000);
+                }
+                return Object.assign({}, item, { harga: hargaFinal, harga_asli: hargaAsli });
             });
         }
 
-        function updateInfoMetodeBayar(harga) {
-            const ikonBayar = document.getElementById('ikon-pembayaran');
-            const judulBayar = document.getElementById('judul-pembayaran');
-            const subjudulBayar = document.getElementById('subjudul-pembayaran');
+        function muatProdukInstan() {
+            let adaCache = false;
+            try {
+                const rawCache = localStorage.getItem(ALL_PRODUCTS_CACHE_KEY);
+                if (rawCache) {
+                    const parsed = JSON.parse(rawCache);
+                    if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+                        const filtered = parsed.data.filter(it => cocokkanProvider(it.provider, providerParam));
+                        if (filtered.length > 0) {
+                            semuaProdukProvider = terapkanHargaVersi(filtered);
+                            renderFilterKategori();
+                            renderDaftarProduk();
+                            adaCache = true;
+                        }
+                    }
+                }
+            } catch (e) {}
 
-            if (Number(harga) === 0) {
-                ikonBayar.className = 'fas fa-bolt text-2xl text-emerald-400';
-                judulBayar.innerText = 'Layanan Gratis (Langsung Diproses)';
-                subjudulBayar.innerText = 'Tanpa pembayaran QRIS, otomatis diproses setelah klik Pesan';
-            } else {
-                ikonBayar.className = 'fas fa-qrcode text-2xl text-blue-400';
-                judulBayar.innerText = 'QRIS All Payment (Otomatis)';
-                subjudulBayar.innerText = 'Nominal pas tanpa biaya admin';
+            // Sinkronisasi diam-diam di latar belakang dengan &diskon=ya tanpa memblokir UI
+            sinkronProdukBackground(!adaCache);
+        }
+
+        async function sinkronProdukBackground(isFirstLoadTanpaCache) {
+            const syncIcon = document.getElementById("indikator-sync");
+            if (isFirstLoadTanpaCache && syncIcon) {
+                syncIcon.classList.remove("hidden");
+                syncIcon.classList.add("flex");
+            }
+
+            try {
+                const diskonQuery = IS_DISKON_VERSION ? "&diskon=ya" : "";
+                const res = await fetch(`${webAppUrl}?action=getProducts&provider=${encodeURIComponent(providerParam)}${diskonQuery}`);
+                const dataBaru = await res.json();
+
+                if (Array.isArray(dataBaru)) {
+                    const signatureLama = JSON.stringify(semuaProdukProvider);
+                    const signatureBaru = JSON.stringify(dataBaru);
+
+                    if (signatureLama !== signatureBaru) {
+                        const kodeTerpilihLama = produkTerpilih ? produkTerpilih.kode : null;
+                        semuaProdukProvider = dataBaru;
+                        if (kodeTerpilihLama) {
+                            produkTerpilih = semuaProdukProvider.find(p => p.kode === kodeTerpilihLama) || null;
+                        }
+                        renderFilterKategori();
+                        renderDaftarProduk();
+                        validasiForm();
+                    }
+                }
+
+                // Perbarui cache global di latar belakang untuk halaman berikutnya
+                fetch(`${webAppUrl}?action=getProducts`)
+                    .then(r => r.json())
+                    .then(allList => {
+                        if (Array.isArray(allList) && allList.length > 0) {
+                            localStorage.setItem(ALL_PRODUCTS_CACHE_KEY, JSON.stringify({
+                                ts: Date.now(),
+                                data: allList
+                            }));
+                        }
+                    })
+                    .catch(() => {});
+            } catch (e) {
+                if (isFirstLoadTanpaCache && semuaProdukProvider.length === 0) {
+                    document.getElementById("daftar-produk").innerHTML = `
+                        <div class="text-center py-6 text-xs text-red-400">
+                            Gagal memuat daftar produk. Periksa koneksi internet Anda.
+                        </div>`;
+                }
+            } finally {
+                if (syncIcon) {
+                    syncIcon.classList.add("hidden");
+                    syncIcon.classList.remove("flex");
+                }
             }
         }
 
-        function tampilkanProduk(kategoriAktif) {
-            produkTerpilih = null;
-            hargaTerpilih = 0;
-            teksTotalHarga.innerText = '-';
-            updateInfoMetodeBayar(1);
-            cekKelengkapan();
+        function renderFilterKategori() {
+            const container = document.getElementById("filter-kategori");
+            const kategoriUnik = ["Semua"];
+            semuaProdukProvider.forEach(p => {
+                const kat = (p.kategori || "Lainnya").trim();
+                if (kat && !kategoriUnik.includes(kat)) {
+                    kategoriUnik.push(kat);
+                }
+            });
 
-            produkSaatIni = kategoriAktif === 'Semua' 
-                ? semuaProduk 
-                : semuaProduk.filter(p => p.kategori === kategoriAktif);
+            if (!kategoriUnik.includes(kategoriAktif)) {
+                kategoriAktif = "Semua";
+            }
 
-            renderGrid();
+            container.innerHTML = kategoriUnik.map(kat => {
+                const aktif = kat === kategoriAktif;
+                const cls = aktif
+                    ? "bg-blue-600 text-white border-blue-500 shadow"
+                    : "bg-gray-900 text-gray-300 border-gray-700 hover:border-gray-500";
+                return `<button type="button" onclick="pilihKategori('${escapeHtml(kat).replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition active:scale-95 ${cls}">${escapeHtml(kat)}</button>`;
+            }).join("");
         }
 
-        function renderGrid() {
-            daftarProduk.innerHTML = '';
+        function pilihKategori(kat) {
+            kategoriAktif = kat;
+            renderFilterKategori();
+            renderDaftarProduk();
+        }
 
-            if (produkSaatIni.length === 0) {
-                daftarProduk.innerHTML = '<div class="col-span-1 text-center text-gray-400 py-6">Tidak ada produk di kategori ini.</div>';
+        function renderDaftarProduk() {
+            const container = document.getElementById("daftar-produk");
+            const listTampil = kategoriAktif === "Semua"
+                ? semuaProdukProvider
+                : semuaProdukProvider.filter(p => (p.kategori || "Lainnya").trim() === kategoriAktif);
+
+            document.getElementById("jumlah-produk-badge").innerText = `${listTampil.length} Produk`;
+
+            if (listTampil.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-xs text-gray-400">Belum ada produk tersedia untuk kategori ini.</div>`;
                 return;
             }
 
-            produkSaatIni.forEach(p => {
-                const isSelected = produkTerpilih && produkTerpilih.kode === p.kode;
-                const isGratis = Number(p.harga) === 0;
-                
-                const colClass = isSelected 
-                    ? "col-span-1 bg-blue-600 border-blue-400 shadow-lg shadow-blue-900/50 scale-[1.01]" 
-                    : "col-span-1 bg-gray-800 border-gray-700 hover:border-gray-500 hover:bg-gray-700/80";
+            const adminAktif = isAdminLoggedIn();
 
-                let detailHtml = '';
-                
-                if (isSelected) {
-                    detailHtml = `
-                        <div class="mt-4 pt-3 border-t border-blue-400/40 text-xs space-y-2.5 text-blue-50 text-left transition-all duration-300">
-                            <div class="flex flex-col gap-0.5">
-                                <span class="text-[10px] text-blue-300 uppercase font-bold tracking-wider">Kategori</span>
-                                <span class="font-semibold bg-blue-700/50 px-2 py-1 rounded w-fit">${p.kategori}</span>
+            container.innerHTML = listTampil.map(item => {
+                const isSelected = produkTerpilih && produkTerpilih.kode === item.kode;
+                const cardCls = isSelected
+                    ? "bg-blue-600 border-blue-400 shadow-lg shadow-blue-900/40"
+                    : "bg-gray-900/90 border-gray-700/90 hover:border-blue-500/50";
+                const hargaCls = isSelected ? "text-white" : "text-blue-400";
+                const ketRightCls = isSelected ? "text-blue-100" : "text-gray-300";
+                const noteText = (item.note && item.note !== "-") ? item.note : "";
+                const ketText = (item.keterangan_full && item.keterangan_full !== "-") ? item.keterangan_full : item.nama;
+                const hasDiskon = Number(item.harga_asli) > Number(item.harga);
+
+                return `
+                    <div id="card-prod-${escapeHtml(item.kode)}" onclick="pilihProduk('${escapeHtml(item.kode).replace(/'/g, "\\'")}')" class="produk-card border rounded-2xl p-3.5 cursor-pointer select-none ${cardCls}">
+                        <!-- Baris Utama: Kiri (Nama & Harga) | Kanan (Keterangan Rata Kanan) -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-shrink-0 max-w-[48%]">
+                                <h4 class="font-bold text-sm text-white leading-snug break-words">${escapeHtml(item.nama)}</h4>
+                                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                    <span class="font-bold text-sm ${hargaCls}">${formatRupiah(item.harga)}</span>
+                                    ${hasDiskon ? `<span class="text-[10px] line-through ${isSelected ? 'text-blue-200' : 'text-gray-500'}">${formatRupiah(item.harga_asli)}</span>` : ""}
+                                </div>
                             </div>
-                            <div class="flex flex-col gap-0.5">
-                                <span class="text-[10px] text-blue-300 uppercase font-bold tracking-wider">Keterangan</span>
-                                <span class="leading-relaxed font-medium break-words whitespace-pre-wrap">${p.keterangan_full}</span>
-                            </div>
-                            <div class="flex flex-col gap-0.5">
-                                <span class="text-[10px] text-amber-300 uppercase font-bold tracking-wider"><i class="fas fa-info-circle"></i> Note</span>
-                                <span class="leading-relaxed font-medium italic ${p.note !== '-' && p.note !== '' ? 'text-amber-100' : 'text-blue-200 opacity-70'}">${p.note || '-'}</span>
+                            <div class="flex-1 min-w-0 text-right">
+                                <p class="text-xs font-medium leading-snug break-words ${ketRightCls}">${escapeHtml(ketText)}</p>
                             </div>
                         </div>
-                    `;
-                }
 
-                const hargaClass = isSelected
-                    ? 'text-blue-200'
-                    : (isGratis ? 'text-emerald-400' : 'text-blue-400');
-
-                const divProduk = document.createElement('div');
-                divProduk.className = `w-full border rounded-xl p-3.5 cursor-pointer transition-all duration-300 ease-out flex flex-col justify-between text-left ${colClass}`;
-                
-                divProduk.onclick = () => {
-                    produkTerpilih = p;
-                    kodeProdukTerpilih = p.kode;
-                    namaProdukTerpilih = p.nama;
-                    hargaTerpilih = parseInt(p.harga) || 0;
-                    teksTotalHarga.innerText = formatRupiah(hargaTerpilih);
-                    updateInfoMetodeBayar(hargaTerpilih);
-                    
-                    cekKelengkapan();
-                    renderGrid();
-                };
-
-                divProduk.innerHTML = `
-                    <div class="w-full">
-                        <h4 class="font-bold text-sm ${isSelected ? 'text-white' : 'text-gray-200'} leading-snug mb-1.5">${p.nama}</h4>
+                        <!-- Detail Tambahan (Animasi Accordion Halus saat Diklik) -->
+                        <div id="detail-prod-${escapeHtml(item.kode)}" class="detail-accordion ${isSelected ? "open" : ""}">
+                            <div class="detail-accordion-inner">
+                                <div class="mt-3 pt-2.5 border-t border-white/20 space-y-2 text-xs">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <div>
+                                            <span class="block text-[9px] uppercase tracking-wider text-blue-200 font-semibold mb-0.5">Kategori</span>
+                                            <span class="inline-block bg-blue-800/80 border border-blue-300/30 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-md">${escapeHtml(item.kategori || "Umum")}</span>
+                                        </div>
+                                        ${adminAktif ? `
+                                        <div class="text-right">
+                                            <span class="block text-[9px] uppercase tracking-wider text-blue-200 font-semibold mb-0.5">Kode Produk</span>
+                                            <span class="font-mono text-[11px] font-bold text-amber-200">${escapeHtml(item.kode)}</span>
+                                        </div>` : ""}
+                                    </div>
+                                    ${noteText ? `
+                                    <div class="bg-blue-950/50 border border-blue-300/20 rounded-xl p-2.5">
+                                        <span class="block text-[9px] uppercase tracking-wider text-amber-300 font-bold mb-0.5"><i class="fas fa-info-circle mr-1"></i>Note</span>
+                                        <p class="text-[11px] text-blue-50 leading-relaxed">${escapeHtml(noteText)}</p>
+                                    </div>` : ""}
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <p class="${hargaClass} font-extrabold text-[15px]">${formatRupiah(p.harga)}</p>
-                    ${detailHtml}
                 `;
-
-                daftarProduk.appendChild(divProduk);
-            });
+            }).join("");
         }
 
-        ambilProduk();
+        function pilihProduk(kode) {
+            const target = semuaProdukProvider.find(p => p.kode === kode);
+            if (!target) return;
 
-        function cekKelengkapan() {
-            if (inputNomor.value.length >= 5 && produkTerpilih !== null && hargaTerpilih >= 0 && pembayaranTerpilih) {
-                tombolPesan.classList.remove('opacity-50', 'cursor-not-allowed');
-            } else {
-                tombolPesan.classList.add('opacity-50', 'cursor-not-allowed');
-            }
-        }
+            const prevKode = produkTerpilih ? produkTerpilih.kode : null;
 
-        // --- SISTEM MODAL RIWAYAT + PASSWORD ---
-        let targetUrlPass = "";
-        let correctPass = "";
-
-        function maskNomor(n) {
-            if (!n || n.length < 7) return n;
-            return n.substring(0, n.length - 5) + "***" + n.substring(n.length - 2);
-        }
-
-        function bukaPassword(fullNomor, targetUrl) {
-            targetUrlPass = targetUrl;
-            let strN = fullNomor.toString().trim();
-
-            if(strN.length < 7) {
-                window.location.href = targetUrl;
+            // Jika klik produk yang sudah dipilih, tutup halus (toggle)
+            if (prevKode === kode) {
+                produkTerpilih = null;
+                perbaruiTampilanKartu(kode, false);
+                validasiForm();
                 return;
             }
 
-            let prefix = strN.substring(0, strN.length - 5);
-            let suffix = strN.substring(strN.length - 2);
-            correctPass = strN.substring(strN.length - 5, strN.length - 2);
+            produkTerpilih = target;
 
-            document.getElementById('teks-petunjuk-password').innerHTML = `
-                <span>${prefix}</span>
-                <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
-                <span>${suffix}</span>
-            `;
-            
-            document.getElementById('input-password').value = '';
-            document.getElementById('error-password').innerText = '';
-
-            document.getElementById('modal-password').classList.remove('hidden');
-            document.getElementById('modal-password').classList.add('flex');
-            setTimeout(() => document.getElementById('input-password').focus(), 100);
-        }
-
-        function tutupPassword() {
-            document.getElementById('modal-password').classList.add('hidden');
-            document.getElementById('modal-password').classList.remove('flex');
-        }
-
-        function cekPassword() {
-            let val = document.getElementById('input-password').value;
-            if(val === correctPass) {
-                window.location.href = targetUrlPass;
-            } else {
-                document.getElementById('error-password').innerText = 'Kode Salah! Masukkan 3 angka tengah yang disensor.';
+            if (prevKode) {
+                perbaruiTampilanKartu(prevKode, false);
             }
+            perbaruiTampilanKartu(kode, true);
+            validasiForm();
         }
 
-        function formatTanggalIndo(dateStr) {
-            try {
-                let d = new Date(dateStr);
-                if (isNaN(d)) return dateStr;
-                let formatOptions = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' };
-                return d.toLocaleString('id-ID', formatOptions).replace(/\./g, ':') + ' WIB';
-            } catch(e) {
-                return dateStr;
+        function perbaruiTampilanKartu(kode, aktif) {
+            const card = document.getElementById(`card-prod-${kode}`);
+            const detail = document.getElementById(`detail-prod-${kode}`);
+            if (!card || !detail) {
+                renderDaftarProduk();
+                return;
             }
-        }
 
-        function bukaRiwayat() {
-            document.getElementById('modal-riwayat').classList.remove('hidden');
-            document.getElementById('modal-riwayat').classList.add('flex');
-            muatRiwayat();
-        }
+            const hargaEl = card.querySelector("span.font-bold.text-sm");
+            const ketEl = card.querySelector(".text-right p");
+            const strikeEl = card.querySelector(".line-through");
 
-        function tutupRiwayat() {
-            document.getElementById('modal-riwayat').classList.add('hidden');
-            document.getElementById('modal-riwayat').classList.remove('flex');
-        }
-
-        async function muatRiwayat() {
-            const listContainer = document.getElementById('list-riwayat');
-            listContainer.innerHTML = '<div class="text-center text-gray-500 py-10"><i class="fas fa-spinner fa-spin text-3xl mb-3"></i><p class="text-sm">Mengambil riwayat terbaru...</p></div>';
-            
-            try {
-                let res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
-                let data = await res.json();
-
-                if (data.length === 0) {
-                    listContainer.innerHTML = '<div class="text-center text-gray-500 py-10">Belum ada transaksi.</div>';
-                    return;
-                }
-
-                listContainer.innerHTML = '';
-                
-                data.forEach(item => {
-                    let st = item.status ? item.status.toUpperCase() : 'PROSES';
-                    let bg = st === 'SUKSES' || st === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : (st === 'GAGAL' || st === 'FAILED' ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-blue-500/20 text-blue-400 border-blue-500/30');
-                    if(st === 'SUCCESS') st = 'SUKSES';
-                    if(st === 'FAILED') st = 'GAGAL';
-
-                    let namaProd = item.produk || '-';
-                    let prov = item.provider || '-';
-                    let tglCantik = formatTanggalIndo(item.tanggal);
-                    let targetUrl = `bayar.html?id_trx=${item.id}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(item.nomor)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}`;
-
-                    let card = document.createElement('div');
-                    card.className = "bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block mb-2";
-                    card.setAttribute("onclick", `bukaPassword('${item.nomor}', '${targetUrl}')`);
-                    
-                    card.innerHTML = `
-                        <div class="flex-1 pr-3">
-                            <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
-                            <p class="text-xs text-gray-400 font-mono mt-0.5">${maskNomor(item.nomor)}</p>
-                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${tglCantik}</p>
-                        </div>
-                        <div class="text-right flex flex-col items-end gap-1.5">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${st}</span>
-                            <span class="text-sm font-bold text-gray-300">${formatRupiah(item.harga)}</span>
-                        </div>
-                    `;
-                    listContainer.appendChild(card);
+            if (aktif) {
+                card.className = "produk-card border rounded-2xl p-3.5 cursor-pointer select-none bg-blue-600 border-blue-400 shadow-lg shadow-blue-900/40";
+                if (hargaEl) hargaEl.className = "font-bold text-sm text-white";
+                if (ketEl) ketEl.className = "text-xs font-medium leading-snug break-words text-blue-100";
+                if (strikeEl) strikeEl.className = "text-[10px] line-through text-blue-200";
+                requestAnimationFrame(() => {
+                    detail.classList.add("open");
                 });
-            } catch (err) {
-                listContainer.innerHTML = '<div class="text-center text-red-400 py-10">Gagal mengambil riwayat. Silakan periksa koneksi Anda.</div>';
+            } else {
+                card.className = "produk-card border rounded-2xl p-3.5 cursor-pointer select-none bg-gray-900/90 border-gray-700/90 hover:border-blue-500/50";
+                if (hargaEl) hargaEl.className = "font-bold text-sm text-blue-400";
+                if (ketEl) ketEl.className = "text-xs font-medium leading-snug break-words text-gray-300";
+                if (strikeEl) strikeEl.className = "text-[10px] line-through text-gray-500";
+                detail.classList.remove("open");
             }
         }
 
-        // KLIK TOMBOL PESAN SEKARANG (NOMINAL BULAT ATAU GRATIS AUTO-PROSES)
-        tombolPesan.addEventListener('click', async function() {
-            if (!this.classList.contains('cursor-not-allowed')) {
-                let nomorTujuan = inputNomor.value;
-                let idTrx = Math.random().toString(36).substring(2, 10).toUpperCase();
-                let nominalBulat = hargaTerpilih;
-                let isGratis = (nominalBulat === 0);
-
-                tombolPesan.disabled = true;
-                tombolPesan.innerHTML = isGratis
-                    ? '<i class="fas fa-spinner fa-spin"></i> Memproses...'
-                    : '<i class="fas fa-spinner fa-spin"></i> Membuat QRIS...';
-
-                try {
-                    let urlKirim = `${webAppUrl}?action=addTransaction&id_trx=${idTrx}&kode_produk=${encodeURIComponent(kodeProdukTerpilih)}&nama_produk=${encodeURIComponent(namaProdukTerpilih)}&no_hp=${encodeURIComponent(nomorTujuan)}&total_bayar=${nominalBulat}&total_unik=${nominalBulat}`;
-
-                    let resp = await fetch(urlKirim);
-                    let resJson = await resp.json();
-
-                    if (resJson && resJson.status === "error") {
-                        alert("Gagal memproses pesanan: " + (resJson.message || "Terjadi kesalahan pada server."));
-                        tombolPesan.disabled = false;
-                        tombolPesan.innerHTML = '<i class="fas fa-shopping-bag"></i> Pesan Sekarang!';
-                        return;
-                    }
-
-                    // Simpan QRIS ke sessionStorage hanya untuk order berbayar
-                    if (!isGratis && !resJson.is_free) {
-                        try {
-                            sessionStorage.setItem('qris_data_' + idTrx, JSON.stringify(resJson));
-                        } catch (eStore) {}
-                    }
-
-                    let paramBayar = `id_trx=${idTrx}&produk=${encodeURIComponent(namaProdukTerpilih)}&nomor=${encodeURIComponent(nomorTujuan)}&total_unik=${nominalBulat}&provider=${encodeURIComponent(providerTarget)}${isGratis ? '&gratis=1' : ''}`;
-                    window.location.href = `bayar.html?${paramBayar}`;
-
-                } catch (err) {
-                    alert("Gagal menghubungkan ke server. Silakan coba lagi.");
-                    tombolPesan.disabled = false;
-                    tombolPesan.innerHTML = '<i class="fas fa-shopping-bag"></i> Pesan Sekarang!';
-                }
+        function bersihkanNomorInput(raw) {
+            let val = (raw || "").toString().replace(/[^0-9]/g, "");
+            if (val.startsWith("62") && !providerParam.toLowerCase().includes("pln")) {
+                val = "0" + val.substring(2);
             }
-        });
+            return val;
+        }
+
+        function hapusNomor() {
+            const inp = document.getElementById("input-nomor");
+            inp.value = "";
+            inp.focus();
+            validasiForm();
+        }
+
+        async function tempelNomor() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    document.getElementById("input-nomor").value = bersihkanNomorInput(text);
+                    validasiForm();
+                }
+            } catch (e) {
+                document.getElementById("input-nomor").focus();
+            }
+        }
+
+        function validasiForm() {
+            const inp = document.getElementById("input-nomor");
+            const cleanVal = bersihkanNomorInput(inp.value);
+            if (inp.value !== cleanVal) {
+                inp.value = cleanVal;
+            }
+
+            document.getElementById("btn-clear-nomor").classList.toggle("hidden", cleanVal.length === 0);
+
+            const totalDisplay = document.getElementById("total-harga-display");
+            totalDisplay.innerText = produkTerpilih ? formatRupiah(produkTerpilih.harga) : "-";
+
+            const btn = document.getElementById("btn-pesan");
+            const valid = cleanVal.length >= 5 && produkTerpilih !== null;
+
+            if (valid) {
+                btn.disabled = false;
+                btn.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg shadow-blue-600/30 active:scale-95 cursor-pointer flex-shrink-0";
+            } else {
+                btn.disabled = true;
+                btn.className = "bg-gray-700 text-gray-400 font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg cursor-not-allowed flex-shrink-0";
+            }
+        }
+
+        function buatIdTransaksiUnik() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let res = "";
+            for (let i = 0; i < 8; i++) {
+                res += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return res;
+        }
+
+        // PINDAH KE HALAMAN BAYAR SECARA INSTAN (0ms), QRIS DIMUAT DI KOTAK QRIS SAJA
+        function prosesPesanSekarang() {
+            const noHp = bersihkanNomorInput(document.getElementById("input-nomor").value);
+            if (noHp.length < 5 || !produkTerpilih) return;
+
+            const idTrx = buatIdTransaksiUnik();
+            const totalBayar = Math.max(0, Math.round(Number(produkTerpilih.harga) || 0));
+            const namaProdukTampil = (produkTerpilih.keterangan_full && produkTerpilih.keterangan_full !== "-")
+                ? produkTerpilih.keterangan_full
+                : produkTerpilih.nama;
+
+            const pendingPayload = {
+                id_trx: idTrx,
+                kode_produk: produkTerpilih.kode,
+                nama_produk: namaProdukTampil,
+                no_hp: noHp,
+                total_bayar: totalBayar,
+                provider: produkTerpilih.provider || providerParam,
+                created_at: Date.now()
+            };
+
+            sessionStorage.setItem(`deka_pending_order_${idTrx}`, JSON.stringify(pendingPayload));
+
+            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(idTrx)}&produk=${encodeURIComponent(namaProdukTampil)}&nomor=${encodeURIComponent(noHp)}&total_unik=${totalBayar}&provider=${encodeURIComponent(pendingPayload.provider)}&kode_produk=${encodeURIComponent(produkTerpilih.kode)}&new_order=1`;
+            window.location.href = targetUrl;
+        }
+
+        inisialisasiHeaderProvider();
+        muatProdukInstan();
     </script>
 </body>
 </html>
