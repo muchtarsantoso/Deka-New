@@ -50,7 +50,7 @@
 
         <div class="p-4 space-y-3.5">
 
-            <!-- Status Banner (Langsung Tampil) -->
+            <!-- Status Banner -->
             <div id="banner-status" class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-center gap-3.5">
                 <div id="banner-ikon-wrap" class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-500/30 flex items-center justify-center flex-shrink-0">
                     <i id="banner-ikon" class="fas fa-clock text-amber-400 text-lg"></i>
@@ -62,7 +62,7 @@
                 </div>
             </div>
 
-            <!-- PANEL KONTROL ADMIN (LANGSUNG TAMPIL TANPA MENUNGGU QRIS) -->
+            <!-- PANEL KONTROL ADMIN -->
             <div id="panel-kontrol-admin" class="hidden bg-gray-800/95 border border-emerald-500/40 rounded-2xl p-3.5 shadow-lg space-y-3">
                 <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
                     <div class="flex items-center gap-2">
@@ -86,6 +86,12 @@
                         <span class="block text-[9px] text-gray-400 uppercase">Laba</span>
                         <span id="admin-val-laba" class="font-extrabold text-emerald-400">Rp 0</span>
                     </div>
+                </div>
+
+                <!-- Log Mentah Server (Hanya Terlihat oleh Admin) -->
+                <div id="admin-raw-log-box" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-2.5">
+                    <span class="block text-[9px] text-gray-400 uppercase font-bold mb-1">Log Mentah Server (Khusus Admin)</span>
+                    <p id="admin-raw-log-text" class="text-[10px] font-mono text-gray-300 break-all select-all">-</p>
                 </div>
 
                 <!-- Tombol Utama Proses Manual Offline -->
@@ -115,7 +121,7 @@
                 </div>
             </div>
 
-            <!-- Kotak Total Pembayaran (Langsung Tampil) -->
+            <!-- Kotak Total Pembayaran -->
             <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div>
                     <p class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Pembayaran</p>
@@ -127,30 +133,25 @@
                 </button>
             </div>
 
-            <!-- KOTAK QRIS (HANYA KOTAK INI YANG MENAMPILKAN LOADING SAMPAI QRIS SIAP; TETAP TAMPIL DI MODE ADMIN) -->
+            <!-- KOTAK QRIS -->
             <div id="section-qris" class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3.5">
-                <!-- Countdown Timer -->
                 <div class="bg-red-950/40 border border-red-500/30 rounded-xl py-2 px-3 flex items-center justify-center gap-2 text-xs text-red-300 font-semibold">
                     <i class="fas fa-hourglass-half text-red-400"></i>
                     <span>Batas Waktu Bayar: <b id="timer-bayar" class="font-mono text-red-200">15:00</b></span>
                 </div>
 
-                <!-- Wadah Kotak Putih QRIS -->
                 <div class="bg-white rounded-2xl p-4 w-64 h-64 mx-auto flex flex-col items-center justify-center shadow-inner relative overflow-hidden">
-                    <!-- State 1: Loading khusus kotak QRIS -->
                     <div id="qris-loading-state" class="flex flex-col items-center justify-center text-center text-gray-700">
                         <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
                         <p class="text-xs font-bold text-gray-800">Membuat Kode QRIS...</p>
                         <p class="text-[10px] text-gray-500 mt-0.5">Mohon tunggu sebentar</p>
                     </div>
 
-                    <!-- State 2: Gambar / Canvas QRIS Siap -->
                     <div id="qris-ready-state" class="hidden w-full h-full flex items-center justify-center animate-qris">
                         <div id="qris-canvas-target" class="w-full flex items-center justify-center"></div>
                         <img id="qris-img-fallback" src="" alt="QRIS" class="hidden w-full h-full object-contain">
                     </div>
 
-                    <!-- State 3: Error QRIS + Tombol Coba Lagi -->
                     <div id="qris-error-state" class="hidden flex flex-col items-center justify-center text-center text-gray-700 px-2">
                         <i class="fas fa-exclamation-circle text-2xl text-red-500 mb-2"></i>
                         <p id="qris-error-msg" class="text-[11px] font-bold text-gray-800">Gagal memuat QRIS</p>
@@ -180,9 +181,12 @@
                 </div>
             </div>
 
-            <!-- Rincian Pesanan (Langsung Tampil) -->
+            <!-- Rincian Pesanan (Format Struk Rapi) -->
             <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-2.5 text-xs">
-                <h3 class="font-bold text-xs text-gray-400 uppercase tracking-wider border-b border-gray-700 pb-2">Rincian Pesanan</h3>
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2">
+                    <h3 class="font-bold text-xs text-gray-400 uppercase tracking-wider">Rincian Transaksi</h3>
+                    <span id="det-waktu-trx" class="text-[10px] font-mono text-gray-400"></span>
+                </div>
 
                 <div class="flex justify-between gap-3">
                     <span class="text-gray-400">Produk</span>
@@ -206,16 +210,15 @@
                     <span id="det-id-trx" class="font-mono font-semibold text-gray-300">-</span>
                 </div>
 
-                <!-- Kotak SN / Keterangan (Muncul saat Proses / Sukses / Gagal) -->
-                <div id="box-keterangan-sn" class="hidden pt-2 border-t border-gray-700">
-                    <div class="bg-gray-900 border border-gray-700 rounded-xl p-3">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[10px] uppercase font-bold text-gray-400">Keterangan / Serial Number (SN)</span>
-                            <button onclick="salinTeks(document.getElementById('teks-keterangan-sn').innerText, this)" class="text-[10px] text-blue-400 hover:text-blue-300 font-bold">
-                                <i class="far fa-copy mr-1"></i>Salin
-                            </button>
-                        </div>
-                        <p id="teks-keterangan-sn" class="font-mono text-xs text-emerald-300 break-all select-all">-</p>
+                <!-- Kotak Serial Number (SN) Rapi Seperti Struk Asli -->
+                <div id="box-keterangan-sn" class="hidden pt-2.5 border-t border-dashed border-gray-700">
+                    <div class="bg-gray-900/95 border border-emerald-500/30 rounded-xl p-3.5 text-center relative">
+                        <p id="label-judul-sn" class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-1.5">** Serial Number **</p>
+                        <p id="teks-keterangan-sn" class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide break-all select-all leading-snug">-</p>
+                        <button onclick="salinTeks(document.getElementById('teks-keterangan-sn').innerText, this)" class="mt-2.5 inline-flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
+                            <i class="far fa-copy"></i>
+                            <span>Salin SN</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -325,6 +328,18 @@
             return (isNeg ? "-Rp " : "Rp ") + formatted;
         }
 
+        function formatWaktuStruk(dateVal) {
+            if (!dateVal) return "";
+            try {
+                const d = new Date(dateVal);
+                if (isNaN(d.getTime())) return "";
+                const pad = (n) => n.toString().padStart(2, "0");
+                return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            } catch (e) {
+                return "";
+            }
+        }
+
         function salinTeks(teks, btnEl) {
             if (!teks) return;
             navigator.clipboard.writeText(teks);
@@ -333,6 +348,43 @@
                 btnEl.innerHTML = '<i class="fas fa-check text-emerald-400"></i> <span>Tersalin</span>';
                 setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1200);
             }
+        }
+
+        // EKSTRAK SN BERSIH TANPA SALDO, MODAL, ATAU LOG SERVER
+        function ekstrakSnBersih(snCol, ketCol, statusTrx) {
+            const snLangsung = (snCol || "").toString().trim();
+            const ketRaw = (ketCol || "").toString().trim();
+
+            // 1. Jika kolom SN dari sheet sudah terisi valid
+            if (snLangsung && snLangsung !== "#N/A" && snLangsung !== "-") {
+                return { teks: snLangsung, isSn: true };
+            }
+
+            if (!ketRaw) return { teks: "", isSn: false };
+
+            // 2. Cari pola "SN: xxxxx" di dalam keterangan OKEConnect
+            // Berhenti sebelum ". Saldo", "Saldo", "@tanggal", atau newline
+            const matchSn = ketRaw.match(/\bSN\s*[:=]\s*([^\n\r]+?)(?=\.\s*Saldo|\s+Saldo\b|\s+@\d{1,2}\/\d{1,2}|$)/i);
+            if (matchSn && matchSn[1]) {
+                const hasilSn = matchSn[1].replace(/\.+$/, "").trim();
+                if (hasilSn && hasilSn !== "#N/A") {
+                    return { teks: hasilSn, isSn: true };
+                }
+            }
+
+            // 3. Jika status GAGAL, bersihkan teks saldo & T# agar alasan gagal tetap informatif dan rapi
+            if (statusTrx === "GAGAL") {
+                let bersihGagal = ketRaw
+                    .replace(/T#\d+\s*/gi, "")
+                    .replace(/R#[A-Z0-9]+\s*/gi, "")
+                    .replace(/\.?\s*Saldo\s*[^@\n\r]*/gi, "")
+                    .replace(/@\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*\d{1,2}:\d{2}(?::\d{2})?/g, "")
+                    .trim();
+                return { teks: bersihGagal, isSn: false };
+            }
+
+            // 4. Jika SUKSES tapi format tanpa label "SN:", jangan tampilkan log mentah berisi saldo/modal
+            return { teks: "", isSn: false };
         }
 
         // 1. RENDER LANGSUNG SEMUA ELEMEN HALAMAN & PANEL ADMIN (0ms)
@@ -356,11 +408,11 @@
 
             if (totalBayarAngka === 0) {
                 document.getElementById("section-qris").classList.add("hidden");
-                updateBannerStatus("PROSES", "Memproses Layanan Gratis...");
+                updateBannerStatus("PROSES", "", "");
             }
         }
 
-        function updateBannerStatus(stRaw, keteranganTambahan) {
+        function updateBannerStatus(stRaw, snCol, ketCol) {
             let st = (stRaw || "MENUNGGU PEMBAYARAN").toUpperCase().trim();
             if (st === "SUCCESS") st = "SUKSES";
             if (st === "FAILED") st = "GAGAL";
@@ -414,13 +466,35 @@
                 hentikanPolling();
             }
 
-            if (keteranganTambahan && keteranganTambahan.trim() !== "" && keteranganTambahan !== "#N/A") {
-                document.getElementById("box-keterangan-sn").classList.remove("hidden");
-                document.getElementById("teks-keterangan-sn").innerText = keteranganTambahan;
+            // Tampilkan log mentah hanya di Panel Admin
+            if (isAdminLoggedIn() && ketCol && ketCol.toString().trim() !== "") {
+                document.getElementById("admin-raw-log-box").classList.remove("hidden");
+                document.getElementById("admin-raw-log-text").innerText = ketCol.toString().trim();
+            }
+
+            // Tampilkan SN bersih di struk pelanggan (tanpa saldo / modal / ID internal)
+            const hasilSn = ekstrakSnBersih(snCol, ketCol, st);
+            const boxSn = document.getElementById("box-keterangan-sn");
+            const labelSn = document.getElementById("label-judul-sn");
+            const teksSn = document.getElementById("teks-keterangan-sn");
+
+            if (hasilSn.teks !== "" && (st === "SUKSES" || st === "GAGAL")) {
+                boxSn.classList.remove("hidden");
+                teksSn.innerText = hasilSn.teks;
+
+                if (hasilSn.isSn) {
+                    labelSn.innerText = "** Serial Number **";
+                    teksSn.className = "font-mono text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide break-all select-all leading-snug";
+                } else {
+                    labelSn.innerText = "Keterangan";
+                    teksSn.className = "font-mono text-xs font-semibold text-red-300 break-words select-all leading-relaxed";
+                }
+            } else {
+                boxSn.classList.add("hidden");
             }
         }
 
-        // 2. KONTROL TAMPILAN KOTAK QRIS (LOADING HANYA DI KOTAK INI)
+        // 2. KONTROL TAMPILAN KOTAK QRIS
         function setQrisBoxLoading() {
             document.getElementById("qris-loading-state").classList.remove("hidden");
             document.getElementById("qris-ready-state").classList.add("hidden");
@@ -486,7 +560,7 @@
             btnSimpan.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow active:scale-95 cursor-pointer";
         }
 
-        // 3. BUAT TRANSAKSI BARU KE SERVER (JIKA DARI HALAMAN TRANSAKSI) ATAU AMBIL STATUS
+        // 3. BUAT TRANSAKSI BARU KE SERVER ATAU AMBIL STATUS
         async function inisialisasiAlurPembayaran() {
             if (!idTrx) return;
 
@@ -512,7 +586,7 @@
                         sessionStorage.removeItem(`deka_pending_order_${idTrx}`);
 
                         if (resJson && resJson.is_free) {
-                            updateBannerStatus("PROSES", "Layanan Gratis (Auto Proses)");
+                            updateBannerStatus("PROSES", "", "");
                         } else if (resJson && resJson.status === "success") {
                             tampilkanKodeQris(resJson.qris_string, resJson.qr_image, resJson.invoice, resJson.expired_at);
                         } else {
@@ -529,7 +603,6 @@
                 await sedangCreateOrderPromise;
                 mulaiPollingStatus();
             } else {
-                // Dibuka dari Riwayat / Laporan / Refresh halaman
                 if (totalBayarAngka > 0) setQrisBoxLoading();
                 await cekStatusSekarang(false);
                 if (isAdminLoggedIn()) muatDetailAdmin();
@@ -559,12 +632,12 @@
                         document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
                     }
 
-                    const ketGabung = [
-                        data.sn && data.sn !== "#N/A" ? `SN: ${data.sn}` : "",
-                        data.keterangan || ""
-                    ].filter(Boolean).join(" | ");
+                    if (data.tanggal) {
+                        const tglFmt = formatWaktuStruk(data.tanggal);
+                        if (tglFmt) document.getElementById("det-waktu-trx").innerText = tglFmt + " WIB";
+                    }
 
-                    updateBannerStatus(data.status, ketGabung);
+                    updateBannerStatus(data.status, data.sn, data.keterangan);
 
                     if (data.status === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
                         if (!qrisStringAktif && !qrImageAktif) {
@@ -695,6 +768,10 @@
                         nomorTujuan = detailAdminData.nomor;
                         document.getElementById("det-nomor").innerText = nomorTujuan;
                     }
+                    if (detailAdminData.keterangan) {
+                        document.getElementById("admin-raw-log-box").classList.remove("hidden");
+                        document.getElementById("admin-raw-log-text").innerText = detailAdminData.keterangan;
+                    }
                 }
             } catch (e) {}
         }
@@ -707,7 +784,6 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Menembak ke Server...</span>';
 
             try {
-                // Jika transaksi baru sedang dibuat di latar belakang, tunggu hingga baris sheet tersimpan dulu
                 if (sedangCreateOrderPromise) {
                     await sedangCreateOrderPromise;
                 }
@@ -724,7 +800,7 @@
                 });
                 const resJson = await resp.json();
                 if (resJson && resJson.success) {
-                    updateBannerStatus("PROSES", "Order Manual Admin");
+                    updateBannerStatus("PROSES", "", "");
                     alert(resJson.message || "Berhasil ditembak ke server (PROSES)!");
                     muatDetailAdmin();
                 } else {
@@ -790,7 +866,7 @@
                     totalBayarAngka = jualBaru;
                     document.getElementById("det-nomor").innerText = nomorTujuan;
                     document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
-                    updateBannerStatus(statusBaru, ketBaru);
+                    updateBannerStatus(statusBaru, "", ketBaru);
                     tutupModalEditBayar();
                     muatDetailAdmin();
                     alert(resJson.message || "Perubahan disimpan!");
