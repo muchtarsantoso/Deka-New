@@ -297,8 +297,8 @@
                         <p id="lap-subjudul-tgl" class="text-[10px] text-emerald-400">Memuat data...</p>
                     </div>
                 </div>
-                <button onclick="muatDataLaporan()" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center">
-                    <i class="fas fa-sync-alt text-sm"></i>
+                <button onclick="muatDataLaporan(false)" title="Perbarui Laporan" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
+                    <i id="ikon-refresh-laporan" class="fas fa-sync-alt text-sm"></i>
                 </button>
             </header>
 
@@ -308,12 +308,7 @@
                 <button onclick="pilihTabLaporan('bulanan')" id="tab-lap-bulanan" class="flex-1 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 border border-gray-700 transition">Bulanan</button>
             </div>
 
-            <div id="konten-laporan-admin" class="flex-1 overflow-y-auto p-3 space-y-4 pb-12">
-                <div class="text-center text-gray-400 py-12">
-                    <i class="fas fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i>
-                    <p class="text-sm">Menghitung laporan profit...</p>
-                </div>
-            </div>
+            <div id="konten-laporan-admin" class="flex-1 overflow-y-auto p-3 space-y-4 pb-12"></div>
         </div>
 
         <!-- MODAL DETAIL STRUK TRANSAKSI DARI LAPORAN KEUANGAN (ADMIN) -->
@@ -388,8 +383,8 @@
                         <span id="badge-riwayat-admin" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded uppercase">Admin</span>
                     </div>
                 </div>
-                <button onclick="muatRiwayat()" class="text-gray-400 hover:text-white p-1.5">
-                    <i class="fas fa-sync-alt text-sm"></i>
+                <button onclick="muatRiwayat(false)" title="Perbarui Riwayat" class="text-gray-400 hover:text-white p-1.5 transition active:scale-90">
+                    <i id="ikon-refresh-riwayat" class="fas fa-sync-alt text-sm"></i>
                 </button>
             </header>
 
@@ -647,6 +642,9 @@
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ADMIN_SALDO_CACHE_KEY = "deka_admin_last_saldo";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
+        const RIWAYAT_PUBLIC_CACHE_KEY = "deka_riwayat_public_cache_v1";
+        const RIWAYAT_ADMIN_CACHE_KEY = "deka_riwayat_admin_cache_v1";
+        const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
 
         let daftarRiwayatCache = [];
         let dataLaporanCache = null;
@@ -656,24 +654,105 @@
         let idTrxHapusTarget = "";
         let sumberHapusKonteks = "riwayat";
 
+        function getRiwayatCacheKey() {
+            return isAdminLoggedIn() ? RIWAYAT_ADMIN_CACHE_KEY : RIWAYAT_PUBLIC_CACHE_KEY;
+        }
+
+        function simpanCacheLokal(key, val) {
+            try {
+                localStorage.setItem(key, JSON.stringify(val));
+            } catch (e) {}
+        }
+
+        function bacaCacheLokal(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
         // ==========================================
-        // PREFETCH DAFTAR HARGA DI LATAR BELAKANG (AGAR 0ms SAAT KLIK PROVIDER)
+        // AUTO-PREFETCH DI LATAR BELAKANG (PRODUK, RIWAYAT, LAPORAN)
+        // AGAR SAAT DIKLIK TAMPIL 0ms TANPA LOADING SAMA SEKALI
         // ==========================================
         async function prefetchSemuaProduk() {
             try {
                 const resp = await fetch(`${webAppUrl}?action=getProducts`);
                 const list = await resp.json();
                 if (Array.isArray(list) && list.length > 0) {
-                    localStorage.setItem(ALL_PRODUCTS_CACHE_KEY, JSON.stringify({
+                    simpanCacheLokal(ALL_PRODUCTS_CACHE_KEY, {
                         ts: Date.now(),
                         data: list
-                    }));
+                    });
+                }
+            } catch (e) {}
+        }
+
+        async function prefetchRiwayatBackground() {
+            try {
+                let data = [];
+                if (isAdminLoggedIn()) {
+                    const res = await fetch(webAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'adminGetRiwayat',
+                            token: getAdminToken()
+                        })
+                    });
+                    const jsonResp = await res.json();
+                    if (jsonResp && jsonResp.auth_error) {
+                        logoutAdmin();
+                        return;
+                    }
+                    data = Array.isArray(jsonResp) ? jsonResp : [];
+                } else {
+                    const res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
+                    const jsonResp = await res.json();
+                    data = Array.isArray(jsonResp) ? jsonResp : [];
+                }
+
+                if (data.length > 0) {
+                    daftarRiwayatCache = data;
+                    simpanCacheLokal(getRiwayatCacheKey(), data);
+                }
+            } catch (e) {}
+        }
+
+        async function prefetchLaporanBackground() {
+            if (!isAdminLoggedIn()) return;
+            try {
+                const resp = await fetch(webAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'adminGetLaporan',
+                        token: getAdminToken()
+                    })
+                });
+                const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    logoutAdmin();
+                    return;
+                }
+                if (resJson && resJson.success && resJson.data) {
+                    dataLaporanCache = resJson.data;
+                    simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, resJson.data);
+                    setTampilanSaldoHeader(resJson.data.sisaSaldo);
                 }
             } catch (e) {}
         }
 
         // Jalankan prefetch otomatis saat beranda dibuka
-        setTimeout(prefetchSemuaProduk, 150);
+        setTimeout(() => {
+            prefetchSemuaProduk();
+            prefetchRiwayatBackground();
+            if (isAdminLoggedIn()) {
+                prefetchLaporanBackground();
+            }
+        }, 120);
 
         function getAdminToken() {
             return localStorage.getItem(ADMIN_TOKEN_KEY) || "";
@@ -779,7 +858,11 @@
 
         perbaruiTampilanStatusAdmin();
         if (isAdminLoggedIn()) {
-            muatSaldoHeaderAdmin(false);
+            const cachedLapAwal = bacaCacheLokal(LAPORAN_ADMIN_CACHE_KEY);
+            if (cachedLapAwal) {
+                dataLaporanCache = cachedLapAwal;
+                if (cachedLapAwal.sisaSaldo) setTampilanSaldoHeader(cachedLapAwal.sisaSaldo);
+            }
         }
 
         function toggleMenuUtama(e) {
@@ -874,14 +957,16 @@
 
                 if (resJson && resJson.success && resJson.token) {
                     localStorage.setItem(ADMIN_TOKEN_KEY, resJson.token);
+                    daftarRiwayatCache = [];
                     if (resJson.sisa_saldo !== undefined) {
                         setTampilanSaldoHeader(resJson.sisa_saldo);
                     }
                     perbaruiTampilanStatusAdmin();
                     tutupModalLogin();
-                    if (!resJson.sisa_saldo || resJson.sisa_saldo === "-") {
-                        muatSaldoHeaderAdmin(false);
-                    }
+
+                    // Segera prefetch Riwayat Admin & Laporan Keuangan agar 0ms saat dibuka
+                    prefetchRiwayatBackground();
+                    prefetchLaporanBackground();
                 } else {
                     errEl.innerText = (resJson && resJson.message) ? resJson.message : 'Login gagal.';
                 }
@@ -898,8 +983,12 @@
             const token = getAdminToken();
             localStorage.removeItem(ADMIN_TOKEN_KEY);
             localStorage.removeItem(ADMIN_SALDO_CACHE_KEY);
+            localStorage.removeItem(RIWAYAT_ADMIN_CACHE_KEY);
+            localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
             dataLaporanCache = null;
+            daftarRiwayatCache = [];
             perbaruiTampilanStatusAdmin();
+            prefetchRiwayatBackground();
 
             if (token) {
                 try {
@@ -912,6 +1001,9 @@
             }
         }
 
+        // ==========================================
+        // LAPORAN KEUANGAN INSTAN (0ms DARI CACHE + SINKRON LATAR BELAKANG)
+        // ==========================================
         function bukaModalLaporan() {
             tutupMenuUtama();
             if (!isAdminLoggedIn()) {
@@ -920,7 +1012,19 @@
             }
             document.getElementById('modal-laporan-admin').classList.remove('hidden');
             document.getElementById('modal-laporan-admin').classList.add('flex');
-            muatDataLaporan();
+
+            if (!dataLaporanCache) {
+                const cached = bacaCacheLokal(LAPORAN_ADMIN_CACHE_KEY);
+                if (cached) dataLaporanCache = cached;
+            }
+
+            if (dataLaporanCache) {
+                document.getElementById('lap-subjudul-tgl').innerText = "Update: " + dataLaporanCache.tglIndo;
+                renderKontenLaporan();
+                muatDataLaporan(false); // Sinkronisasi diam-diam di latar belakang
+            } else {
+                muatDataLaporan(true);
+            }
         }
 
         function tutupModalLaporan() {
@@ -941,9 +1045,14 @@
             renderKontenLaporan();
         }
 
-        async function muatDataLaporan() {
+        async function muatDataLaporan(showBigSpinner) {
             const container = document.getElementById('konten-laporan-admin');
-            container.innerHTML = '<div class="text-center text-gray-400 py-12"><i class="fas fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i><p class="text-sm">Mengambil laporan keuangan...</p></div>';
+            const ikonRef = document.getElementById('ikon-refresh-laporan');
+
+            if (showBigSpinner && !dataLaporanCache) {
+                container.innerHTML = '<div class="text-center text-gray-400 py-12"><i class="fas fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i><p class="text-sm">Mengambil laporan keuangan...</p></div>';
+            }
+            if (ikonRef) ikonRef.classList.add('fa-spin');
 
             try {
                 const resp = await fetch(webAppUrl, {
@@ -964,15 +1073,26 @@
                 }
 
                 if (resJson && resJson.success && resJson.data) {
+                    const prevSig = dataLaporanCache ? JSON.stringify(dataLaporanCache) : "";
+                    const newSig = JSON.stringify(resJson.data);
+
                     dataLaporanCache = resJson.data;
+                    simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, resJson.data);
                     setTampilanSaldoHeader(resJson.data.sisaSaldo);
                     document.getElementById('lap-subjudul-tgl').innerText = "Update: " + resJson.data.tglIndo;
-                    renderKontenLaporan();
-                } else {
+
+                    if (prevSig !== newSig) {
+                        renderKontenLaporan();
+                    }
+                } else if (!dataLaporanCache) {
                     container.innerHTML = '<div class="text-center text-red-400 py-10 text-sm">Gagal memuat laporan.</div>';
                 }
             } catch (err) {
-                container.innerHTML = '<div class="text-center text-red-400 py-10 text-sm">Koneksi bermasalah saat memuat laporan.</div>';
+                if (!dataLaporanCache) {
+                    container.innerHTML = '<div class="text-center text-red-400 py-10 text-sm">Koneksi bermasalah saat memuat laporan.</div>';
+                }
+            } finally {
+                if (ikonRef) ikonRef.classList.remove('fa-spin');
             }
         }
 
@@ -1196,11 +1316,32 @@
             }
         }
 
+        // ==========================================
+        // RIWAYAT TRANSAKSI INSTAN (0ms DARI CACHE + SINKRON LATAR BELAKANG)
+        // ==========================================
         function bukaRiwayat() {
             perbaruiTampilanStatusAdmin();
             document.getElementById('modal-riwayat').classList.remove('hidden');
             document.getElementById('modal-riwayat').classList.add('flex');
-            muatRiwayat();
+
+            if (!daftarRiwayatCache || daftarRiwayatCache.length === 0) {
+                const cached = bacaCacheLokal(getRiwayatCacheKey());
+                if (Array.isArray(cached) && cached.length > 0) {
+                    daftarRiwayatCache = cached;
+                }
+            }
+
+            if (daftarRiwayatCache && daftarRiwayatCache.length > 0) {
+                const inpCari = document.getElementById('input-cari-trx');
+                if (inpCari && inpCari.value.trim() !== '') {
+                    filterRiwayatAdmin();
+                } else {
+                    renderDaftarRiwayat(daftarRiwayatCache);
+                }
+                muatRiwayat(false); // Sinkronisasi diam-diam di latar belakang
+            } else {
+                muatRiwayat(true);
+            }
         }
 
         function tutupRiwayat() {
@@ -1208,9 +1349,14 @@
             document.getElementById('modal-riwayat').classList.remove('flex');
         }
 
-        async function muatRiwayat() {
+        async function muatRiwayat(showBigSpinner) {
             const listContainer = document.getElementById('list-riwayat');
-            listContainer.innerHTML = '<div class="text-center text-gray-500 py-10"><i class="fas fa-spinner fa-spin text-3xl mb-3"></i><p class="text-sm">Mengambil riwayat terbaru...</p></div>';
+            const ikonRef = document.getElementById('ikon-refresh-riwayat');
+
+            if (showBigSpinner && (!daftarRiwayatCache || daftarRiwayatCache.length === 0)) {
+                listContainer.innerHTML = '<div class="text-center text-gray-500 py-10"><i class="fas fa-spinner fa-spin text-3xl mb-3"></i><p class="text-sm">Mengambil riwayat terbaru...</p></div>';
+            }
+            if (ikonRef) ikonRef.classList.add('fa-spin');
             
             try {
                 let data = [];
@@ -1226,21 +1372,29 @@
                     let jsonResp = await res.json();
                     if (jsonResp && jsonResp.auth_error) {
                         logoutAdmin();
-                        muatRiwayat();
+                        muatRiwayat(true);
                         return;
                     }
                     data = Array.isArray(jsonResp) ? jsonResp : [];
                 } else {
                     let res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
-                    data = await res.json();
+                    let jsonResp = await res.json();
+                    data = Array.isArray(jsonResp) ? jsonResp : [];
                 }
 
+                const prevSig = JSON.stringify(daftarRiwayatCache);
+                const newSig = JSON.stringify(data);
+
                 daftarRiwayatCache = data;
-                const inpCari = document.getElementById('input-cari-trx');
-                if (inpCari && inpCari.value.trim() !== '') {
-                    filterRiwayatAdmin();
-                } else {
-                    renderDaftarRiwayat(data);
+                simpanCacheLokal(getRiwayatCacheKey(), data);
+
+                if (prevSig !== newSig || listContainer.innerHTML.includes('fa-spinner')) {
+                    const inpCari = document.getElementById('input-cari-trx');
+                    if (inpCari && inpCari.value.trim() !== '') {
+                        filterRiwayatAdmin();
+                    } else {
+                        renderDaftarRiwayat(data);
+                    }
                 }
 
                 if (idTrxDetailAktif) {
@@ -1256,12 +1410,16 @@
                 }
             } catch (err) {
                 console.error(err);
-                listContainer.innerHTML = `
-                    <div class="text-center text-red-400 py-10 px-4">
-                        <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
-                        <p class="text-sm font-bold">Error Terdeteksi:</p>
-                        <p class="text-xs break-words font-mono mt-2 bg-gray-800 p-2 rounded text-left text-red-300 border border-red-500/30">${err.message || err}</p>
-                    </div>`;
+                if (!daftarRiwayatCache || daftarRiwayatCache.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="text-center text-red-400 py-10 px-4">
+                            <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
+                            <p class="text-sm font-bold">Error Terdeteksi:</p>
+                            <p class="text-xs break-words font-mono mt-2 bg-gray-800 p-2 rounded text-left text-red-300 border border-red-500/30">${err.message || err}</p>
+                        </div>`;
+                }
+            } finally {
+                if (ikonRef) ikonRef.classList.remove('fa-spin');
             }
         }
 
@@ -1498,10 +1656,11 @@
 
                 if (resJson && resJson.success) {
                     dataLaporanCache = null;
+                    localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
                     tutupModalEditTrx();
                     alert(resJson.message || "Berhasil disimpan!");
-                    muatRiwayat();
-                    muatSaldoHeaderAdmin(false);
+                    muatRiwayat(false);
+                    prefetchLaporanBackground();
                 } else {
                     alert("Gagal: " + (resJson.message || "Terjadi kesalahan."));
                 }
@@ -1543,15 +1702,15 @@
                 if (resJson && resJson.fallback_browser && resJson.check_url) {
                     window.open(resJson.check_url, '_blank');
                     setTimeout(() => {
-                        muatRiwayat();
-                        muatSaldoHeaderAdmin(false);
+                        muatRiwayat(false);
+                        prefetchLaporanBackground();
                     }, 2500);
                     return;
                 }
 
                 alert(resJson.message || "Cek manual selesai.");
-                muatRiwayat();
-                muatSaldoHeaderAdmin(false);
+                muatRiwayat(false);
+                prefetchLaporanBackground();
             } catch (err) {
                 alert("Gagal menjalankan cek manual.");
             } finally {
@@ -1613,11 +1772,12 @@
 
                 if (resJson && resJson.success) {
                     dataLaporanCache = null;
+                    localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
                     tutupModalDuplikat();
                     tutupDetailTrxAdmin();
                     alert(resJson.message);
-                    muatRiwayat();
-                    muatSaldoHeaderAdmin(false);
+                    muatRiwayat(false);
+                    prefetchLaporanBackground();
                 } else {
                     alert("Gagal duplikat: " + (resJson.message || "Terjadi kesalahan."));
                 }
@@ -1682,17 +1842,19 @@
 
                 if (resJson && resJson.success) {
                     dataLaporanCache = null;
+                    localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
                     tutupModalHapusTrx();
-                    muatSaldoHeaderAdmin(false);
 
                     if (sumberHapusKonteks === 'laporan') {
                         tutupDetailStrukLaporan();
                         alert(resJson.message || "Transaksi berhasil dihapus!");
-                        muatDataLaporan();
+                        muatDataLaporan(false);
+                        prefetchRiwayatBackground();
                     } else {
                         tutupDetailTrxAdmin();
                         alert(resJson.message || "Transaksi berhasil dihapus!");
-                        muatRiwayat();
+                        muatRiwayat(false);
+                        prefetchLaporanBackground();
                     }
                 } else {
                     alert("Gagal menghapus: " + (resJson.message || "Terjadi kesalahan."));
