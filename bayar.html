@@ -115,8 +115,8 @@
                 </div>
             </div>
 
-            <!-- Kotak Total Pembayaran (Langsung Tampil) -->
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <!-- Kotak Total Pembayaran (Tampil saat belum sukses) -->
+            <div id="box-total-bayar-atas" class="bg-gray-800 border border-gray-700 rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div>
                     <p class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Pembayaran</p>
                     <p id="teks-total-bayar" class="text-xl font-extrabold text-blue-400 mt-0.5">Rp 0</p>
@@ -180,8 +180,68 @@
                 </div>
             </div>
 
-            <!-- Rincian Pesanan (Langsung Tampil) -->
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-2.5 text-xs">
+            <!-- ============================================================ -->
+            <!-- STRUK TRANSAKSI BERHASIL (TAMPIL RAPI SEPERTI STRUK ASLI)    -->
+            <!-- ============================================================ -->
+            <div id="box-struk-sukses" class="hidden bg-gray-800 border border-gray-700 rounded-2xl overflow-hidden shadow-xl animate-qris">
+                <!-- Header Toko & Waktu -->
+                <div class="bg-gradient-to-r from-gray-800 via-gray-800 to-gray-900 px-4 pt-4 pb-3 border-b border-dashed border-gray-600 relative">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="font-extrabold text-sm tracking-wide text-white">DEKA RELOAD</p>
+                            <p id="struk-tanggal" class="text-[11px] font-mono text-gray-400 mt-0.5">-</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full">
+                            <i class="fas fa-check-circle text-[9px]"></i> BERHASIL
+                        </span>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-gray-700/70 text-center">
+                        <h3 id="struk-judul" class="font-extrabold text-xs tracking-widest text-blue-300 uppercase">STRUK PEMBELIAN</h3>
+                    </div>
+                </div>
+
+                <!-- Isi Rincian Struk -->
+                <div class="p-4 space-y-2 text-xs">
+                    <div id="struk-rows-container" class="space-y-2"></div>
+
+                    <!-- Kotak Serial Number (SN) / Token -->
+                    <div id="struk-sn-box" class="hidden mt-3 pt-3 border-t border-dashed border-gray-600">
+                        <div class="bg-gray-900/95 border border-emerald-500/30 rounded-xl p-3 text-center">
+                            <p id="struk-sn-label" class="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">** Serial Number (SN) **</p>
+                            <p id="struk-sn-value" class="font-mono text-sm font-extrabold text-emerald-300 mt-1.5 break-all select-all tracking-wide">-</p>
+                            <button type="button" onclick="salinTeks(strukDataAktif.snUtama, this)" class="mt-2 inline-flex items-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 px-3 py-1 rounded-lg text-[10px] font-bold transition">
+                                <i class="far fa-copy"></i>
+                                <span id="struk-btn-salin-sn-label">Salin SN</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Catatan Kaki Struk -->
+                    <div class="pt-3 border-t border-dashed border-gray-600 text-center space-y-1">
+                        <p id="struk-catatan-bawah" class="text-[11px] font-medium text-gray-300 leading-relaxed">
+                            Simpan struk ini sebagai bukti transaksi yang sah.
+                        </p>
+                        <p class="text-[10px] text-gray-500 uppercase tracking-wider">
+                            Terima kasih telah bertransaksi di DeKa Reload
+                        </p>
+                    </div>
+
+                    <!-- Tombol Salin Struk & Simpan Gambar Struk -->
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <button type="button" onclick="salinTeks(strukDataAktif.teksSalinStruk, this)" class="bg-gray-900 hover:bg-gray-700 border border-gray-600 text-gray-200 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i class="far fa-copy"></i>
+                            <span>Salin Struk</span>
+                        </button>
+                        <button type="button" onclick="simpanGambarStruk()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow active:scale-95">
+                            <i class="fas fa-download"></i>
+                            <span>Simpan Struk</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rincian Pesanan (Tampil saat Menunggu Pembayaran / Proses / Gagal) -->
+            <div id="box-rincian-biasa" class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-2.5 text-xs">
                 <h3 class="font-bold text-xs text-gray-400 uppercase tracking-wider border-b border-gray-700 pb-2">Rincian Pesanan</h3>
 
                 <div class="flex justify-between gap-3">
@@ -206,15 +266,12 @@
                     <span id="det-id-trx" class="font-mono font-semibold text-gray-300">-</span>
                 </div>
 
-                <!-- Kotak SN / Keterangan / Hasil Cek Kuota Informatif -->
+                <!-- Kotak SN / Keterangan (Untuk status Proses / Gagal) -->
                 <div id="box-keterangan-sn" class="hidden pt-2 border-t border-gray-700">
                     <div class="bg-gray-900 border border-gray-700 rounded-xl p-3">
-                        <div class="flex items-center justify-between mb-2">
-                            <span id="label-keterangan-sn" class="text-[10px] uppercase font-bold text-gray-400 flex items-center gap-1.5">
-                                <i class="fas fa-receipt text-emerald-400"></i>
-                                <span>Keterangan / Serial Number (SN)</span>
-                            </span>
-                            <button onclick="salinTeks(keteranganSalinTeks, this)" class="text-[10px] text-blue-400 hover:text-blue-300 font-bold bg-gray-800 px-2 py-1 rounded-lg border border-gray-700 transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span id="label-keterangan-sn" class="text-[10px] uppercase font-bold text-gray-400">Keterangan</span>
+                            <button onclick="salinTeks(keteranganSalinTeks, this)" class="text-[10px] text-blue-400 hover:text-blue-300 font-bold">
                                 <i class="far fa-copy mr-1"></i>Salin
                             </button>
                         </div>
@@ -292,6 +349,7 @@
         let totalBayarAngka = Math.max(0, Math.round(Number(params.get("total_unik") || params.get("total_bayar") || 0)));
         let providerNama = (params.get("provider") || "-").trim();
         let kodeProduk = (params.get("kode_produk") || "").trim();
+        let tanggalTransaksiStr = "-";
         const isNewOrderFlag = params.get("new_order") === "1";
 
         let statusSaatIni = "MENUNGGU PEMBAYARAN";
@@ -303,6 +361,15 @@
         let timerInterval = null;
         let sedangCreateOrderPromise = null;
         let keteranganSalinTeks = "";
+        let strukDataAktif = {
+            judul: "STRUK PEMBELIAN",
+            tanggal: "-",
+            rows: [],
+            snLabel: "Serial Number (SN)",
+            snUtama: "",
+            catatan: "Simpan struk ini sebagai bukti transaksi yang sah.",
+            teksSalinStruk: ""
+        };
         let detailAdminData = {
             kode_produk: kodeProduk,
             nomor: nomorTujuan,
@@ -349,11 +416,364 @@
         }
 
         // ====================================================================
-        // RENDER INFORMATIF UNTUK HASIL CEK KUOTA & KETERANGAN / SN
+        // PARSER & RENDER STRUK RESMI SAAT TRANSAKSI SUKSES
         // ====================================================================
-        function renderKeteranganInformatif(rawText) {
+        function bersihkanNamaProdukUntukStruk(prodStr, provStr) {
+            let p = (prodStr || "-").toString().trim();
+            const prov = (provStr || "").toString().trim();
+            if (prov && prov !== "-" && p.toLowerCase().endsWith(" - " + prov.toLowerCase())) {
+                p = p.substring(0, p.length - (" - " + prov).length).trim();
+            }
+            return p;
+        }
+
+        function parseDetailStrukSukses(rawText, tglServer) {
+            let teks = (rawText || "").toString().trim();
+
+            // Ambil waktu dari akhiran "@06/12 19:15" jika tanggal server kosong
+            let tglFinal = (tglServer && tglServer !== "-") ? tglServer : "";
+            const matchAtTime = teks.match(/@(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+\d{1,2}:\d{2}(?::\d{2})?)/);
+            if (!tglFinal && matchAtTime) {
+                tglFinal = matchAtTime[1];
+            }
+            if (!tglFinal) {
+                const now = new Date();
+                const dd = String(now.getDate()).padStart(2, "0");
+                const mm = String(now.getMonth() + 1).padStart(2, "0");
+                const yyyy = now.getFullYear();
+                const hh = String(now.getHours()).padStart(2, "0");
+                const min = String(now.getMinutes()).padStart(2, "0");
+                const ss = String(now.getSeconds()).padStart(2, "0");
+                tglFinal = `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss}`;
+            }
+
+            // Buang informasi Saldo internal & timestamp @...
+            teks = teks
+                .replace(/\n*─+\n*Sisa\s*Saldo\s*:.*$/i, "")
+                .replace(/[\s.|;,\-\/]*Sisa\s*Saldo[^=\n]*[=:]\s*[0-9.,]+.*$/i, "")
+                .replace(/[\s.|;,\-\/]*Saldo[^=\n]*[=:]\s*[0-9.,]+.*$/i, "")
+                .replace(/\s*@\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/i, "")
+                .trim();
+
+            const prodBersih = bersihkanNamaProdukUntukStruk(namaProduk, providerNama);
+            const gabungLower = `${kodeProduk} ${prodBersih} ${providerNama} ${teks}`.toLowerCase();
+
+            const isPln = (gabungLower.includes("pln") || gabungLower.includes("token"));
+            const isCekKuota = (
+                teks.indexOf("INFO CEK KUOTA") === 0 ||
+                (kodeProduk || "").toUpperCase().indexOf("CEK") === 0 ||
+                gabungLower.includes("cek kuota") ||
+                gabungLower.includes("cek paket") ||
+                gabungLower.includes("sidompul")
+            );
+            const isPulsa = (!isPln && !isCekKuota && gabungLower.includes("pulsa"));
+            const isEwallet = (!isPln && !isCekKuota && (
+                gabungLower.includes("dana") || gabungLower.includes("gopay") ||
+                gabungLower.includes("ovo") || gabungLower.includes("shopeepay") ||
+                gabungLower.includes("linkaja") || gabungLower.includes("wallet")
+            ));
+
+            let judulStruk = "STRUK PEMBELIAN KUOTA";
+            if (isPln) judulStruk = "STRUK TOKEN LISTRIK";
+            else if (isCekKuota) judulStruk = "STRUK CEK KUOTA";
+            else if (isPulsa) judulStruk = "STRUK ISI PULSA";
+            else if (isEwallet) judulStruk = "STRUK TOP UP E-WALLET";
+
+            const rows = [];
+            rows.push({ label: "ID TRX", value: idTrx || "-", mono: true });
+
+            if (isCekKuota) {
+                rows.push({ label: "No. Tujuan", value: nomorTujuan, mono: true, copyable: true });
+                if (providerNama && providerNama !== "-") {
+                    rows.push({ label: "Provider", value: providerNama });
+                }
+                rows.push({ label: "Produk", value: prodBersih, bold: true });
+
+                let sumberBaris = teks
+                    .replace(/^INFO CEK KUOTA\s*\n*─*\s*\n*/i, "")
+                    .replace(/^R#[A-Z0-9_-]+\s*/i, "");
+                let lines = sumberBaris.split(/\n+/).map(l => l.trim()).filter(l => l && !/^─+$/.test(l));
+                if (lines.length === 1 && (lines[0].indexOf("|") !== -1 || lines[0].indexOf(";") !== -1)) {
+                    lines = lines[0].split(/\s*\|\s*|\s*;\s*/).map(l => l.trim()).filter(Boolean);
+                }
+
+                lines.forEach((line) => {
+                    const bersih = line.replace(/^[•\-\*]\s*/, "").trim();
+                    if (!bersih) return;
+                    const kv = bersih.match(/^([^:]{2,32}?)\s*:\s*(.+)$/);
+                    if (kv) {
+                        const k = kv[1].trim();
+                        const v = kv[2].trim();
+                        if (!/nomor tujuan/i.test(k)) {
+                            rows.push({ label: k, value: v, highlight: /kuota|paket|aktif|berlaku|pulsa/i.test(k) });
+                        }
+                    } else {
+                        rows.push({ label: "Info", value: bersih });
+                    }
+                });
+
+                rows.push({ label: "Harga", value: formatRupiah(totalBayarAngka), bold: true, price: true });
+
+                return {
+                    judul: judulStruk,
+                    tanggal: tglFinal,
+                    rows: rows,
+                    snLabel: "",
+                    snUtama: "",
+                    catatan: "Informasi kuota diambil langsung dari sistem operator."
+                };
+            }
+
+            // Ekstrak bagian SN: ... dari respon H2H
+            let snSection = "";
+            const snMatch = teks.match(/\bSN\s*:\s*(.+)$/i);
+            if (snMatch && snMatch[1]) {
+                snSection = snMatch[1].replace(/\.+$/, "").trim();
+            }
+
+            let snUtama = "";
+            let namaPelanggan = "";
+            let tarifDaya = "";
+            let jumlahDaya = "";
+            let catatanBawah = "Simpan struk ini sebagai bukti transaksi yang sah.";
+
+            if (isPln) {
+                rows.push({ label: "ID Pelanggan", value: nomorTujuan, mono: true, copyable: true });
+                rows.push({ label: "Produk", value: prodBersih, bold: true });
+
+                if (snSection) {
+                    const parts = snSection.split("/").map(s => s.trim()).filter(Boolean);
+                    if (parts.length >= 1) snUtama = parts[0];
+                    if (parts.length >= 2) namaPelanggan = parts[1];
+                    if (parts.length >= 4) {
+                        tarifDaya = `${parts[2]} - ${parts[3]}`;
+                    } else if (parts.length === 3) {
+                        tarifDaya = parts[2];
+                    }
+                    if (parts.length >= 5) {
+                        jumlahDaya = parts[4];
+                    }
+                }
+
+                if (namaPelanggan) rows.push({ label: "Nama", value: namaPelanggan, bold: true });
+                if (tarifDaya) rows.push({ label: "Tarif / Daya", value: tarifDaya });
+                if (jumlahDaya) rows.push({ label: "Jumlah Daya", value: jumlahDaya });
+                rows.push({ label: "Harga", value: formatRupiah(totalBayarAngka), bold: true, price: true });
+
+                catatanBawah = "Input Token Serial Number pada MCB / Meteran pemilik setelah pembelian.";
+            } else {
+                rows.push({ label: "No. Tujuan", value: nomorTujuan, mono: true, copyable: true });
+                if (providerNama && providerNama !== "-") {
+                    rows.push({ label: "Provider", value: providerNama });
+                }
+                rows.push({ label: "Produk", value: prodBersih, bold: true });
+
+                if (snSection) {
+                    if (snSection.indexOf("/") !== -1) {
+                        const parts = snSection.split("/").map(s => s.trim()).filter(Boolean);
+                        snUtama = parts[0] || "";
+                        if (parts[1]) {
+                            rows.push({ label: "Nama / Ket", value: parts.slice(1).join(" / ") });
+                        }
+                    } else {
+                        snUtama = snSection;
+                    }
+                } else if (teks) {
+                    // Jika tidak ada label SN: (misal input manual admin), tampilkan pesan bersihnya
+                    const ketBersih = teks
+                        .replace(/^T#\d+\s*/i, "")
+                        .replace(/^R#[A-Z0-9_-]+\s*/i, "")
+                        .trim();
+                    if (ketBersih && ketBersih.toUpperCase() !== "SUKSES") {
+                        rows.push({ label: "Keterangan", value: ketBersih });
+                    }
+                }
+
+                rows.push({ label: "Harga", value: formatRupiah(totalBayarAngka), bold: true, price: true });
+            }
+
+            return {
+                judul: judulStruk,
+                tanggal: tglFinal,
+                rows: rows,
+                snLabel: isPln ? "** Token Listrik **" : "** Serial Number (SN) **",
+                snUtama: snUtama,
+                catatan: catatanBawah
+            };
+        }
+
+        function renderStrukSukses(rawText, tglServer) {
+            const parsed = parseDetailStrukSukses(rawText, tglServer);
+
+            document.getElementById("struk-tanggal").innerText = parsed.tanggal;
+            document.getElementById("struk-judul").innerText = parsed.judul;
+            document.getElementById("struk-catatan-bawah").innerText = parsed.catatan;
+
+            const container = document.getElementById("struk-rows-container");
+            let htmlRows = "";
+            parsed.rows.forEach((r) => {
+                const valClass = r.price
+                    ? "font-extrabold text-blue-400 text-sm"
+                    : (r.highlight
+                        ? "font-bold text-emerald-300"
+                        : (r.bold ? "font-bold text-white" : "font-semibold text-gray-200"));
+                const fontClass = r.mono ? "font-mono" : "";
+                const copyBtn = r.copyable
+                    ? `<button type="button" onclick="salinTeks('${escapeHtml(r.value)}', this)" class="text-gray-400 hover:text-white ml-1.5"><i class="far fa-copy"></i></button>`
+                    : "";
+
+                htmlRows += `
+                    <div class="flex items-start justify-between gap-3 py-0.5">
+                        <span class="text-gray-400 flex-shrink-0">${escapeHtml(r.label)}</span>
+                        <div class="text-right break-words ${fontClass} ${valClass}">
+                            <span>${escapeHtml(r.value)}</span>${copyBtn}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlRows;
+
+            const snBox = document.getElementById("struk-sn-box");
+            if (parsed.snUtama && parsed.snUtama !== "#N/A") {
+                snBox.classList.remove("hidden");
+                document.getElementById("struk-sn-label").innerText = parsed.snLabel;
+                document.getElementById("struk-sn-value").innerText = parsed.snUtama;
+                document.getElementById("struk-btn-salin-sn-label").innerText = parsed.judul.includes("TOKEN") ? "Salin Token" : "Salin SN";
+            } else {
+                snBox.classList.add("hidden");
+            }
+
+            // Susun teks rapi untuk tombol "Salin Struk"
+            const barisSalin = [
+                "DEKA RELOAD",
+                parsed.tanggal,
+                "",
+                parsed.judul,
+                "------------------------"
+            ];
+            parsed.rows.forEach((r) => {
+                barisSalin.push(`${r.label} : ${r.value}`);
+            });
+            if (parsed.snUtama && parsed.snUtama !== "#N/A") {
+                barisSalin.push("------------------------");
+                barisSalin.push(parsed.snLabel.replace(/\*/g, "").trim() + " :");
+                barisSalin.push(parsed.snUtama);
+            }
+            barisSalin.push("------------------------");
+            barisSalin.push(parsed.catatan);
+
+            strukDataAktif = {
+                judul: parsed.judul,
+                tanggal: parsed.tanggal,
+                rows: parsed.rows,
+                snLabel: parsed.snLabel,
+                snUtama: parsed.snUtama,
+                catatan: parsed.catatan,
+                teksSalinStruk: barisSalin.join("\n")
+            };
+        }
+
+        function simpanGambarStruk() {
+            const rows = strukDataAktif.rows || [];
+            const hasSn = Boolean(strukDataAktif.snUtama && strukDataAktif.snUtama !== "#N/A");
+
+            const tinggiCanvas = 270 + (rows.length * 28) + (hasSn ? 95 : 0);
+            const canvas = document.createElement("canvas");
+            canvas.width = 440;
+            canvas.height = tinggiCanvas;
+            const ctx = canvas.getContext("2d");
+
+            // Background putih bersih ala struk thermal
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Header Toko & Tanggal (kiri atas seperti struk asli)
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 17px monospace";
+            ctx.textAlign = "left";
+            ctx.fillText("DEKA RELOAD", 26, 36);
+
+            ctx.fillStyle = "#374151";
+            ctx.font = "14px monospace";
+            ctx.fillText(strukDataAktif.tanggal || "-", 26, 58);
+
+            // Judul Struk di tengah
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 19px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(strukDataAktif.judul || "STRUK PEMBELIAN", 220, 102);
+
+            // Daftar Key : Value sejajar
+            let y = 142;
+            ctx.textAlign = "left";
+            rows.forEach((r) => {
+                ctx.fillStyle = "#374151";
+                ctx.font = "14px monospace";
+                ctx.fillText(r.label, 26, y);
+
+                ctx.fillStyle = "#111827";
+                ctx.font = r.bold ? "bold 14px monospace" : "14px monospace";
+                const valTeks = `: ${r.value}`;
+                // Potong halus jika teks terlalu panjang agar tidak keluar margin
+                const maxChars = 27;
+                if (valTeks.length > maxChars) {
+                    ctx.fillText(valTeks.substring(0, maxChars), 152, y);
+                    y += 22;
+                    ctx.fillText("  " + valTeks.substring(maxChars, maxChars * 2), 152, y);
+                } else {
+                    ctx.fillText(valTeks, 152, y);
+                }
+                y += 28;
+            });
+
+            // Blok Serial Number / Token di tengah
+            if (hasSn) {
+                y += 12;
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#111827";
+                ctx.font = "bold 15px monospace";
+                ctx.fillText(strukDataAktif.snLabel || "** Serial Number **", 220, y);
+
+                y += 28;
+                ctx.font = "bold 17px monospace";
+                ctx.fillText(strukDataAktif.snUtama, 220, y);
+                y += 24;
+            }
+
+            // Catatan Kaki
+            y += 18;
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#374151";
+            ctx.font = "12px monospace";
+            const cat = (strukDataAktif.catatan || "").toUpperCase();
+            if (cat.length > 42) {
+                const tengah = cat.lastIndexOf(" ", 42);
+                ctx.fillText(cat.substring(0, tengah), 220, y);
+                y += 18;
+                ctx.fillText(cat.substring(tengah + 1), 220, y);
+            } else {
+                ctx.fillText(cat, 220, y);
+            }
+
+            y += 28;
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 12px monospace";
+            ctx.fillText("TERIMA KASIH TELAH BERTRANSAKSI", 220, y);
+            y += 18;
+            ctx.font = "12px monospace";
+            ctx.fillText("PULSA, KUOTA, TOKEN PLN & E-WALLET", 220, y);
+
+            const link = document.createElement("a");
+            link.download = `Struk-DeKaReload-${idTrx || "TRX"}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        // ====================================================================
+        // RENDER KETERANGAN UNTUK STATUS SELAIN SUKSES (PROSES / GAGAL)
+        // ====================================================================
+        function renderKeteranganNonSukses(rawText) {
             const box = document.getElementById("box-keterangan-sn");
-            const labelEl = document.getElementById("label-keterangan-sn");
             const wadahEl = document.getElementById("wadah-keterangan-sn");
 
             let teks = (rawText || "").toString().trim();
@@ -363,7 +783,6 @@
                 return;
             }
 
-            // Sembunyikan baris Sisa Saldo merchant H2H dari pelanggan non-admin
             if (!isAdminLoggedIn()) {
                 teks = teks
                     .replace(/\n*─+\n*Sisa\s*Saldo\s*:.*$/i, "")
@@ -372,71 +791,9 @@
                     .trim();
             }
 
-            const lower = teks.toLowerCase();
-            const kodeUpper = (kodeProduk || "").toUpperCase();
-            const prodLower = (namaProduk || "").toLowerCase();
-            const isCekKuota = (
-                teks.indexOf("INFO CEK KUOTA") === 0 ||
-                kodeUpper.indexOf("CEK") === 0 ||
-                prodLower.indexOf("cek kuota") !== -1 ||
-                prodLower.indexOf("cek paket") !== -1 ||
-                prodLower.indexOf("sidompul") !== -1 ||
-                (lower.indexOf("kuota") !== -1 && (lower.indexOf("aktif") !== -1 || lower.indexOf("paket") !== -1 || lower.indexOf("sisa") !== -1 || lower.indexOf("berlaku") !== -1))
-            );
-
             box.classList.remove("hidden");
-
-            if (isCekKuota) {
-                labelEl.innerHTML = '<i class="fas fa-sim-card text-blue-400"></i><span class="text-blue-300">Informasi Hasil Cek Kuota</span>';
-
-                // Pecah baris rapi baik dari format server maupun mentah
-                let sumberBaris = teks
-                    .replace(/^INFO CEK KUOTA\s*\n*─*\s*\n*/i, "")
-                    .replace(/^R#[A-Z0-9_-]+\s*/i, "");
-
-                let lines = sumberBaris.split(/\n+/).map(l => l.trim()).filter(l => l && !/^─+$/.test(l));
-                if (lines.length === 1 && (lines[0].indexOf("|") !== -1 || lines[0].indexOf(";") !== -1)) {
-                    lines = lines[0].split(/\s*\|\s*|\s*;\s*/).map(l => l.trim()).filter(Boolean);
-                }
-
-                let htmlRows = '<div class="space-y-1.5 divide-y divide-gray-800/90">';
-                let teksSalinArr = [`Hasil Cek Kuota (${nomorTujuan})`];
-
-                lines.forEach((line) => {
-                    const bersih = line.replace(/^[•\-\*]\s*/, "").trim();
-                    if (!bersih) return;
-
-                    const kv = bersih.match(/^([^:]{2,32}?)\s*:\s*(.+)$/);
-                    if (kv) {
-                        const k = kv[1].trim();
-                        const v = kv[2].trim();
-                        const isHighlight = /kuota|paket|aktif|berlaku|pulsa/i.test(k);
-                        htmlRows += `
-                            <div class="pt-1.5 first:pt-0 flex items-start justify-between gap-3">
-                                <span class="text-[11px] text-gray-400 flex-shrink-0">${escapeHtml(k)}</span>
-                                <span class="text-[11px] font-bold ${isHighlight ? "text-emerald-300" : "text-white"} text-right break-words">${escapeHtml(v)}</span>
-                            </div>
-                        `;
-                        teksSalinArr.push(`${k}: ${v}`);
-                    } else {
-                        htmlRows += `
-                            <div class="pt-1.5 first:pt-0 flex items-start gap-2">
-                                <i class="fas fa-check-circle text-emerald-400 text-[10px] mt-0.5 flex-shrink-0"></i>
-                                <span class="text-[11px] text-gray-100 leading-relaxed break-words">${escapeHtml(bersih)}</span>
-                            </div>
-                        `;
-                        teksSalinArr.push(`• ${bersih}`);
-                    }
-                });
-
-                htmlRows += "</div>";
-                wadahEl.innerHTML = htmlRows;
-                keteranganSalinTeks = teksSalinArr.join("\n");
-            } else {
-                labelEl.innerHTML = '<i class="fas fa-receipt text-emerald-400"></i><span>Keterangan / Serial Number (SN)</span>';
-                wadahEl.innerHTML = `<p class="font-mono text-xs text-emerald-300 whitespace-pre-line break-words leading-relaxed">${escapeHtml(teks)}</p>`;
-                keteranganSalinTeks = teks;
-            }
+            wadahEl.innerHTML = `<p class="font-mono text-xs text-emerald-300 whitespace-pre-line break-words leading-relaxed">${escapeHtml(teks)}</p>`;
+            keteranganSalinTeks = teks;
         }
 
         // 1. RENDER LANGSUNG SEMUA ELEMEN HALAMAN & PANEL ADMIN (0ms)
@@ -464,7 +821,7 @@
             }
         }
 
-        function updateBannerStatus(stRaw, keteranganTambahan) {
+        function updateBannerStatus(stRaw, keteranganTambahan, tanggalOpsional) {
             let st = (stRaw || "MENUNGGU PEMBAYARAN").toUpperCase().trim();
             if (st === "SUCCESS") st = "SUKSES";
             if (st === "FAILED") st = "GAGAL";
@@ -477,6 +834,9 @@
             const judul = document.getElementById("banner-judul");
             const sub = document.getElementById("banner-sub");
             const sectionQris = document.getElementById("section-qris");
+            const boxTotalAtas = document.getElementById("box-total-bayar-atas");
+            const boxStrukSukses = document.getElementById("box-struk-sukses");
+            const boxRincianBiasa = document.getElementById("box-rincian-biasa");
 
             if (st === "MENUNGGU PEMBAYARAN") {
                 banner.className = "bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
@@ -487,6 +847,9 @@
                 judul.innerText = "Selesaikan Pembayaran QRIS";
                 sub.innerText = "Scan kode QRIS di bawah sebelum batas waktu berakhir.";
                 if (totalBayarAngka > 0) sectionQris.classList.remove("hidden");
+                boxTotalAtas.classList.remove("hidden");
+                boxStrukSukses.classList.add("hidden");
+                boxRincianBiasa.classList.remove("hidden");
             } else if (st === "PROSES") {
                 banner.className = "bg-blue-500/10 border border-blue-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
                 ikonWrap.className = "w-11 h-11 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center flex-shrink-0";
@@ -496,6 +859,9 @@
                 judul.innerText = "Transaksi Sedang Diproses";
                 sub.innerText = "Pembayaran diterima! Sistem sedang memproses ke nomor tujuan.";
                 sectionQris.classList.add("hidden");
+                boxTotalAtas.classList.remove("hidden");
+                boxStrukSukses.classList.add("hidden");
+                boxRincianBiasa.classList.remove("hidden");
             } else if (st === "SUKSES") {
                 banner.className = "bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
                 ikonWrap.className = "w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center flex-shrink-0";
@@ -505,7 +871,12 @@
                 judul.innerText = "Transaksi Berhasil!";
                 sub.innerText = "Permintaan ke nomor tujuan telah selesai.";
                 sectionQris.classList.add("hidden");
+                boxTotalAtas.classList.add("hidden");
+                boxRincianBiasa.classList.add("hidden");
+                boxStrukSukses.classList.remove("hidden");
+                renderStrukSukses(keteranganTambahan, tanggalOpsional || tanggalTransaksiStr);
                 hentikanPolling();
+                return;
             } else if (st === "GAGAL") {
                 banner.className = "bg-red-500/10 border border-red-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
                 ikonWrap.className = "w-11 h-11 rounded-full bg-red-500/20 border border-red-500/30 flex items-center justify-center flex-shrink-0";
@@ -515,11 +886,14 @@
                 judul.innerText = "Transaksi Gagal / Kadaluarsa";
                 sub.innerText = "Silakan buat pesanan baru atau hubungi admin.";
                 sectionQris.classList.add("hidden");
+                boxTotalAtas.classList.remove("hidden");
+                boxStrukSukses.classList.add("hidden");
+                boxRincianBiasa.classList.remove("hidden");
                 hentikanPolling();
             }
 
             if (keteranganTambahan && keteranganTambahan.trim() !== "" && keteranganTambahan !== "#N/A") {
-                renderKeteranganInformatif(keteranganTambahan);
+                renderKeteranganNonSukses(keteranganTambahan);
             }
         }
 
@@ -664,6 +1038,17 @@
                         namaProduk = data.produk;
                         document.getElementById("det-produk").innerText = namaProduk;
                     }
+                    if (data.provider && data.provider !== "-") {
+                        providerNama = data.provider;
+                        document.getElementById("det-provider").innerText = providerNama;
+                    }
+                    if (data.nomor && data.nomor !== "-") {
+                        nomorTujuan = data.nomor;
+                        document.getElementById("det-nomor").innerText = nomorTujuan;
+                    }
+                    if (data.tanggal && data.tanggal !== "-") {
+                        tanggalTransaksiStr = data.tanggal;
+                    }
                     if (data.total_bayar !== undefined) {
                         totalBayarAngka = Number(data.total_bayar) || 0;
                         document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
@@ -673,7 +1058,7 @@
                     const snRaw = (data.sn && data.sn !== "#N/A") ? data.sn.toString().trim() : "";
                     const ketGabung = ketRaw || (snRaw ? `SN: ${snRaw}` : "");
 
-                    updateBannerStatus(data.status, ketGabung);
+                    updateBannerStatus(data.status, ketGabung, tanggalTransaksiStr);
 
                     if (data.status === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
                         if (!qrisStringAktif && !qrImageAktif) {
@@ -805,8 +1190,11 @@
                         nomorTujuan = detailAdminData.nomor;
                         document.getElementById("det-nomor").innerText = nomorTujuan;
                     }
-                    if (detailAdminData.keterangan) {
-                        renderKeteranganInformatif(detailAdminData.keterangan);
+                    if (detailAdminData.tanggal && detailAdminData.tanggal !== "-") {
+                        tanggalTransaksiStr = detailAdminData.tanggal;
+                    }
+                    if (statusSaatIni === "SUKSES" && detailAdminData.keterangan) {
+                        renderStrukSukses(detailAdminData.keterangan, tanggalTransaksiStr);
                     }
                 }
             } catch (e) {}
@@ -902,7 +1290,7 @@
                     totalBayarAngka = jualBaru;
                     document.getElementById("det-nomor").innerText = nomorTujuan;
                     document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
-                    updateBannerStatus(statusBaru, ketBaru);
+                    updateBannerStatus(statusBaru, ketBaru, tanggalTransaksiStr);
                     tutupModalEditBayar();
                     muatDetailAdmin();
                     alert(resJson.message || "Perubahan disimpan!");
