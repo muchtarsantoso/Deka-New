@@ -206,16 +206,19 @@
                     <span id="det-id-trx" class="font-mono font-semibold text-gray-300">-</span>
                 </div>
 
-                <!-- Kotak SN / Keterangan (Muncul saat Proses / Sukses / Gagal) -->
+                <!-- Kotak SN / Keterangan / Hasil Cek Kuota Informatif -->
                 <div id="box-keterangan-sn" class="hidden pt-2 border-t border-gray-700">
                     <div class="bg-gray-900 border border-gray-700 rounded-xl p-3">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[10px] uppercase font-bold text-gray-400">Keterangan / Serial Number (SN)</span>
-                            <button onclick="salinTeks(document.getElementById('teks-keterangan-sn').innerText, this)" class="text-[10px] text-blue-400 hover:text-blue-300 font-bold">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="label-keterangan-sn" class="text-[10px] uppercase font-bold text-gray-400 flex items-center gap-1.5">
+                                <i class="fas fa-receipt text-emerald-400"></i>
+                                <span>Keterangan / Serial Number (SN)</span>
+                            </span>
+                            <button onclick="salinTeks(keteranganSalinTeks, this)" class="text-[10px] text-blue-400 hover:text-blue-300 font-bold bg-gray-800 px-2 py-1 rounded-lg border border-gray-700 transition">
                                 <i class="far fa-copy mr-1"></i>Salin
                             </button>
                         </div>
-                        <p id="teks-keterangan-sn" class="font-mono text-xs text-emerald-300 break-all select-all">-</p>
+                        <div id="wadah-keterangan-sn" class="text-xs text-emerald-300 select-all">-</div>
                     </div>
                 </div>
             </div>
@@ -266,7 +269,7 @@
                     </div>
                     <div>
                         <label class="text-[11px] text-gray-300 font-semibold block mb-1">Keterangan / SN</label>
-                        <input type="text" id="edit-bayar-keterangan" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500">
+                        <textarea id="edit-bayar-keterangan" rows="3" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500"></textarea>
                     </div>
                     <div class="pt-2 flex gap-2">
                         <button type="button" onclick="tutupModalEditBayar()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl transition">Batal</button>
@@ -299,6 +302,7 @@
         let pollingInterval = null;
         let timerInterval = null;
         let sedangCreateOrderPromise = null;
+        let keteranganSalinTeks = "";
         let detailAdminData = {
             kode_produk: kodeProduk,
             nomor: nomorTujuan,
@@ -317,6 +321,15 @@
             return getAdminToken() !== "";
         }
 
+        function escapeHtml(str) {
+            return (str || "").toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
         function formatRupiah(angka) {
             const num = Math.round(Number(angka) || 0);
             if (num === 0) return "Gratis";
@@ -332,6 +345,97 @@
                 const oldHtml = btnEl.innerHTML;
                 btnEl.innerHTML = '<i class="fas fa-check text-emerald-400"></i> <span>Tersalin</span>';
                 setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1200);
+            }
+        }
+
+        // ====================================================================
+        // RENDER INFORMATIF UNTUK HASIL CEK KUOTA & KETERANGAN / SN
+        // ====================================================================
+        function renderKeteranganInformatif(rawText) {
+            const box = document.getElementById("box-keterangan-sn");
+            const labelEl = document.getElementById("label-keterangan-sn");
+            const wadahEl = document.getElementById("wadah-keterangan-sn");
+
+            let teks = (rawText || "").toString().trim();
+            if (!teks || teks === "#N/A" || teks === "-") {
+                box.classList.add("hidden");
+                keteranganSalinTeks = "";
+                return;
+            }
+
+            // Sembunyikan baris Sisa Saldo merchant H2H dari pelanggan non-admin
+            if (!isAdminLoggedIn()) {
+                teks = teks
+                    .replace(/\n*─+\n*Sisa\s*Saldo\s*:.*$/i, "")
+                    .replace(/[\s.|;,\-\/]*Sisa\s*Saldo[^=\n]*[=:]\s*[0-9.,]+.*$/i, "")
+                    .replace(/[\s.|;,\-\/]*Saldo[^=\n]*[=:]\s*[0-9.,]+.*$/i, "")
+                    .trim();
+            }
+
+            const lower = teks.toLowerCase();
+            const kodeUpper = (kodeProduk || "").toUpperCase();
+            const prodLower = (namaProduk || "").toLowerCase();
+            const isCekKuota = (
+                teks.indexOf("INFO CEK KUOTA") === 0 ||
+                kodeUpper.indexOf("CEK") === 0 ||
+                prodLower.indexOf("cek kuota") !== -1 ||
+                prodLower.indexOf("cek paket") !== -1 ||
+                prodLower.indexOf("sidompul") !== -1 ||
+                (lower.indexOf("kuota") !== -1 && (lower.indexOf("aktif") !== -1 || lower.indexOf("paket") !== -1 || lower.indexOf("sisa") !== -1 || lower.indexOf("berlaku") !== -1))
+            );
+
+            box.classList.remove("hidden");
+
+            if (isCekKuota) {
+                labelEl.innerHTML = '<i class="fas fa-sim-card text-blue-400"></i><span class="text-blue-300">Informasi Hasil Cek Kuota</span>';
+
+                // Pecah baris rapi baik dari format server maupun mentah
+                let sumberBaris = teks
+                    .replace(/^INFO CEK KUOTA\s*\n*─*\s*\n*/i, "")
+                    .replace(/^R#[A-Z0-9_-]+\s*/i, "");
+
+                let lines = sumberBaris.split(/\n+/).map(l => l.trim()).filter(l => l && !/^─+$/.test(l));
+                if (lines.length === 1 && (lines[0].indexOf("|") !== -1 || lines[0].indexOf(";") !== -1)) {
+                    lines = lines[0].split(/\s*\|\s*|\s*;\s*/).map(l => l.trim()).filter(Boolean);
+                }
+
+                let htmlRows = '<div class="space-y-1.5 divide-y divide-gray-800/90">';
+                let teksSalinArr = [`Hasil Cek Kuota (${nomorTujuan})`];
+
+                lines.forEach((line) => {
+                    const bersih = line.replace(/^[•\-\*]\s*/, "").trim();
+                    if (!bersih) return;
+
+                    const kv = bersih.match(/^([^:]{2,32}?)\s*:\s*(.+)$/);
+                    if (kv) {
+                        const k = kv[1].trim();
+                        const v = kv[2].trim();
+                        const isHighlight = /kuota|paket|aktif|berlaku|pulsa/i.test(k);
+                        htmlRows += `
+                            <div class="pt-1.5 first:pt-0 flex items-start justify-between gap-3">
+                                <span class="text-[11px] text-gray-400 flex-shrink-0">${escapeHtml(k)}</span>
+                                <span class="text-[11px] font-bold ${isHighlight ? "text-emerald-300" : "text-white"} text-right break-words">${escapeHtml(v)}</span>
+                            </div>
+                        `;
+                        teksSalinArr.push(`${k}: ${v}`);
+                    } else {
+                        htmlRows += `
+                            <div class="pt-1.5 first:pt-0 flex items-start gap-2">
+                                <i class="fas fa-check-circle text-emerald-400 text-[10px] mt-0.5 flex-shrink-0"></i>
+                                <span class="text-[11px] text-gray-100 leading-relaxed break-words">${escapeHtml(bersih)}</span>
+                            </div>
+                        `;
+                        teksSalinArr.push(`• ${bersih}`);
+                    }
+                });
+
+                htmlRows += "</div>";
+                wadahEl.innerHTML = htmlRows;
+                keteranganSalinTeks = teksSalinArr.join("\n");
+            } else {
+                labelEl.innerHTML = '<i class="fas fa-receipt text-emerald-400"></i><span>Keterangan / Serial Number (SN)</span>';
+                wadahEl.innerHTML = `<p class="font-mono text-xs text-emerald-300 whitespace-pre-line break-words leading-relaxed">${escapeHtml(teks)}</p>`;
+                keteranganSalinTeks = teks;
             }
         }
 
@@ -390,7 +494,7 @@
                 badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30";
                 badge.innerText = "PROSES";
                 judul.innerText = "Transaksi Sedang Diproses";
-                sub.innerText = "Pembayaran diterima! Sistem sedang mengisi ke nomor tujuan.";
+                sub.innerText = "Pembayaran diterima! Sistem sedang memproses ke nomor tujuan.";
                 sectionQris.classList.add("hidden");
             } else if (st === "SUKSES") {
                 banner.className = "bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
@@ -399,7 +503,7 @@
                 badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
                 badge.innerText = "SUKSES";
                 judul.innerText = "Transaksi Berhasil!";
-                sub.innerText = "Pengisian ke nomor tujuan telah selesai.";
+                sub.innerText = "Permintaan ke nomor tujuan telah selesai.";
                 sectionQris.classList.add("hidden");
                 hentikanPolling();
             } else if (st === "GAGAL") {
@@ -415,8 +519,7 @@
             }
 
             if (keteranganTambahan && keteranganTambahan.trim() !== "" && keteranganTambahan !== "#N/A") {
-                document.getElementById("box-keterangan-sn").classList.remove("hidden");
-                document.getElementById("teks-keterangan-sn").innerText = keteranganTambahan;
+                renderKeteranganInformatif(keteranganTambahan);
             }
         }
 
@@ -554,15 +657,21 @@
                 const data = await resp.json();
 
                 if (data && data.status && data.status !== "NOT_FOUND") {
+                    if (data.kode_produk) {
+                        kodeProduk = data.kode_produk;
+                    }
+                    if (data.produk && data.produk !== "-") {
+                        namaProduk = data.produk;
+                        document.getElementById("det-produk").innerText = namaProduk;
+                    }
                     if (data.total_bayar !== undefined) {
                         totalBayarAngka = Number(data.total_bayar) || 0;
                         document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
                     }
 
-                    const ketGabung = [
-                        data.sn && data.sn !== "#N/A" ? `SN: ${data.sn}` : "",
-                        data.keterangan || ""
-                    ].filter(Boolean).join(" | ");
+                    const ketRaw = (data.keterangan || "").toString().trim();
+                    const snRaw = (data.sn && data.sn !== "#N/A") ? data.sn.toString().trim() : "";
+                    const ketGabung = ketRaw || (snRaw ? `SN: ${snRaw}` : "");
 
                     updateBannerStatus(data.status, ketGabung);
 
@@ -682,7 +791,8 @@
                 const resJson = await resp.json();
                 if (resJson && resJson.success && resJson.data) {
                     detailAdminData = resJson.data;
-                    document.getElementById("admin-kode-produk-badge").innerText = detailAdminData.kode_produk || kodeProduk || "-";
+                    kodeProduk = detailAdminData.kode_produk || kodeProduk;
+                    document.getElementById("admin-kode-produk-badge").innerText = kodeProduk || "-";
                     document.getElementById("admin-val-jual").innerText = formatRupiah(detailAdminData.harga);
                     document.getElementById("admin-val-modal").innerText = formatRupiah(detailAdminData.modal);
                     document.getElementById("admin-val-laba").innerText = formatRupiah(detailAdminData.laba);
@@ -694,6 +804,9 @@
                     if (detailAdminData.nomor) {
                         nomorTujuan = detailAdminData.nomor;
                         document.getElementById("det-nomor").innerText = nomorTujuan;
+                    }
+                    if (detailAdminData.keterangan) {
+                        renderKeteranganInformatif(detailAdminData.keterangan);
                     }
                 }
             } catch (e) {}
@@ -707,7 +820,6 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Menembak ke Server...</span>';
 
             try {
-                // Jika transaksi baru sedang dibuat di latar belakang, tunggu hingga baris sheet tersimpan dulu
                 if (sedangCreateOrderPromise) {
                     await sedangCreateOrderPromise;
                 }
