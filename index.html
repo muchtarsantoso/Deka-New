@@ -1,1906 +1,1906 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DeKa Reload - Top Up & Payment</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Poppins', sans-serif; }
-        ::-webkit-scrollbar { display: none; }
-        input[type="number"]::-webkit-inner-spin-button, 
-        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-struk { animation: slideUp 0.25s ease-out forwards; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DeKa Reload - Pulsa, Paket Data, Token PLN & E-Wallet</title>
+  <meta name="description" content="Top up pulsa, paket data murah, token listrik PLN, dan saldo e-wallet otomatis 24 jam via QRIS." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --proses-bg: #dbeafe;
+      --proses-text: #1e40af;
+      --pending-bg: #fef3c7;
+      --pending-text: #92400e;
+      --gagal-bg: #fee2e2;
+      --gagal-text: #991b1b;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 86px;
+    }
+
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    /* HEADER */
+    .top-header {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #14b8a6 100%);
+      color: #ffffff;
+      padding: 18px 18px 26px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+      position: relative;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      opacity: 0.9;
+      margin-top: 1px;
+    }
+
+    .btn-admin-trigger {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .btn-admin-trigger:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-admin-trigger.logged-in {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* ADMIN SALDO BAR */
+    .admin-saldo-bar {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .admin-saldo-bar.show {
+      display: flex;
+    }
+
+    .saldo-label {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .saldo-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 1px;
+    }
+
+    .admin-bar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini-white {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini-danger {
+      background: rgba(239, 68, 68, 0.85);
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* PROMO BANNER */
+    .diskon-banner {
+      margin: -14px 16px 14px;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.25);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .diskon-banner.show {
+      display: flex;
+    }
+
+    /* MAIN CONTENT */
+    .main-section {
+      padding: 14px 16px 10px;
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    /* SEARCH / PREFIX CARD */
+    .card-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quick-input-wrap {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .prefix-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prefix-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    /* PROVIDER GRID */
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .provider-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .provider-card:hover,
+    .provider-card:active {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      transform: translateY(-2px);
+    }
+
+    .prov-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .prov-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .prov-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: -4px;
+    }
+
+    /* INFO FEATURES */
+    .info-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .info-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .info-pill strong {
+      display: block;
+      font-size: 12px;
+      color: var(--primary-dark);
+    }
+
+    .info-pill span {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* RIWAYAT / KELOLA TRANSAKSI */
+    .filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .status-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .status-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .trx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trx-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .trx-item:hover {
+      border-color: #99f6e4;
+    }
+
+    .trx-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .trx-id-date {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .trx-id-date strong {
+      color: var(--text);
+    }
+
+    .status-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+
+    .st-SUKSES {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .st-PROSES {
+      background: var(--proses-bg);
+      color: var(--proses-text);
+    }
+
+    .st-MENUNGGU {
+      background: var(--pending-bg);
+      color: var(--pending-text);
+    }
+
+    .st-GAGAL {
+      background: var(--gagal-bg);
+      color: var(--gagal-text);
+    }
+
+    .trx-prod {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .trx-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+    }
+
+    .trx-nomor {
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .trx-harga {
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .trx-admin-meta {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      font-size: 11.5px;
+      color: #334155;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .trx-ket-preview {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 6px 9px;
+      border-radius: 8px;
+      white-space: pre-line;
+      word-break: break-word;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    /* LAPORAN ADMIN */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-card .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-card .val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .stat-card .val.profit {
+      color: #15803d;
+    }
+
+    .report-table-wrap {
+      overflow-x: auto;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .report-table th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .text-right {
+      text-align: right !important;
+    }
+
+    /* LOADING & EMPTY */
+    .loader-box {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sync-indicator {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 700;
+      display: none;
+    }
+
+    .sync-indicator.show {
+      display: inline-block;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 90;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 18px 18px 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      background: #f1f5f9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .admin-action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-act {
+      padding: 10px 10px;
+      border-radius: 11px;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-act-blue { background: #dbeafe; color: #1e40af; }
+    .btn-act-amber { background: #fef3c7; color: #92400e; }
+    .btn-act-teal { background: #ccfbf1; color: #115e59; }
+    .btn-act-red { background: #fee2e2; color: #991b1b; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 999;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
 </head>
-<body class="bg-gray-900 text-white flex justify-center">
+<body>
+  <div id="toast" class="toast"></div>
 
-    <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-20">
-        
-        <!-- Header -->
-        <header class="p-4 flex justify-between items-center bg-gray-900 sticky top-0 z-50 border-b border-gray-800 gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-800 border border-gray-700 shadow-lg overflow-hidden flex-shrink-0">
-                    <img src="logo.png" alt="DeKa Reload" class="w-full h-full object-cover">
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="font-bold text-base leading-tight truncate">DeKa Reload</h1>
-                        <span id="badge-header-admin" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider flex-shrink-0">Admin</span>
-                    </div>
-                    <p class="text-xs text-green-400 flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Buka 24 Jam
-                    </p>
-                </div>
-            </div>
-
-            <!-- Kanan Header: Perkiraan Saldo (Admin) + Tombol Garis Tiga -->
-            <div class="flex items-center gap-2 flex-shrink-0">
-                <button id="badge-saldo-admin" onclick="muatSaldoHeaderAdmin(true)" title="Perkiraan Saldo Terakhir (Klik untuk perbarui)" class="hidden items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-left transition active:scale-95">
-                    <i id="ikon-saldo-admin" class="fas fa-wallet text-emerald-400 text-xs"></i>
-                    <div class="leading-none">
-                        <span class="block text-[8px] text-gray-400 uppercase tracking-wider">Est. Saldo</span>
-                        <span id="teks-saldo-admin" class="block text-[11px] font-extrabold text-emerald-400 mt-0.5">Rp -</span>
-                    </div>
-                </button>
-
-                <!-- Tombol Garis Tiga Pojok Kanan Atas -->
-                <div class="relative">
-                    <button id="btn-menu-utama" onclick="toggleMenuUtama(event)" class="w-10 h-10 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 hover:text-white flex items-center justify-center transition active:scale-95 relative">
-                        <i class="fas fa-bars text-lg"></i>
-                        <span id="dot-status-admin" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
-                    </button>
-
-                    <!-- Dropdown Menu -->
-                    <div id="dropdown-menu-utama" class="hidden absolute right-0 mt-2 w-60 bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl overflow-hidden z-[60] animate-struk">
-                        <div id="menu-info-akun" class="hidden px-4 py-3 bg-emerald-500/10 border-b border-gray-700">
-                            <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Mode Administrator</p>
-                            <p class="text-xs font-bold text-white truncate">Muchtar Santoso</p>
-                        </div>
-
-                        <div class="py-1.5 text-xs">
-                            <button id="menu-item-login" onclick="bukaModalLogin()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-blue-400 font-semibold transition">
-                                <i class="fas fa-sign-in-alt w-4 text-center"></i>
-                                <span>Login Admin</span>
-                            </button>
-
-                            <button id="menu-item-laporan" onclick="bukaModalLaporan()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-emerald-400 font-semibold transition">
-                                <span class="flex items-center gap-3">
-                                    <i class="fas fa-chart-line w-4 text-center"></i>
-                                    <span>Laporan Keuangan</span>
-                                </span>
-                                <span class="text-[9px] bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded">Admin</span>
-                            </button>
-
-                            <button onclick="tutupMenuUtama(); bukaRiwayat();" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
-                                <span class="flex items-center gap-3">
-                                    <i class="fas fa-history w-4 text-center text-indigo-400"></i>
-                                    <span id="label-menu-riwayat">Riwayat Transaksi</span>
-                                </span>
-                                <span id="badge-menu-riwayat" class="hidden text-[9px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded">Kelola</span>
-                            </button>
-
-                            <div class="border-t border-gray-700/80 my-1"></div>
-
-                            <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan%20transaksi." target="_blank" onclick="tutupMenuUtama()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
-                                <i class="fab fa-whatsapp w-4 text-center text-green-400 text-sm"></i>
-                                <span>Hubungi Admin</span>
-                            </a>
-
-                            <button onclick="bukaModalPanduan()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
-                                <i class="fas fa-question-circle w-4 text-center text-amber-400"></i>
-                                <span>Cara Order & FAQ</span>
-                            </button>
-
-                            <button onclick="salinLinkToko()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
-                                <i class="fas fa-share-alt w-4 text-center text-cyan-400"></i>
-                                <span id="teks-salin-link">Salin Link Toko</span>
-                            </button>
-
-                            <div id="menu-divider-logout" class="hidden border-t border-gray-700/80 my-1"></div>
-                            <button id="menu-item-logout" onclick="logoutAdmin()" class="hidden w-full px-4 py-2.5 text-left hover:bg-red-500/20 flex items-center gap-3 text-red-400 font-semibold transition">
-                                <i class="fas fa-sign-out-alt w-4 text-center"></i>
-                                <span>Logout Admin</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- Banner Promo Slider -->
-        <section class="p-4">
-            <div class="relative w-full overflow-hidden rounded-2xl shadow-lg h-36 border border-gray-700">
-                <div id="carousel-inner" class="flex transition-transform duration-500 ease-in-out w-full h-full">
-                    <div class="w-full h-full flex-shrink-0">
-                        <img src="banner1.png" alt="Flash Sale Kuota" class="w-full h-full object-cover">
-                    </div>
-                    <div class="w-full h-full flex-shrink-0">
-                        <img src="banner2.png" alt="Top Up E-Wallet" class="w-full h-full object-cover">
-                    </div>
-                </div>
-                <div class="absolute bottom-2 w-full flex justify-center gap-1.5 z-10">
-                    <span class="w-2 h-2 rounded-full bg-white/80 transition-all dot-indicator shadow"></span>
-                    <span class="w-2 h-2 rounded-full bg-white/30 transition-all dot-indicator shadow"></span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Menu Utama / Category Grid -->
-        <section class="px-4 py-2">
-            <h3 class="font-bold text-sm text-gray-400 mb-3 uppercase tracking-wider">PILIH PRODUK</h3>
-            
-            <div class="grid grid-cols-4 gap-4">
-                
-                <!-- Telkomsel -->
-                <a href="transaksi.html?provider=Telkomsel" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-red-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t" alt="Telkomsel" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">Telkomsel</span>
-                </a>
-
-                <!-- Indosat -->
-                <a href="transaksi.html?provider=KUOTA INI Indosat" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-yellow-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/1WJ7ZccDWmHxvHV5ZFxxdLXEqITYYR3zf" alt="Indosat" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">Indosat</span>
-                </a>
-
-                <!-- BY.U -->
-                <a href="transaksi.html?provider=KUOTA BY By.U" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-cyan-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd" alt="By.U" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">By.U</span>
-                </a>
-
-                <!-- XL -->
-                <a href="transaksi.html?provider=XL" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-blue-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/1CWc5DlujKGcijDWRzNKRsgdByemL6JuO" alt="XL" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">XL</span>
-                </a>
-
-                <!-- Axis -->
-                <a href="transaksi.html?provider=AXIS" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-purple-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/1IrFIrT35QEJx6NPsHdsSnbDkjFHS5R83" alt="Axis" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">Axis</span>
-                </a>
-
-                <!-- Tri -->
-                <a href="transaksi.html?provider=TRI" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-orange-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/1xLOcIFwS-E5cpw7TxRGlouV7cOZqUHC8" alt="Tri" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">Tri</span>
-                </a>
-
-                <!-- Smartfren -->
-                <a href="transaksi.html?provider=SMARTFREN" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-pink-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/1cWa6gihDQaBJYNfjFdnOujiIweoeZp2l" alt="Smartfren" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">Smartfren</span>
-                </a>
-
-                <!-- PLN Token -->
-                <a href="transaksi.html?provider=TOKEN PLN" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-yellow-400/50">
-                        <img src="https://lh3.googleusercontent.com/d/1tyTu0mvaYjKG1ZgPF750mOBAKM6qpHzS" alt="PLN Token" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium">PLN Token</span>
-                </a>
-
-                <!-- Top Up E-Wallet -->
-                <a href="transaksi.html?provider=TOP UP E-WALLET" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-emerald-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/15ja1tqi18l__WEiSYn8VB-D8SDeWeauo" alt="E-Wallet" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium text-center">E-Wallet</span>
-                </a>
-
-                <!-- Cek Kuota -->
-                <a href="transaksi.html?provider=CEK KUOTA" class="flex flex-col items-center gap-2 group">
-                    <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-sky-500/50">
-                        <img src="https://lh3.googleusercontent.com/d/115hOEnIfnITOpWf8AxsJ8cCVVybBu-CC" alt="Cek Kuota" class="w-full h-full object-cover">
-                    </div>
-                    <span class="text-[11px] text-gray-300 font-medium text-center">Cek Kuota</span>
-                </a>
-
-            </div>
-        </section>
-
-        <!-- Informasi Layanan -->
-        <section class="p-4 mt-2">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3">
-                <div class="flex items-center gap-3">
-                    <i class="fas fa-shield-alt text-xl text-blue-400"></i>
-                    <div>
-                        <h4 class="font-bold text-xs">Transaksi Aman & Terpercaya</h4>
-                        <p class="text-[10px] text-gray-400">Didukung sistem otomatis 24 jam nonstop.</p>
-                    </div>
-                </div>
-                <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan." target="_blank" class="border-t border-gray-700 pt-3 flex items-center justify-between group">
-                    <div class="flex items-center gap-3">
-                        <i class="fab fa-whatsapp text-xl text-green-400"></i>
-                        <div>
-                            <h4 class="font-bold text-xs group-hover:text-green-400 transition">Bantuan Customer Service</h4>
-                            <p class="text-[10px] text-gray-400">Klik untuk chat WhatsApp Admin secara langsung.</p>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right text-xs text-gray-500 group-hover:text-white"></i>
-                </a>
-            </div>
-        </section>
-
-        <!-- Bottom Navigation Bar -->
-        <nav class="fixed bottom-0 w-full max-w-md bg-gray-900/90 backdrop-blur-md border-t border-gray-800 p-2 flex justify-around items-center z-50">
-            <a href="index.html" class="flex flex-col items-center gap-1 text-blue-500">
-                <i class="fas fa-home text-lg"></i>
-                <span class="text-[10px] font-medium">Beranda</span>
-            </a>
-            <button onclick="bukaRiwayat()" class="flex flex-col items-center gap-1 text-gray-500 hover:text-gray-300">
-                <i class="fas fa-history text-lg"></i>
-                <span class="text-[10px] font-medium">Riwayat Transaksi</span>
-            </button>
-        </nav>
-
-        <!-- MODAL LOGIN ADMIN -->
-        <div id="modal-login-admin" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl relative animate-struk">
-                <button onclick="tutupModalLogin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-                
-                <div class="w-14 h-14 bg-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-blue-500/30">
-                    <i class="fas fa-user-shield text-2xl text-blue-400"></i>
-                </div>
-                
-                <h3 class="font-bold text-lg text-white text-center mb-1">Login Administrator</h3>
-                <p class="text-[11px] text-gray-400 text-center mb-5">Masuk menggunakan Email, Nomor WA, atau Username Admin.</p>
-
-                <form onsubmit="submitLoginAdmin(event)" class="space-y-3.5">
-                    <div>
-                        <label class="text-[11px] text-gray-300 font-semibold block mb-1">Email / No. WA / Username</label>
-                        <input type="text" id="login-identifier" required placeholder="Contoh: atoheboy / 0881..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-blue-500">
-                    </div>
-
-                    <div>
-                        <label class="text-[11px] text-gray-300 font-semibold block mb-1">Password</label>
-                        <div class="relative">
-                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-3 pr-10 text-sm text-white focus:outline-none focus:border-blue-500">
-                            <button type="button" onclick="toggleLihatPassword()" class="absolute right-3 top-3.5 text-gray-400 hover:text-white text-sm">
-                                <i id="ikon-mata-login" class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <p id="error-login-admin" class="text-[11px] text-red-400 font-semibold min-h-[16px]"></p>
-
-                    <button type="submit" id="btn-submit-login" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg active:scale-95 flex items-center justify-center gap-2">
-                        <i class="fas fa-sign-in-alt"></i> Masuk Sekarang
-                    </button>
-                </form>
-            </div>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-box">
+          <div class="brand-logo">DK</div>
+          <div>
+            <div class="brand-title">DeKa Reload</div>
+            <div class="brand-sub">Pulsa, Data, Token PLN & E-Wallet 24 Jam</div>
+          </div>
         </div>
+        <button id="btnAdminHeader" class="btn-admin-trigger" onclick="handleHeaderAdminClick()">
+          <span>🔐</span> <span id="txtAdminHeader">Admin</span>
+        </button>
+      </div>
 
-        <!-- MODAL LAPORAN KEUANGAN INTERAKTIF (KHUSUS ADMIN) -->
-        <div id="modal-laporan-admin" class="fixed inset-0 bg-gray-900 z-[65] hidden flex-col">
-            <header class="flex items-center justify-between p-4 sticky top-0 bg-gray-900 border-b border-gray-800 shadow-md z-10">
-                <div class="flex items-center gap-3">
-                    <button onclick="tutupModalLaporan()" class="text-gray-400 hover:text-white active:scale-90 transition">
-                        <i class="fas fa-arrow-left text-xl"></i>
-                    </button>
-                    <div>
-                        <h1 class="font-bold text-base leading-tight">Laporan Keuangan</h1>
-                        <p id="lap-subjudul-tgl" class="text-[10px] text-emerald-400">Memuat data...</p>
-                    </div>
-                </div>
-                <button onclick="muatDataLaporan(false)" title="Perbarui Laporan" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
-                    <i id="ikon-refresh-laporan" class="fas fa-sync-alt text-sm"></i>
-                </button>
-            </header>
-
-            <div class="p-3 bg-gray-900 border-b border-gray-800 flex gap-2">
-                <button onclick="pilihTabLaporan('hariIni')" id="tab-lap-hariIni" class="flex-1 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition">Hari Ini</button>
-                <button onclick="pilihTabLaporan('tigaPuluhHari')" id="tab-lap-tigaPuluhHari" class="flex-1 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 border border-gray-700 transition">30 Hari</button>
-                <button onclick="pilihTabLaporan('bulanan')" id="tab-lap-bulanan" class="flex-1 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 border border-gray-700 transition">Bulanan</button>
-            </div>
-
-            <div id="konten-laporan-admin" class="flex-1 overflow-y-auto p-3 space-y-4 pb-12"></div>
+      <!-- ADMIN SALDO BAR -->
+      <div id="adminSaldoBar" class="admin-saldo-bar">
+        <div>
+          <div class="saldo-label">Sisa Saldo Server H2H</div>
+          <div id="adminSaldoText" class="saldo-value">Rp -</div>
         </div>
-
-        <!-- MODAL DETAIL STRUK TRANSAKSI DARI LAPORAN KEUANGAN (ADMIN) -->
-        <div id="modal-detail-struk-lap" class="fixed inset-0 bg-gray-900/95 z-[80] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
-                <button onclick="tutupDetailStrukLaporan()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-
-                <div class="text-center border-b border-dashed border-gray-700 pb-4 mb-4">
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto mb-2">
-                        <i class="fas fa-receipt text-xl text-emerald-400"></i>
-                    </div>
-                    <h3 class="font-bold text-base text-white">Detail Struk Transaksi</h3>
-                    <p id="lap-struk-id" class="text-[11px] font-mono text-blue-300 mt-0.5">#-</p>
-                    <span id="lap-struk-status" class="inline-block mt-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">SUKSES</span>
-                </div>
-
-                <div class="space-y-2.5 text-xs">
-                    <div class="flex justify-between gap-2">
-                        <span class="text-gray-400">Waktu</span>
-                        <span id="lap-struk-waktu" class="font-semibold text-gray-200 text-right">-</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-gray-400">Produk</span>
-                        <span id="lap-struk-produk" class="font-bold text-white text-right">-</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-gray-400">Nomor / Tujuan</span>
-                        <span id="lap-struk-nomor" class="font-mono font-bold text-blue-300 text-right select-all">-</span>
-                    </div>
-
-                    <div class="border-t border-gray-700/80 my-2 pt-2 space-y-2">
-                        <div class="flex justify-between">
-                            <span class="text-gray-400">Harga Jual</span>
-                            <span id="lap-struk-jual" class="font-bold text-blue-400">Rp 0</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-400">Harga Modal</span>
-                            <span id="lap-struk-modal" class="font-bold text-amber-300">Rp 0</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-gray-900/90 border border-emerald-500/30 rounded-xl px-3 py-2">
-                            <span class="text-gray-300 font-semibold">Laba Bersih</span>
-                            <span id="lap-struk-laba" class="font-extrabold text-sm text-emerald-400">Rp 0</span>
-                        </div>
-                    </div>
-
-                    <div id="lap-struk-ket-box" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl p-2.5">
-                        <p class="text-[10px] text-gray-400 uppercase font-semibold mb-1">Keterangan / SN</p>
-                        <p id="lap-struk-ket" class="text-[11px] font-mono text-gray-200 break-all select-all">-</p>
-                    </div>
-                </div>
-
-                <div class="mt-5 space-y-2">
-                    <a id="lap-struk-link-bayar" href="#" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
-                        <i class="fas fa-external-link-alt"></i> Buka Halaman Struk
-                    </a>
-                    <button id="lap-struk-btn-hapus" onclick="" class="w-full bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/40 font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2">
-                        <i class="fas fa-trash-alt"></i> Hapus Transaksi Ini
-                    </button>
-                </div>
-            </div>
+        <div class="admin-bar-actions">
+          <button class="btn-mini-white" onclick="refreshSaldoAdmin(true)">↻ Saldo</button>
+          <button class="btn-mini-danger" onclick="logoutAdmin()">Keluar</button>
         </div>
+      </div>
+    </header>
 
-        <!-- MODAL RIWAYAT TRANSAKSI (UMUM + KELOLA ADMIN RINGKAS) -->
-        <div id="modal-riwayat" class="fixed inset-0 bg-gray-900 z-[60] flex-col hidden transition-opacity duration-300">
-            <header class="flex items-center justify-between p-4 sticky top-0 bg-gray-900 border-b border-gray-800 shadow-md">
-                <div class="flex items-center gap-3">
-                    <button onclick="tutupRiwayat()" class="text-gray-400 hover:text-white active:scale-90 transition">
-                        <i class="fas fa-arrow-left text-xl"></i>
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-lg">Riwayat Transaksi</h1>
-                        <span id="badge-riwayat-admin" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded uppercase">Admin</span>
-                    </div>
-                </div>
-                <button onclick="muatRiwayat(false)" title="Perbarui Riwayat" class="text-gray-400 hover:text-white p-1.5 transition active:scale-90">
-                    <i id="ikon-refresh-riwayat" class="fas fa-sync-alt text-sm"></i>
-                </button>
-            </header>
-
-            <div id="box-cari-riwayat-admin" class="hidden px-3 pt-3 bg-gray-900">
-                <div class="relative">
-                    <i class="fas fa-search absolute left-3.5 top-3 text-gray-500 text-xs"></i>
-                    <input type="text" id="input-cari-trx" oninput="filterRiwayatAdmin()" placeholder="Cari nomor HP, produk, ID TRX, atau status..." class="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
-                </div>
-                <p class="text-[10px] text-gray-500 mt-1.5 px-1"><i class="fas fa-hand-pointer mr-1 text-blue-400"></i>Klik salah satu transaksi untuk melihat detail & menu kelola.</p>
-            </div>
-
-            <div id="list-riwayat" class="flex-1 overflow-y-auto p-3 space-y-2.5 pb-12 bg-gray-900"></div>
-        </div>
-
-        <!-- MODAL DETAIL & MENU AKSI TRANSAKSI (SAAT ITEM DIKLIK ADMIN) -->
-        <div id="modal-detail-trx-admin" class="fixed inset-0 bg-gray-900/95 z-[70] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
-                <button onclick="tutupDetailTrxAdmin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-
-                <div class="flex items-center gap-2 mb-1">
-                    <span id="det-trx-id" class="text-[11px] font-mono bg-gray-900 text-blue-300 px-2 py-0.5 rounded border border-gray-700">#-</span>
-                    <span id="det-trx-status" class="text-[10px] font-bold px-2 py-0.5 rounded border">PROSES</span>
-                </div>
-                <h3 id="det-trx-produk" class="font-bold text-base text-white leading-snug pr-6 mt-1.5">-</h3>
-                <p id="det-trx-waktu" class="text-[11px] text-gray-400 mt-0.5">-</p>
-
-                <div class="mt-3.5 space-y-2.5 text-xs">
-                    <div class="bg-gray-900/90 border border-gray-700 rounded-xl px-3 py-2.5 flex justify-between items-center">
-                        <div>
-                            <p class="text-[9px] text-gray-400 uppercase">Nomor / Tujuan</p>
-                            <p id="det-trx-nomor" class="font-mono font-bold text-sm text-blue-300 select-all mt-0.5">-</p>
-                        </div>
-                        <button onclick="salinNomorDetailAdmin(this)" class="bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-300 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition">
-                            <i class="fas fa-copy"></i>
-                        </button>
-                    </div>
-
-                    <div class="bg-gray-900/90 border border-gray-700 rounded-xl p-3 grid grid-cols-3 gap-1 text-[11px]">
-                        <div>
-                            <p class="text-[9px] text-gray-400 uppercase">Harga Jual</p>
-                            <p id="det-trx-jual" class="font-bold text-blue-400 mt-0.5">Rp 0</p>
-                        </div>
-                        <div>
-                            <p class="text-[9px] text-gray-400 uppercase">Modal</p>
-                            <p id="det-trx-modal" class="font-bold text-amber-300 mt-0.5">Rp 0</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[9px] text-gray-400 uppercase">Laba</p>
-                            <p id="det-trx-laba" class="font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
-                        </div>
-                    </div>
-
-                    <div id="det-trx-ket-box" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl p-2.5">
-                        <p class="text-[9px] text-gray-400 uppercase font-semibold mb-1">Keterangan / SN</p>
-                        <p id="det-trx-ket" class="text-[11px] font-mono text-gray-200 break-all select-all">-</p>
-                    </div>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-gray-700">
-                    <p class="text-[10px] text-gray-400 uppercase font-semibold mb-2">Menu Kelola Transaksi</p>
-                    <div class="grid grid-cols-5 gap-1.5">
-                        <button id="det-btn-edit" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-                            <i class="fas fa-edit text-xs"></i>
-                            <span>Edit</span>
-                        </button>
-                        <button id="det-btn-cek" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-gray-900 border border-amber-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-                            <i class="fas fa-sync-alt text-xs"></i>
-                            <span>Cek</span>
-                        </button>
-                        <button id="det-btn-duplikat" class="bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-                            <i class="fas fa-copy text-xs"></i>
-                            <span>Duplikat</span>
-                        </button>
-                        <a id="det-btn-struk" href="#" class="bg-emerald-500/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-                            <i class="fas fa-receipt text-xs"></i>
-                            <span>Struk</span>
-                        </a>
-                        <button id="det-btn-hapus" class="bg-red-500/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-                            <i class="fas fa-trash-alt text-xs"></i>
-                            <span>Hapus</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL EDIT TRANSAKSI (KHUSUS ADMIN) -->
-        <div id="modal-edit-trx" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
-                <button onclick="tutupModalEditTrx()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-                
-                <div class="mb-4 pr-6">
-                    <span class="text-[10px] font-mono bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded" id="edit-trx-id-badge">ID: -</span>
-                    <h3 class="font-bold text-base text-white mt-1.5 leading-snug" id="edit-trx-nama-produk">-</h3>
-                </div>
-
-                <form onsubmit="simpanEditTrx(event)" class="space-y-3 text-xs">
-                    <input type="hidden" id="edit-trx-id">
-
-                    <div>
-                        <label class="text-[11px] text-gray-300 font-semibold block mb-1">Nomor / ID Tujuan</label>
-                        <input type="text" id="edit-trx-nomor" required class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-500">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="text-[11px] text-gray-300 font-semibold block mb-1">Harga Modal (Rp)</label>
-                            <input type="number" id="edit-trx-modal" required oninput="hitungPreviewLabaEdit()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-amber-300 focus:outline-none focus:border-blue-500">
-                        </div>
-                        <div>
-                            <label class="text-[11px] text-gray-300 font-semibold block mb-1">Harga Jual (Rp)</label>
-                            <input type="number" id="edit-trx-jual" required oninput="hitungPreviewLabaEdit()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-blue-300 focus:outline-none focus:border-blue-500">
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-900/90 border border-gray-700 rounded-xl px-3 py-2 flex justify-between items-center">
-                        <span class="text-[11px] text-gray-400">Estimasi Laba Bersih:</span>
-                        <span id="edit-trx-preview-laba" class="font-extrabold text-sm text-emerald-400">Rp 0</span>
-                    </div>
-
-                    <div>
-                        <label class="text-[11px] text-gray-300 font-semibold block mb-1">Status Transaksi</label>
-                        <select id="edit-trx-status" onchange="cekPeringatanStatusProses()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-white focus:outline-none focus:border-blue-500">
-                            <option value="MENUNGGU PEMBAYARAN">MENUNGGU PEMBAYARAN</option>
-                            <option value="PROSES">PROSES (Tembak ke OKEConnect)</option>
-                            <option value="SUKSES">SUKSES</option>
-                            <option value="GAGAL">GAGAL</option>
-                        </select>
-                        <p id="peringatan-status-proses" class="hidden text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 mt-1.5 leading-relaxed">
-                            <i class="fas fa-bolt mr-1"></i> Memilih <b>PROSES</b> akan langsung menembak pengisian ke server OKEConnect via AppSheet!
-                        </p>
-                    </div>
-
-                    <div>
-                        <label class="text-[11px] text-gray-300 font-semibold block mb-1">Keterangan / SN (Opsional)</label>
-                        <input type="text" id="edit-trx-keterangan" placeholder="Catatan atau Serial Number..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500">
-                    </div>
-
-                    <div class="pt-2 flex gap-2">
-                        <button type="button" onclick="tutupModalEditTrx()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl transition">Batal</button>
-                        <button type="submit" id="btn-simpan-edit-trx" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition shadow-lg">Simpan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- MODAL DUPLIKAT TRANSAKSI (KHUSUS ADMIN) -->
-        <div id="modal-duplikat-trx" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative animate-struk">
-                <button onclick="tutupModalDuplikat()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-                
-                <div class="w-14 h-14 bg-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-indigo-500/30">
-                    <i class="fas fa-copy text-2xl text-indigo-400"></i>
-                </div>
-
-                <h3 class="font-bold text-base text-white mb-1">Duplikat Transaksi</h3>
-                <p class="text-xs text-gray-400 mb-3 leading-relaxed">Membuat transaksi baru dengan produk & nomor tujuan yang sama namun dengan <b>ID_TRX baru</b>.</p>
-
-                <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
-                    <p class="text-gray-400">Produk: <b id="dup-info-produk" class="text-white">-</b></p>
-                    <p class="text-gray-400">Nomor: <b id="dup-info-nomor" class="text-blue-300 font-mono">-</b></p>
-                    <p class="text-gray-400">Harga: <b id="dup-info-harga" class="text-emerald-400">-</b></p>
-                </div>
-
-                <div class="space-y-2">
-                    <button id="btn-dup-proses" onclick="eksekusiDuplikatTrx(true)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
-                        <i class="fas fa-bolt"></i> Duplikat & Langsung Tembak (PROSES)
-                    </button>
-                    <button id="btn-dup-pending" onclick="eksekusiDuplikatTrx(false)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
-                        <i class="fas fa-clock"></i> Duplikat (Menunggu Pembayaran)
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL KONFIRMASI HAPUS TRANSAKSI (KHUSUS ADMIN) -->
-        <div id="modal-hapus-trx" class="fixed inset-0 bg-gray-900/95 z-[85] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-gray-800 border border-red-500/40 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative animate-struk">
-                <button onclick="tutupModalHapusTrx()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-                
-                <div class="w-14 h-14 bg-red-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-red-500/30">
-                    <i class="fas fa-trash-alt text-2xl text-red-400"></i>
-                </div>
-
-                <h3 class="font-bold text-base text-white mb-1">Hapus Transaksi?</h3>
-                <p class="text-xs text-gray-400 mb-3 leading-relaxed">Data transaksi ini akan dihapus permanen dari Google Sheets dan perhitungan laba.</p>
-
-                <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
-                    <p class="text-gray-400">ID TRX: <b id="hapus-info-id" class="text-blue-300 font-mono">-</b></p>
-                    <p class="text-gray-400">Produk: <b id="hapus-info-produk" class="text-white">-</b></p>
-                    <p class="text-gray-400">Nomor: <b id="hapus-info-nomor" class="text-gray-200 font-mono">-</b></p>
-                    <p class="text-gray-400">Nominal: <b id="hapus-info-harga" class="text-amber-300">-</b></p>
-                </div>
-
-                <div class="flex gap-2">
-                    <button type="button" onclick="tutupModalHapusTrx()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl text-xs transition">Batal</button>
-                    <button type="button" id="btn-konfirmasi-hapus-trx" onclick="eksekusiHapusTrx()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-1.5">
-                        <i class="fas fa-trash-alt"></i> Ya, Hapus
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL PANDUAN CARA ORDER & FAQ -->
-        <div id="modal-panduan" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl relative animate-struk">
-                <button onclick="tutupModalPanduan()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-                <h3 class="font-bold text-base text-white mb-3 flex items-center gap-2">
-                    <i class="fas fa-info-circle text-blue-400"></i> Cara Order di DeKa Reload
-                </h3>
-                <div class="space-y-3 text-xs text-gray-300 leading-relaxed">
-                    <div class="flex gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px]">1</span>
-                        <p>Pilih kategori produk (Telkomsel, Indosat, By.U, Token PLN, E-Wallet, dll) di halaman utama.</p>
-                    </div>
-                    <div class="flex gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px]">2</span>
-                        <p>Masukkan nomor HP / ID Pelanggan tujuan, lalu pilih nominal paket yang diinginkan.</p>
-                    </div>
-                    <div class="flex gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px]">3</span>
-                        <p>Klik <b>Pesan Sekarang</b> dan scan kode <b>QRIS</b>. Pengisian otomatis diproses detik itu juga setelah pembayaran berhasil.</p>
-                    </div>
-                </div>
-                <button onclick="tutupModalPanduan()" class="mt-5 w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs transition">Mengerti</button>
-            </div>
-        </div>
-
-        <!-- MODAL PASSWORD VERIFIKASI (UNTUK PELANGGAN NON-ADMIN) -->
-        <div id="modal-password" class="fixed inset-0 bg-gray-900/95 z-[70] hidden flex-col items-center justify-center p-4 backdrop-blur-sm transition-opacity">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative animate-struk">
-                <button onclick="tutupPassword()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-                
-                <div class="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-500/30">
-                    <i class="fas fa-lock text-2xl text-blue-400"></i>
-                </div>
-                
-                <h3 class="font-bold text-lg text-white mb-1">Verifikasi Keamanan</h3>
-                <p class="text-[11px] text-gray-400 mb-4 leading-relaxed">Demi privasi, masukkan <b class="text-blue-400">3 Angka yang disensor</b> dari nomor tujuan untuk membuka halaman ini.</p>
-
-                <div class="bg-gray-900 p-3 rounded-xl border border-gray-700 mb-5 font-mono text-sm text-gray-300 flex items-center justify-center gap-2" id="teks-petunjuk-password"></div>
-
-                <input type="number" id="input-password" class="w-full bg-gray-900 border border-gray-600 text-center text-2xl font-bold text-white rounded-xl p-3 mb-2 focus:outline-none focus:border-blue-500 tracking-[0.5em]" placeholder="•••" maxlength="3" oninput="if(this.value.length > 3) this.value = this.value.slice(0,3);">
-                
-                <p id="error-password" class="text-[11px] text-red-400 font-bold h-4 mb-3"></p>
-
-                <button onclick="cekPassword()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg active:scale-95">Buka Transaksi</button>
-            </div>
-        </div>
-
+    <!-- PROMO DISKON BANNER -->
+    <div id="diskonBanner" class="diskon-banner">
+      <span>🎉 Mode Harga Spesial / Diskon Aktif!</span>
+      <span style="background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:999px;font-size:11px;">HEMAT</span>
     </div>
 
-    <script>
-        const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
-        const ADMIN_TOKEN_KEY = "deka_admin_session_token";
-        const ADMIN_SALDO_CACHE_KEY = "deka_admin_last_saldo";
-        const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
-        const RIWAYAT_PUBLIC_CACHE_KEY = "deka_riwayat_public_cache_v1";
-        const RIWAYAT_ADMIN_CACHE_KEY = "deka_riwayat_admin_cache_v1";
-        const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
+    <!-- MAIN SECTION -->
+    <main class="main-section">
+      <!-- TAB 1: BERANDA -->
+      <section id="viewBeranda" class="section-view active">
+        <div class="card-box">
+          <div class="card-title">
+            <span>⚡ Cek Nomor / Order Cepat</span>
+          </div>
+          <div class="quick-input-wrap">
+            <input
+              type="tel"
+              id="quickNomorInput"
+              class="input-control"
+              placeholder="Ketik nomor HP / ID PLN (08xx...)"
+              oninput="deteksiOperatorOtomatis()"
+            />
+            <button class="btn-primary" onclick="lanjutOrderCepat()">Lanjut</button>
+          </div>
+          <div class="prefix-hint">
+            <span>Otomatis deteksi operator seluler</span>
+            <span id="detectedProviderBadge" class="prefix-badge">Semua Layanan</span>
+          </div>
+        </div>
 
-        let daftarRiwayatCache = [];
-        let dataLaporanCache = null;
-        let tabLaporanAktif = "hariIni";
-        let idTrxDetailAktif = "";
-        let idTrxDuplikatTarget = "";
-        let idTrxHapusTarget = "";
-        let sumberHapusKonteks = "riwayat";
+        <div class="card-box">
+          <div class="card-title">
+            <span>📱 Pilih Kategori & Provider</span>
+          </div>
+          <div class="provider-grid">
+            <div class="provider-card" onclick="bukaHalamanTransaksi('Telkomsel')">
+              <div class="prov-icon" style="background:#dc2626;">TSEL</div>
+              <div class="prov-name">Telkomsel</div>
+              <div class="prov-sub">Pulsa & Data</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('by.U')">
+              <div class="prov-icon" style="background:#f97316;">by.U</div>
+              <div class="prov-name">by.U</div>
+              <div class="prov-sub">Paket Data</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('Indosat')">
+              <div class="prov-icon" style="background:#eab308;color:#0f172a;">ISAT</div>
+              <div class="prov-name">Indosat</div>
+              <div class="prov-sub">IM3 & Data</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('XL')">
+              <div class="prov-icon" style="background:#2563eb;">XL</div>
+              <div class="prov-name">XL Axiata</div>
+              <div class="prov-sub">Pulsa & Xtra</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('Axis')">
+              <div class="prov-icon" style="background:#7c3aed;">AXIS</div>
+              <div class="prov-name">Axis</div>
+              <div class="prov-sub">Bronet & Data</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('Tri')">
+              <div class="prov-icon" style="background:#1e293b;">3</div>
+              <div class="prov-name">Tri (3)</div>
+              <div class="prov-sub">AlwaysOn & Data</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('Smartfren')">
+              <div class="prov-icon" style="background:#e11d48;">SF</div>
+              <div class="prov-name">Smartfren</div>
+              <div class="prov-sub">Unlimited & Data</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('PLN')">
+              <div class="prov-icon" style="background:#0284c7;">PLN</div>
+              <div class="prov-name">Token PLN</div>
+              <div class="prov-sub">Listrik Prabayar</div>
+            </div>
+            <div class="provider-card" onclick="bukaHalamanTransaksi('E-Wallet')">
+              <div class="prov-icon" style="background:#059669;">PAY</div>
+              <div class="prov-name">E-Wallet</div>
+              <div class="prov-sub">DANA, GoPay, OVO</div>
+            </div>
+          </div>
+        </div>
 
-        function getRiwayatCacheKey() {
-            return isAdminLoggedIn() ? RIWAYAT_ADMIN_CACHE_KEY : RIWAYAT_PUBLIC_CACHE_KEY;
+        <div class="info-pills">
+          <div class="info-pill">
+            <strong>QRIS Instan</strong>
+            <span>Semua Bank & E-Wallet</span>
+          </div>
+          <div class="info-pill">
+            <strong>Otomatis 24 Jam</strong>
+            <span>Masuk Hitungan Detik</span>
+          </div>
+          <div class="info-pill">
+            <strong>Cek Kuota</strong>
+            <span>Info Paket & Masa Aktif</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RIWAYAT / KELOLA TRANSAKSI -->
+      <section id="viewRiwayat" class="section-view">
+        <div class="card-box" style="margin-bottom:10px;">
+          <div class="card-title">
+            <span id="judulTabRiwayat">🧾 Riwayat Transaksi</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="riwayatSyncBadge" class="sync-indicator">Memperbarui...</span>
+              <button class="btn-primary" style="padding:6px 11px;font-size:12px;" onclick="muatRiwayatTransaksi(true)">↻ Refresh</button>
+            </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <input
+              type="text"
+              id="searchRiwayatInput"
+              class="input-control"
+              placeholder="Cari ID TRX, nomor tujuan, atau produk..."
+              oninput="renderDaftarRiwayat()"
+            />
+            <div class="status-chips">
+              <button class="chip-btn active" data-status="ALL" onclick="setFilterStatus('ALL', this)">Semua</button>
+              <button class="chip-btn" data-status="SUKSES" onclick="setFilterStatus('SUKSES', this)">Sukses</button>
+              <button class="chip-btn" data-status="PROSES" onclick="setFilterStatus('PROSES', this)">Proses</button>
+              <button class="chip-btn" data-status="MENUNGGU PEMBAYARAN" onclick="setFilterStatus('MENUNGGU PEMBAYARAN', this)">Pending</button>
+              <button class="chip-btn" data-status="GAGAL" onclick="setFilterStatus('GAGAL', this)">Gagal</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="riwayatContainer" class="trx-list">
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <div>Memuat riwayat transaksi...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LAPORAN ADMIN -->
+      <section id="viewLaporan" class="section-view">
+        <div class="card-box">
+          <div class="card-title">
+            <span>📊 Laporan Keuangan Admin</span>
+            <button class="btn-primary" style="padding:6px 11px;font-size:12px;" onclick="muatLaporanAdmin(true)">↻ Refresh</button>
+          </div>
+          <div id="laporanTanggalInfo" style="font-size:12px;color:var(--muted);">Memuat data laporan...</div>
+        </div>
+
+        <div id="laporanContent">
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <div>Menyiapkan rekap penjualan & laba...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button id="navBeranda" class="nav-btn active" onclick="switchTab('beranda')">
+        <span class="nav-icon">🏠</span>
+        <span>Beranda</span>
+      </button>
+      <button id="navRiwayat" class="nav-btn" onclick="switchTab('riwayat')">
+        <span class="nav-icon">🧾</span>
+        <span id="navRiwayatLabel">Riwayat</span>
+      </button>
+      <button id="navLaporan" class="nav-btn" style="display:none;" onclick="switchTab('laporan')">
+        <span class="nav-icon">📊</span>
+        <span>Laporan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="modalLoginAdmin" class="modal-backdrop" onclick="tutupModalBackdrop(event, 'modalLoginAdmin')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">🔐 Login Panel Admin</div>
+        <button class="btn-close" onclick="tutupModal('modalLoginAdmin')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email / No. WhatsApp / Username</label>
+        <input type="text" id="loginIdentifier" class="input-control" placeholder="Masukkan email, WA, atau username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPassword" class="input-control" placeholder="Masukkan password admin" onkeydown="if(event.key==='Enter') submitLoginAdmin()" />
+      </div>
+      <button id="btnSubmitLogin" class="btn-primary" style="width:100%;margin-top:6px;" onclick="submitLoginAdmin()">Masuk ke Mode Admin</button>
+    </div>
+  </div>
+
+  <!-- MODAL KELOLA TRANSAKSI ADMIN -->
+  <div id="modalKelolaTrx" class="modal-backdrop" onclick="tutupModalBackdrop(event, 'modalKelolaTrx')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Kelola Transaksi #<span id="editIdTrxTitle">-</span></div>
+        <button class="btn-close" onclick="tutupModal('modalKelolaTrx')">✕</button>
+      </div>
+
+      <div id="editInfoProduk" style="font-size:12.5px;font-weight:700;color:var(--primary-dark);background:#f0fdfa;padding:9px 12px;border-radius:10px;margin-bottom:12px;">-</div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Nomor Tujuan</label>
+          <input type="text" id="editNomor" class="input-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status Transaksi</label>
+          <select id="editStatus" class="input-control">
+            <option value="MENUNGGU PEMBAYARAN">MENUNGGU PEMBAYARAN</option>
+            <option value="PROSES">PROSES (Tembak Server)</option>
+            <option value="SUKSES">SUKSES</option>
+            <option value="GAGAL">GAGAL</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Harga Jual (Rp)</label>
+          <input type="number" id="editHargaJual" class="input-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Modal (Rp)</label>
+          <input type="number" id="editModal" class="input-control" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Keterangan / Serial Number (SN)</label>
+        <textarea id="editKeterangan" class="input-control" rows="4" style="resize:vertical;font-size:12.5px;"></textarea>
+      </div>
+
+      <button id="btnSimpanEditTrx" class="btn-primary" style="width:100%;" onclick="simpanEditTransaksi()">💾 Simpan Perubahan</button>
+
+      <div class="admin-action-grid">
+        <button class="btn-act btn-act-blue" onclick="cekManualTrxAdmin()">🔍 Cek Status H2H</button>
+        <button class="btn-act btn-act-teal" onclick="bukaHalamanBayarSelected()">🧾 Buka Struk / QRIS</button>
+        <button class="btn-act btn-act-amber" onclick="duplikatTrxAdmin(false)">📄 Duplikat (Pending)</button>
+        <button class="btn-act btn-act-amber" onclick="duplikatTrxAdmin(true)">⚡ Duplikat & Proses</button>
+      </div>
+
+      <button class="btn-act btn-act-red" style="width:100%;margin-top:8px;" onclick="hapusTrxAdmin()">🗑️ Hapus Transaksi Permanen</button>
+    </div>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+
+    const KEY_ADMIN_TOKEN = "DEKA_ADMIN_TOKEN_V1";
+    const KEY_ADMIN_SALDO = "DEKA_ADMIN_SALDO_V1";
+    const KEY_CACHE_RIWAYAT_PUBLIC = "DEKA_CACHE_RIWAYAT_PUB_V2";
+    const KEY_CACHE_RIWAYAT_ADMIN = "DEKA_CACHE_RIWAYAT_ADM_V2";
+    const KEY_CACHE_LAPORAN_ADMIN = "DEKA_CACHE_LAPORAN_ADM_V2";
+    const KEY_CACHE_DIRTY = "DEKA_CACHE_DIRTY_FLAG";
+
+    let adminToken = localStorage.getItem(KEY_ADMIN_TOKEN) || "";
+    let daftarRiwayat = [];
+    let filterStatusAktif = "ALL";
+    let selectedProvider = "";
+    let trxSedangDiedit = null;
+    let isFetchingRiwayat = false;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isDiskonMode = urlParams.get("diskon") === "ya";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (isDiskonMode) {
+        document.getElementById("diskonBanner").classList.add("show");
+      }
+      perbaruiTampilanModeAdmin();
+
+      // Pra-muat riwayat di latar belakang agar saat tab Riwayat/Kelola diklik langsung tampil 0 ms
+      const dirty = localStorage.getItem(KEY_CACHE_DIRTY) === "1";
+      if (dirty) {
+        localStorage.removeItem(KEY_CACHE_DIRTY);
+      }
+      muatRiwayatTransaksi(dirty, true);
+    });
+
+    function showToast(msg, durasi = 3200) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.remove("show");
+      }, durasi);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatRupiah(num) {
+      const n = Math.round(Number(num) || 0);
+      return "Rp " + n.toLocaleString("id-ID");
+    }
+
+    // =========================================================================
+    // DETEKSI PREFIX NOMOR & NAVIGASI ORDER
+    // =========================================================================
+    function deteksiOperatorOtomatis() {
+      const raw = document.getElementById("quickNomorInput").value.replace(/[^0-9]/g, "");
+      let nomor = raw;
+      if (nomor.startsWith("62")) nomor = "0" + nomor.slice(2);
+
+      const badge = document.getElementById("detectedProviderBadge");
+      if (nomor.length < 4) {
+        selectedProvider = "";
+        badge.textContent = "Semua Layanan";
+        return;
+      }
+
+      const p4 = nomor.substring(0, 4);
+      let prov = "";
+
+      if (["0851"].includes(p4) && (nomor.startsWith("085154") || nomor.startsWith("085155") || nomor.startsWith("085156") || nomor.startsWith("085157") || nomor.startsWith("085158") || nomor.startsWith("085161") || nomor.startsWith("085162") || nomor.startsWith("085163") || nomor.startsWith("085171") || nomor.startsWith("085172") || nomor.startsWith("085173") || nomor.startsWith("085174") || nomor.startsWith("085175") || nomor.startsWith("085179") || nomor.startsWith("085186"))) {
+        prov = "by.U";
+      } else if (["0811", "0812", "0813", "0821", "0822", "0823", "0851", "0852", "0853"].includes(p4)) {
+        prov = "Telkomsel";
+      } else if (["0814", "0815", "0816", "0855", "0856", "0857", "0858"].includes(p4)) {
+        prov = "Indosat";
+      } else if (["0817", "0818", "0819", "0859", "0877", "0878"].includes(p4)) {
+        prov = "XL";
+      } else if (["0831", "0832", "0833", "0838"].includes(p4)) {
+        prov = "Axis";
+      } else if (["0895", "0896", "0897", "0898", "0899"].includes(p4)) {
+        prov = "Tri";
+      } else if (["0881", "0882", "0883", "0884", "0885", "0886", "0887", "0888", "0889"].includes(p4)) {
+        prov = "Smartfren";
+      } else if (!nomor.startsWith("08") && nomor.length >= 11 && nomor.length <= 12) {
+        prov = "PLN";
+      }
+
+      selectedProvider = prov;
+      badge.textContent = prov ? prov : "Pilih Kategori";
+    }
+
+    function lanjutOrderCepat() {
+      const nomor = document.getElementById("quickNomorInput").value.trim();
+      bukaHalamanTransaksi(selectedProvider, nomor);
+    }
+
+    function bukaHalamanTransaksi(provider = "", nomor = "") {
+      const params = new URLSearchParams();
+      if (provider) params.set("provider", provider);
+      if (nomor) params.set("nomor", nomor);
+      if (isDiskonMode) params.set("diskon", "ya");
+      const qs = params.toString();
+      window.location.href = "transaksi.html" + (qs ? "?" + qs : "");
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".section-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+
+      if (tabName === "beranda") {
+        document.getElementById("viewBeranda").classList.add("active");
+        document.getElementById("navBeranda").classList.add("active");
+      } else if (tabName === "riwayat") {
+        document.getElementById("viewRiwayat").classList.add("active");
+        document.getElementById("navRiwayat").classList.add("active");
+        const isDirty = localStorage.getItem(KEY_CACHE_DIRTY) === "1";
+        if (isDirty) localStorage.removeItem(KEY_CACHE_DIRTY);
+        muatRiwayatTransaksi(isDirty, false);
+      } else if (tabName === "laporan" && adminToken) {
+        document.getElementById("viewLaporan").classList.add("active");
+        document.getElementById("navLaporan").classList.add("active");
+        muatLaporanAdmin(false);
+      }
+    }
+
+    // =========================================================================
+    // MODE ADMIN & LOGIN / LOGOUT
+    // =========================================================================
+    function perbaruiTampilanModeAdmin() {
+      const btnHeader = document.getElementById("btnAdminHeader");
+      const txtHeader = document.getElementById("txtAdminHeader");
+      const saldoBar = document.getElementById("adminSaldoBar");
+      const navLaporan = document.getElementById("navLaporan");
+      const navRiwayatLabel = document.getElementById("navRiwayatLabel");
+      const judulTabRiwayat = document.getElementById("judulTabRiwayat");
+
+      if (adminToken) {
+        btnHeader.classList.add("logged-in");
+        txtHeader.textContent = "Mode Admin";
+        saldoBar.classList.add("show");
+        navLaporan.style.display = "flex";
+        navRiwayatLabel.textContent = "Kelola";
+        judulTabRiwayat.textContent = "🛠️ Kelola Transaksi (Admin)";
+
+        const cachedSaldo = localStorage.getItem(KEY_ADMIN_SALDO);
+        if (cachedSaldo) {
+          document.getElementById("adminSaldoText").textContent = "Rp " + cachedSaldo;
         }
+      } else {
+        btnHeader.classList.remove("logged-in");
+        txtHeader.textContent = "Admin";
+        saldoBar.classList.remove("show");
+        navLaporan.style.display = "none";
+        navRiwayatLabel.textContent = "Riwayat";
+        judulTabRiwayat.textContent = "🧾 Riwayat Transaksi";
+      }
+    }
 
-        function simpanCacheLokal(key, val) {
-            try {
-                localStorage.setItem(key, JSON.stringify(val));
-            } catch (e) {}
-        }
+    function handleHeaderAdminClick() {
+      if (adminToken) {
+        switchTab("riwayat");
+      } else {
+        document.getElementById("modalLoginAdmin").classList.add("show");
+        setTimeout(() => document.getElementById("loginIdentifier").focus(), 100);
+      }
+    }
 
-        function bacaCacheLokal(key) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
-        }
+    function tutupModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
 
-        // ==========================================
-        // AUTO-PREFETCH DI LATAR BELAKANG (PRODUK, RIWAYAT, LAPORAN)
-        // AGAR SAAT DIKLIK TAMPIL 0ms TANPA LOADING SAMA SEKALI
-        // ==========================================
-        async function prefetchSemuaProduk() {
-            try {
-                const resp = await fetch(`${webAppUrl}?action=getProducts`);
-                const list = await resp.json();
-                if (Array.isArray(list) && list.length > 0) {
-                    simpanCacheLokal(ALL_PRODUCTS_CACHE_KEY, {
-                        ts: Date.now(),
-                        data: list
-                    });
-                }
-            } catch (e) {}
-        }
+    function tutupModalBackdrop(e, id) {
+      if (e.target.id === id) {
+        tutupModal(id);
+      }
+    }
 
-        async function prefetchRiwayatBackground() {
-            try {
-                let data = [];
-                if (isAdminLoggedIn()) {
-                    const res = await fetch(webAppUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'adminGetRiwayat',
-                            token: getAdminToken()
-                        })
-                    });
-                    const jsonResp = await res.json();
-                    if (jsonResp && jsonResp.auth_error) {
-                        logoutAdmin();
-                        return;
-                    }
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
-                } else {
-                    const res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
-                    const jsonResp = await res.json();
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
-                }
+    async function submitLoginAdmin() {
+      const identifier = document.getElementById("loginIdentifier").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      if (!identifier || !password) {
+        showToast("Isi Email/WA/Username dan Password terlebih dahulu.");
+        return;
+      }
 
-                if (data.length > 0) {
-                    daftarRiwayatCache = data;
-                    simpanCacheLokal(getRiwayatCacheKey(), data);
-                }
-            } catch (e) {}
-        }
+      const btn = document.getElementById("btnSubmitLogin");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
 
-        async function prefetchLaporanBackground() {
-            if (!isAdminLoggedIn()) return;
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminGetLaporan',
-                        token: getAdminToken()
-                    })
-                });
-                const resJson = await resp.json();
-                if (resJson && resJson.auth_error) {
-                    logoutAdmin();
-                    return;
-                }
-                if (resJson && resJson.success && resJson.data) {
-                    dataLaporanCache = resJson.data;
-                    simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, resJson.data);
-                    setTampilanSaldoHeader(resJson.data.sisaSaldo);
-                }
-            } catch (e) {}
-        }
-
-        // Jalankan prefetch otomatis saat beranda dibuka
-        setTimeout(() => {
-            prefetchSemuaProduk();
-            prefetchRiwayatBackground();
-            if (isAdminLoggedIn()) {
-                prefetchLaporanBackground();
-            }
-        }, 120);
-
-        function getAdminToken() {
-            return localStorage.getItem(ADMIN_TOKEN_KEY) || "";
-        }
-
-        function isAdminLoggedIn() {
-            return getAdminToken().trim() !== "";
-        }
-
-        function formatRupiah(angka) {
-            if (Number(angka) === 0) return 'Gratis';
-            const num = Math.round(Number(angka) || 0);
-            const isNeg = num < 0;
-            const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-            return (isNeg ? '-Rp ' : 'Rp ') + formatted;
-        }
-
-        function formatSaldoTampil(saldoRaw) {
-            const s = (saldoRaw || "").toString().trim();
-            if (!s || s === "-") return "Rp -";
-            return s.toLowerCase().startsWith("rp") ? s : ("Rp " + s);
-        }
-
-        function setTampilanSaldoHeader(saldoRaw) {
-            const formatted = formatSaldoTampil(saldoRaw);
-            localStorage.setItem(ADMIN_SALDO_CACHE_KEY, formatted);
-            const teksEl = document.getElementById('teks-saldo-admin');
-            if (teksEl) teksEl.innerText = formatted;
-        }
-
-        function maskNomor(n) {
-            if (!n) return '-';
-            let strN = n.toString(); 
-            if (strN.length < 7) return strN;
-            return strN.substring(0, strN.length - 5) + "***" + strN.substring(strN.length - 2);
-        }
-
-        function perbaruiTampilanStatusAdmin() {
-            const aktif = isAdminLoggedIn();
-
-            document.getElementById('badge-header-admin').classList.toggle('hidden', !aktif);
-            document.getElementById('dot-status-admin').classList.toggle('hidden', !aktif);
-            document.getElementById('menu-info-akun').classList.toggle('hidden', !aktif);
-            document.getElementById('menu-item-login').classList.toggle('hidden', aktif);
-            document.getElementById('menu-item-laporan').classList.toggle('hidden', !aktif);
-            document.getElementById('menu-divider-logout').classList.toggle('hidden', !aktif);
-            document.getElementById('menu-item-logout').classList.toggle('hidden', !aktif);
-            document.getElementById('badge-menu-riwayat').classList.toggle('hidden', !aktif);
-            document.getElementById('badge-riwayat-admin').classList.toggle('hidden', !aktif);
-            document.getElementById('box-cari-riwayat-admin').classList.toggle('hidden', !aktif);
-
-            const badgeSaldo = document.getElementById('badge-saldo-admin');
-            if (aktif) {
-                badgeSaldo.classList.remove('hidden');
-                badgeSaldo.classList.add('flex');
-                const cachedSaldo = localStorage.getItem(ADMIN_SALDO_CACHE_KEY);
-                if (cachedSaldo) {
-                    document.getElementById('teks-saldo-admin').innerText = cachedSaldo;
-                }
-            } else {
-                badgeSaldo.classList.add('hidden');
-                badgeSaldo.classList.remove('flex');
-            }
-
-            document.getElementById('label-menu-riwayat').innerText = aktif ? 'Kelola Transaksi' : 'Riwayat Transaksi';
-        }
-
-        async function muatSaldoHeaderAdmin(isManualClick) {
-            if (!isAdminLoggedIn()) return;
-
-            const ikonEl = document.getElementById('ikon-saldo-admin');
-            if (isManualClick && ikonEl) {
-                ikonEl.className = 'fas fa-spinner fa-spin text-emerald-400 text-xs';
-            }
-
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminGetSaldo',
-                        token: getAdminToken()
-                    })
-                });
-                const resJson = await resp.json();
-
-                if (resJson && resJson.auth_error) {
-                    logoutAdmin();
-                    return;
-                }
-
-                if (resJson && resJson.success) {
-                    setTampilanSaldoHeader(resJson.sisa_saldo);
-                }
-            } catch (e) {
-                console.error(e);
-            } finally {
-                if (ikonEl) {
-                    ikonEl.className = 'fas fa-wallet text-emerald-400 text-xs';
-                }
-            }
-        }
-
-        perbaruiTampilanStatusAdmin();
-        if (isAdminLoggedIn()) {
-            const cachedLapAwal = bacaCacheLokal(LAPORAN_ADMIN_CACHE_KEY);
-            if (cachedLapAwal) {
-                dataLaporanCache = cachedLapAwal;
-                if (cachedLapAwal.sisaSaldo) setTampilanSaldoHeader(cachedLapAwal.sisaSaldo);
-            }
-        }
-
-        function toggleMenuUtama(e) {
-            if (e) e.stopPropagation();
-            const menu = document.getElementById('dropdown-menu-utama');
-            menu.classList.toggle('hidden');
-        }
-
-        function tutupMenuUtama() {
-            document.getElementById('dropdown-menu-utama').classList.add('hidden');
-        }
-
-        document.addEventListener('click', function(e) {
-            const menu = document.getElementById('dropdown-menu-utama');
-            const btn = document.getElementById('btn-menu-utama');
-            if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
-                tutupMenuUtama();
-            }
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminLogin",
+            identifier: identifier,
+            password: password
+          })
         });
+        const data = await res.json();
 
-        function salinLinkToko() {
-            const linkToko = window.location.origin + window.location.pathname;
-            navigator.clipboard.writeText(linkToko);
-            const el = document.getElementById('teks-salin-link');
-            el.innerText = 'Link Tersalin!';
-            setTimeout(() => {
-                el.innerText = 'Salin Link Toko';
-                tutupMenuUtama();
-            }, 1200);
+        if (data && data.success && data.token) {
+          adminToken = data.token;
+          localStorage.setItem(KEY_ADMIN_TOKEN, adminToken);
+          if (data.sisa_saldo) {
+            localStorage.setItem(KEY_ADMIN_SALDO, data.sisa_saldo);
+          }
+          document.getElementById("loginPassword").value = "";
+          tutupModal("modalLoginAdmin");
+          perbaruiTampilanModeAdmin();
+          showToast("Login Admin berhasil! Selamat datang, " + (data.admin_name || "Admin"));
+          switchTab("riwayat");
+        } else {
+          showToast((data && data.message) ? data.message : "Login gagal.");
+        }
+      } catch (err) {
+        showToast("Gagal terhubung ke server GAS.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Mode Admin";
+      }
+    }
+
+    async function logoutAdmin(silent = false) {
+      const tokenLama = adminToken;
+      adminToken = "";
+      localStorage.removeItem(KEY_ADMIN_TOKEN);
+      localStorage.removeItem(KEY_ADMIN_SALDO);
+      localStorage.removeItem(KEY_CACHE_RIWAYAT_ADMIN);
+      localStorage.removeItem(KEY_CACHE_LAPORAN_ADMIN);
+      perbaruiTampilanModeAdmin();
+      switchTab("beranda");
+
+      if (!silent) {
+        showToast("Berhasil keluar dari Mode Admin.");
+      }
+
+      if (tokenLama) {
+        try {
+          fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "adminLogout", token: tokenLama })
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function refreshSaldoAdmin(showNotif = false) {
+      if (!adminToken) return;
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "adminGetSaldo", token: adminToken })
+        });
+        const data = await res.json();
+        if (data && data.auth_error) {
+          logoutAdmin(true);
+          return;
+        }
+        if (data && data.success && data.sisa_saldo) {
+          localStorage.setItem(KEY_ADMIN_SALDO, data.sisa_saldo);
+          document.getElementById("adminSaldoText").textContent = "Rp " + data.sisa_saldo;
+          if (showNotif) showToast("Saldo diperbarui: Rp " + data.sisa_saldo);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // RIWAYAT & KELOLA TRANSAKSI (INSTAN 0 MS CACHE + BACKGROUND SYNC)
+    // =========================================================================
+    function bacaCacheArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function muatRiwayatTransaksi(forceRefresh = false, silentBackground = false) {
+      const isModeAdmin = Boolean(adminToken);
+      const cacheKeyUtama = isModeAdmin ? KEY_CACHE_RIWAYAT_ADMIN : KEY_CACHE_RIWAYAT_PUBLIC;
+
+      // 1. Tampilkan cache secara instan (0 ms) agar tidak muter-muter
+      let cacheData = bacaCacheArray(cacheKeyUtama);
+      if (!cacheData && isModeAdmin) {
+        // Fallback instan menggunakan cache publik jika cache admin baru pertama kali dibuka
+        cacheData = bacaCacheArray(KEY_CACHE_RIWAYAT_PUBLIC);
+      }
+
+      if (cacheData && cacheData.length > 0) {
+        daftarRiwayat = cacheData;
+        if (!silentBackground) {
+          renderDaftarRiwayat();
+        }
+      } else if (!silentBackground) {
+        document.getElementById("riwayatContainer").innerHTML = `
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <div>Memuat data transaksi...</div>
+          </div>
+        `;
+      }
+
+      if (isFetchingRiwayat && !forceRefresh) return;
+      isFetchingRiwayat = true;
+
+      const syncBadge = document.getElementById("riwayatSyncBadge");
+      if (!silentBackground && syncBadge) syncBadge.classList.add("show");
+
+      try {
+        let dataBaru = null;
+
+        if (isModeAdmin) {
+          const res = await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "adminGetRiwayat",
+              token: adminToken
+            })
+          });
+          const jsonRes = await res.json();
+
+          if (jsonRes && jsonRes.auth_error) {
+            showToast(jsonRes.message || "Sesi admin berakhir, silakan login ulang.");
+            logoutAdmin(true);
+            return;
+          }
+
+          if (Array.isArray(jsonRes)) {
+            dataBaru = jsonRes;
+          }
+        } else {
+          const res = await fetch(GAS_URL + "?action=getProducts&sub_action=getRiwayat");
+          const jsonRes = await res.json();
+          if (Array.isArray(jsonRes)) {
+            dataBaru = jsonRes;
+          }
         }
 
-        function bukaModalPanduan() {
-            tutupMenuUtama();
-            document.getElementById('modal-panduan').classList.remove('hidden');
-            document.getElementById('modal-panduan').classList.add('flex');
+        if (Array.isArray(dataBaru)) {
+          daftarRiwayat = dataBaru;
+          try {
+            localStorage.setItem(cacheKeyUtama, JSON.stringify(dataBaru.slice(0, 250)));
+          } catch (eQuota) {}
+
+          if (!silentBackground || document.getElementById("viewRiwayat").classList.contains("active")) {
+            renderDaftarRiwayat();
+          }
+        } else if (!cacheData || cacheData.length === 0) {
+          renderDaftarRiwayat();
+        }
+      } catch (err) {
+        if (!cacheData || cacheData.length === 0) {
+          document.getElementById("riwayatContainer").innerHTML = `
+            <div class="loader-box">
+              <div>Gagal memuat riwayat transaksi. Periksa koneksi internet Anda.</div>
+            </div>
+          `;
+        }
+      } finally {
+        isFetchingRiwayat = false;
+        if (syncBadge) syncBadge.classList.remove("show");
+      }
+    }
+
+    function setFilterStatus(statusVal, btnEl) {
+      filterStatusAktif = statusVal;
+      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderDaftarRiwayat();
+    }
+
+    function renderDaftarRiwayat() {
+      const container = document.getElementById("riwayatContainer");
+      const keyword = (document.getElementById("searchRiwayatInput").value || "").toLowerCase().trim();
+      const isModeAdmin = Boolean(adminToken);
+
+      const hasilFilter = (daftarRiwayat || []).filter(item => {
+        const st = (item.status || "").toString().toUpperCase().trim();
+        if (filterStatusAktif !== "ALL" && st !== filterStatusAktif) {
+          return false;
+        }
+        if (keyword) {
+          const teksGabung = [
+            item.id,
+            item.produk,
+            item.kode_produk,
+            item.nomor,
+            item.provider,
+            item.keterangan
+          ].join(" ").toLowerCase();
+          if (!teksGabung.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (hasilFilter.length === 0) {
+        container.innerHTML = `
+          <div class="loader-box">
+            <div>Tidak ada transaksi yang sesuai filter.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const limitRender = hasilFilter.slice(0, 120);
+      const htmlItems = limitRender.map(item => {
+        const stRaw = (item.status || "MENUNGGU PEMBAYARAN").toString().toUpperCase().trim();
+        let stClass = "st-MENUNGGU";
+        if (stRaw === "SUKSES") stClass = "st-SUKSES";
+        else if (stRaw === "PROSES") stClass = "st-PROSES";
+        else if (stRaw === "GAGAL") stClass = "st-GAGAL";
+
+        let adminExtraHtml = "";
+        if (isModeAdmin) {
+          const modalVal = Number(item.modal) || 0;
+          const labaVal = (item.laba !== undefined) ? Number(item.laba) : ((Number(item.harga) || 0) - modalVal);
+          const ketText = (item.keterangan || "").toString().trim();
+
+          adminExtraHtml = `
+            <div class="trx-admin-meta">
+              <span>Kode: <strong>${escapeHtml(item.kode_produk || "-")}</strong></span>
+              <span>Modal: <strong>${formatRupiah(modalVal)}</strong></span>
+              <span style="color:${labaVal >= 0 ? '#15803d' : '#b91c1c'};">Laba: <strong>${formatRupiah(labaVal)}</strong></span>
+            </div>
+            ${ketText ? `<div class="trx-ket-preview">${escapeHtml(ketText)}</div>` : ""}
+          `;
         }
 
-        function tutupModalPanduan() {
-            document.getElementById('modal-panduan').classList.add('hidden');
-            document.getElementById('modal-panduan').classList.remove('flex');
+        return `
+          <div class="trx-item" onclick="klikItemTransaksi('${escapeHtml(item.id)}')">
+            <div class="trx-top">
+              <div class="trx-id-date"><strong>#${escapeHtml(item.id)}</strong> • ${escapeHtml(item.tanggal || "-")}</div>
+              <span class="status-badge ${stClass}">${escapeHtml(stRaw)}</span>
+            </div>
+            <div class="trx-prod">${escapeHtml(item.produk || "-")}</div>
+            <div class="trx-bottom">
+              <div class="trx-nomor">📱 ${escapeHtml(item.nomor || "-")}</div>
+              <div class="trx-harga">${formatRupiah(item.harga)}</div>
+            </div>
+            ${adminExtraHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = htmlItems;
+    }
+
+    function klikItemTransaksi(idTrx) {
+      if (!adminToken) {
+        window.location.href = "bayar.html?id_trx=" + encodeURIComponent(idTrx);
+        return;
+      }
+
+      const trx = daftarRiwayat.find(t => String(t.id) === String(idTrx));
+      if (!trx) {
+        window.location.href = "bayar.html?id_trx=" + encodeURIComponent(idTrx);
+        return;
+      }
+
+      trxSedangDiedit = trx;
+      document.getElementById("editIdTrxTitle").textContent = trx.id;
+      document.getElementById("editInfoProduk").textContent = (trx.produk || "-") + (trx.kode_produk ? ` (${trx.kode_produk})` : "");
+      document.getElementById("editNomor").value = trx.nomor || "";
+      document.getElementById("editHargaJual").value = Number(trx.harga) || 0;
+      document.getElementById("editModal").value = Number(trx.modal) || 0;
+      document.getElementById("editKeterangan").value = trx.keterangan || "";
+
+      const stSelect = document.getElementById("editStatus");
+      const stNorm = (trx.status || "MENUNGGU PEMBAYARAN").toUpperCase().trim();
+      stSelect.value = ["MENUNGGU PEMBAYARAN", "PROSES", "SUKSES", "GAGAL"].includes(stNorm) ? stNorm : "MENUNGGU PEMBAYARAN";
+
+      document.getElementById("modalKelolaTrx").classList.add("show");
+    }
+
+    function bukaHalamanBayarSelected() {
+      if (!trxSedangDiedit) return;
+      window.location.href = "bayar.html?id_trx=" + encodeURIComponent(trxSedangDiedit.id);
+    }
+
+    // =========================================================================
+    // AKSI ADMIN PADA TRANSAKSI (EDIT, CEK MANUAL, DUPLIKAT, HAPUS)
+    // =========================================================================
+    async function simpanEditTransaksi() {
+      if (!adminToken || !trxSedangDiedit) return;
+
+      const btn = document.getElementById("btnSimpanEditTrx");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminUpdateTrx",
+            token: adminToken,
+            id_trx: trxSedangDiedit.id,
+            nomor: document.getElementById("editNomor").value.trim(),
+            harga_jual: Number(document.getElementById("editHargaJual").value) || 0,
+            modal: Number(document.getElementById("editModal").value) || 0,
+            status: document.getElementById("editStatus").value,
+            keterangan: document.getElementById("editKeterangan").value
+          })
+        });
+        const data = await res.json();
+
+        if (data && data.auth_error) {
+          logoutAdmin(true);
+          return;
         }
 
-        function bukaModalLogin() {
-            tutupMenuUtama();
-            document.getElementById('login-identifier').value = '';
-            document.getElementById('login-password').value = '';
-            document.getElementById('error-login-admin').innerText = '';
-            document.getElementById('modal-login-admin').classList.remove('hidden');
-            document.getElementById('modal-login-admin').classList.add('flex');
-            setTimeout(() => document.getElementById('login-identifier').focus(), 100);
+        if (data && data.success) {
+          showToast(data.message || "Berhasil disimpan!");
+          tutupModal("modalKelolaTrx");
+          localStorage.removeItem(KEY_CACHE_LAPORAN_ADMIN);
+          muatRiwayatTransaksi(true, false);
+        } else {
+          showToast((data && data.message) ? data.message : "Gagal menyimpan perubahan.");
+        }
+      } catch (err) {
+        showToast("Gagal terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Simpan Perubahan";
+      }
+    }
+
+    async function cekManualTrxAdmin() {
+      if (!adminToken || !trxSedangDiedit) return;
+      showToast("Mengecek status ke server H2H...");
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminCekManual",
+            token: adminToken,
+            id_trx: trxSedangDiedit.id
+          })
+        });
+        const data = await res.json();
+
+        if (data && data.auth_error) {
+          logoutAdmin(true);
+          return;
         }
 
-        function tutupModalLogin() {
-            document.getElementById('modal-login-admin').classList.add('hidden');
-            document.getElementById('modal-login-admin').classList.remove('flex');
+        if (data && data.fallback_browser && data.check_url) {
+          window.open(data.check_url, "_blank");
+          return;
         }
 
-        function toggleLihatPassword() {
-            const inp = document.getElementById('login-password');
-            const ikon = document.getElementById('ikon-mata-login');
-            if (inp.type === 'password') {
-                inp.type = 'text';
-                ikon.className = 'fas fa-eye-slash';
-            } else {
-                inp.type = 'password';
-                ikon.className = 'fas fa-eye';
-            }
+        if (data && data.success) {
+          alert(data.message || "Selesai cek status.");
+          tutupModal("modalKelolaTrx");
+          localStorage.removeItem(KEY_CACHE_LAPORAN_ADMIN);
+          muatRiwayatTransaksi(true, false);
+          refreshSaldoAdmin(false);
+        } else {
+          showToast((data && data.message) ? data.message : "Gagal cek manual.");
+        }
+      } catch (err) {
+        showToast("Gagal menghubungi server cek manual.");
+      }
+    }
+
+    async function duplikatTrxAdmin(langsungProses) {
+      if (!adminToken || !trxSedangDiedit) return;
+      const konfirmasi = langsungProses
+        ? `Duplikat transaksi #${trxSedangDiedit.id} dan LANGSUNG TEMBAK PROSES ke server?`
+        : `Duplikat transaksi #${trxSedangDiedit.id} dengan status Menunggu Pembayaran?`;
+
+      if (!confirm(konfirmasi)) return;
+
+      showToast("Menduplikat transaksi...");
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminDuplikatTrx",
+            token: adminToken,
+            id_trx: trxSedangDiedit.id,
+            langsung_proses: langsungProses
+          })
+        });
+        const data = await res.json();
+
+        if (data && data.auth_error) {
+          logoutAdmin(true);
+          return;
         }
 
-        async function submitLoginAdmin(e) {
-            e.preventDefault();
-            const identifier = document.getElementById('login-identifier').value.trim();
-            const password = document.getElementById('login-password').value;
-            const errEl = document.getElementById('error-login-admin');
-            const btn = document.getElementById('btn-submit-login');
+        if (data && data.success) {
+          showToast(data.message || "Berhasil diduplikat!");
+          tutupModal("modalKelolaTrx");
+          localStorage.removeItem(KEY_CACHE_LAPORAN_ADMIN);
+          muatRiwayatTransaksi(true, false);
+        } else {
+          showToast((data && data.message) ? data.message : "Gagal menduplikat transaksi.");
+        }
+      } catch (err) {
+        showToast("Terjadi kesalahan koneksi.");
+      }
+    }
 
-            errEl.innerText = '';
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
+    async function hapusTrxAdmin() {
+      if (!adminToken || !trxSedangDiedit) return;
+      if (!confirm(`Yakin ingin MENGHAPUS PERMANEN transaksi #${trxSedangDiedit.id} dari Google Sheet?`)) return;
 
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminLogin',
-                        identifier: identifier,
-                        password: password
-                    })
-                });
-                const resJson = await resp.json();
+      showToast("Menghapus transaksi...");
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminHapusTrx",
+            token: adminToken,
+            id_trx: trxSedangDiedit.id
+          })
+        });
+        const data = await res.json();
 
-                if (resJson && resJson.success && resJson.token) {
-                    localStorage.setItem(ADMIN_TOKEN_KEY, resJson.token);
-                    daftarRiwayatCache = [];
-                    if (resJson.sisa_saldo !== undefined) {
-                        setTampilanSaldoHeader(resJson.sisa_saldo);
-                    }
-                    perbaruiTampilanStatusAdmin();
-                    tutupModalLogin();
-
-                    // Segera prefetch Riwayat Admin & Laporan Keuangan agar 0ms saat dibuka
-                    prefetchRiwayatBackground();
-                    prefetchLaporanBackground();
-                } else {
-                    errEl.innerText = (resJson && resJson.message) ? resJson.message : 'Login gagal.';
-                }
-            } catch (err) {
-                errEl.innerText = 'Gagal terhubung ke server. Periksa koneksi internet.';
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Masuk Sekarang';
-            }
+        if (data && data.auth_error) {
+          logoutAdmin(true);
+          return;
         }
 
-        async function logoutAdmin() {
-            tutupMenuUtama();
-            const token = getAdminToken();
-            localStorage.removeItem(ADMIN_TOKEN_KEY);
-            localStorage.removeItem(ADMIN_SALDO_CACHE_KEY);
-            localStorage.removeItem(RIWAYAT_ADMIN_CACHE_KEY);
-            localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
-            dataLaporanCache = null;
-            daftarRiwayatCache = [];
-            perbaruiTampilanStatusAdmin();
-            prefetchRiwayatBackground();
+        if (data && data.success) {
+          showToast(data.message || "Transaksi dihapus.");
+          tutupModal("modalKelolaTrx");
+          localStorage.removeItem(KEY_CACHE_LAPORAN_ADMIN);
+          muatRiwayatTransaksi(true, false);
+        } else {
+          showToast((data && data.message) ? data.message : "Gagal menghapus transaksi.");
+        }
+      } catch (err) {
+        showToast("Gagal menghapus transaksi.");
+      }
+    }
 
-            if (token) {
-                try {
-                    await fetch(webAppUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'adminLogout', token: token })
-                    });
-                } catch (e) {}
-            }
+    // =========================================================================
+    // LAPORAN ADMIN (HARI INI, 30 HARI TERAKHIR, BULANAN)
+    // =========================================================================
+    async function muatLaporanAdmin(forceRefresh = false) {
+      if (!adminToken) return;
+
+      let cachedLap = null;
+      try {
+        const raw = localStorage.getItem(KEY_CACHE_LAPORAN_ADMIN);
+        if (raw) cachedLap = JSON.parse(raw);
+      } catch (e) {}
+
+      if (cachedLap) {
+        renderLaporanAdmin(cachedLap);
+      } else {
+        document.getElementById("laporanContent").innerHTML = `
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <div>Menghitung rekap penjualan & laba...</div>
+          </div>
+        `;
+      }
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminGetLaporan",
+            token: adminToken
+          })
+        });
+        const jsonRes = await res.json();
+
+        if (jsonRes && jsonRes.auth_error) {
+          logoutAdmin(true);
+          return;
         }
 
-        // ==========================================
-        // LAPORAN KEUANGAN INSTAN (0ms DARI CACHE + SINKRON LATAR BELAKANG)
-        // ==========================================
-        function bukaModalLaporan() {
-            tutupMenuUtama();
-            if (!isAdminLoggedIn()) {
-                bukaModalLogin();
-                return;
-            }
-            document.getElementById('modal-laporan-admin').classList.remove('hidden');
-            document.getElementById('modal-laporan-admin').classList.add('flex');
-
-            if (!dataLaporanCache) {
-                const cached = bacaCacheLokal(LAPORAN_ADMIN_CACHE_KEY);
-                if (cached) dataLaporanCache = cached;
-            }
-
-            if (dataLaporanCache) {
-                document.getElementById('lap-subjudul-tgl').innerText = "Update: " + dataLaporanCache.tglIndo;
-                renderKontenLaporan();
-                muatDataLaporan(false); // Sinkronisasi diam-diam di latar belakang
-            } else {
-                muatDataLaporan(true);
-            }
+        if (jsonRes && jsonRes.success && jsonRes.data) {
+          try {
+            localStorage.setItem(KEY_CACHE_LAPORAN_ADMIN, JSON.stringify(jsonRes.data));
+          } catch (e) {}
+          if (jsonRes.data.sisaSaldo && jsonRes.data.sisaSaldo !== "-") {
+            localStorage.setItem(KEY_ADMIN_SALDO, jsonRes.data.sisaSaldo);
+            document.getElementById("adminSaldoText").textContent = "Rp " + jsonRes.data.sisaSaldo;
+          }
+          renderLaporanAdmin(jsonRes.data);
         }
-
-        function tutupModalLaporan() {
-            document.getElementById('modal-laporan-admin').classList.add('hidden');
-            document.getElementById('modal-laporan-admin').classList.remove('flex');
+      } catch (err) {
+        if (!cachedLap) {
+          document.getElementById("laporanContent").innerHTML = `
+            <div class="loader-box">Gagal memuat laporan admin.</div>
+          `;
         }
-
-        function pilihTabLaporan(tabName) {
-            tabLaporanAktif = tabName;
-            ['hariIni', 'tigaPuluhHari', 'bulanan'].forEach(t => {
-                const btn = document.getElementById('tab-lap-' + t);
-                if (t === tabName) {
-                    btn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition';
-                } else {
-                    btn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-gray-800 text-gray-400 border border-gray-700 transition';
-                }
-            });
-            renderKontenLaporan();
-        }
-
-        async function muatDataLaporan(showBigSpinner) {
-            const container = document.getElementById('konten-laporan-admin');
-            const ikonRef = document.getElementById('ikon-refresh-laporan');
-
-            if (showBigSpinner && !dataLaporanCache) {
-                container.innerHTML = '<div class="text-center text-gray-400 py-12"><i class="fas fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i><p class="text-sm">Mengambil laporan keuangan...</p></div>';
-            }
-            if (ikonRef) ikonRef.classList.add('fa-spin');
-
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminGetLaporan',
-                        token: getAdminToken()
-                    })
-                });
-                const resJson = await resp.json();
-
-                if (resJson && resJson.auth_error) {
-                    logoutAdmin();
-                    tutupModalLaporan();
-                    alert("Sesi admin berakhir. Silakan login kembali.");
-                    return;
-                }
-
-                if (resJson && resJson.success && resJson.data) {
-                    const prevSig = dataLaporanCache ? JSON.stringify(dataLaporanCache) : "";
-                    const newSig = JSON.stringify(resJson.data);
-
-                    dataLaporanCache = resJson.data;
-                    simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, resJson.data);
-                    setTampilanSaldoHeader(resJson.data.sisaSaldo);
-                    document.getElementById('lap-subjudul-tgl').innerText = "Update: " + resJson.data.tglIndo;
-
-                    if (prevSig !== newSig) {
-                        renderKontenLaporan();
-                    }
-                } else if (!dataLaporanCache) {
-                    container.innerHTML = '<div class="text-center text-red-400 py-10 text-sm">Gagal memuat laporan.</div>';
-                }
-            } catch (err) {
-                if (!dataLaporanCache) {
-                    container.innerHTML = '<div class="text-center text-red-400 py-10 text-sm">Koneksi bermasalah saat memuat laporan.</div>';
-                }
-            } finally {
-                if (ikonRef) ikonRef.classList.remove('fa-spin');
-            }
-        }
-
-        function renderKontenLaporan() {
-            if (!dataLaporanCache) return;
-            const container = document.getElementById('konten-laporan-admin');
-            const lap = dataLaporanCache;
-
-            let trxCount = 0, omzetVal = 0, modalVal = 0, labaVal = 0;
-
-            if (tabLaporanAktif === 'hariIni') {
-                trxCount = lap.hariIni.trx;
-                omzetVal = lap.hariIni.omzet;
-                modalVal = lap.hariIni.modal;
-                labaVal = lap.hariIni.laba;
-            } else if (tabLaporanAktif === 'tigaPuluhHari') {
-                trxCount = lap.tigaPuluhHari.trx;
-                omzetVal = lap.tigaPuluhHari.omzet;
-                modalVal = lap.tigaPuluhHari.modal;
-                labaVal = lap.tigaPuluhHari.laba;
-            } else {
-                lap.bulanan.forEach(b => {
-                    trxCount += b.trx;
-                    omzetVal += b.omzet;
-                    modalVal += b.modal;
-                    labaVal += b.laba;
-                });
-            }
-
-            let htmlCards = `
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5">
-                        <p class="text-[10px] text-gray-400 uppercase font-semibold">Transaksi Sukses</p>
-                        <p class="text-xl font-extrabold text-white mt-1">${trxCount} <span class="text-xs font-normal text-gray-400">TRX</span></p>
-                    </div>
-                    <div class="bg-gray-800 border border-emerald-500/30 rounded-2xl p-3.5">
-                        <p class="text-[10px] text-emerald-300 uppercase font-semibold">Laba Bersih</p>
-                        <p class="text-lg font-extrabold text-emerald-400 mt-1">${formatRupiah(labaVal)}</p>
-                    </div>
-                    <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5">
-                        <p class="text-[10px] text-gray-400 uppercase font-semibold">Total Omzet</p>
-                        <p class="text-sm font-bold text-blue-400 mt-1">${formatRupiah(omzetVal)}</p>
-                    </div>
-                    <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5">
-                        <p class="text-[10px] text-gray-400 uppercase font-semibold">Sisa Saldo Server</p>
-                        <p class="text-sm font-bold text-amber-400 mt-1">${lap.sisaSaldo}</p>
-                    </div>
-                </div>
-            `;
-
-            let htmlRincian = '';
-
-            if (tabLaporanAktif === 'hariIni') {
-                htmlRincian += `
-                    <div class="flex items-center justify-between mt-2">
-                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Rincian Hari Ini (${lap.tglIndo})</h3>
-                        <span class="text-[10px] text-blue-400"><i class="fas fa-hand-pointer mr-1"></i>Klik item untuk detail</span>
-                    </div>
-                `;
-                if (lap.hariIni.items.length === 0) {
-                    htmlRincian += `<div class="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center text-xs text-gray-400">Belum ada transaksi sukses hari ini.</div>`;
-                } else {
-                    htmlRincian += `<div class="space-y-2">`;
-                    const reversedItems = lap.hariIni.items.slice().reverse();
-                    reversedItems.forEach((it, idx) => {
-                        htmlRincian += `
-                            <div onclick="bukaDetailStrukLaporan(${idx})" class="bg-gray-800 hover:bg-gray-750 border border-gray-700 hover:border-blue-500/60 rounded-xl p-3 text-xs cursor-pointer transition active:scale-[0.99]">
-                                <div class="flex justify-between items-start gap-2">
-                                    <div class="flex-1 min-w-0">
-                                        <p class="font-bold text-gray-200 truncate">${it.produk}</p>
-                                        <p class="text-[11px] font-mono text-gray-400 mt-0.5">${it.nomor} • <span class="text-gray-500">${it.jam} WIB</span></p>
-                                    </div>
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-[11px] font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">+${formatRupiah(it.laba)}</span>
-                                        <i class="fas fa-chevron-right text-[10px] text-gray-500"></i>
-                                    </div>
-                                </div>
-                                <div class="flex justify-between items-center mt-2 pt-2 border-t border-gray-700/60 text-[11px]">
-                                    <span class="text-gray-400">Jual: <b class="text-blue-300">${formatRupiah(it.jual)}</b></span>
-                                    <span class="text-gray-400">Modal: <b class="text-amber-300">${formatRupiah(it.modal)}</b></span>
-                                </div>
-                            </div>
-                        `;
-                    });
-                    htmlRincian += `</div>`;
-                }
-            } else if (tabLaporanAktif === 'tigaPuluhHari') {
-                htmlRincian += `<h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">Rekap Harian (30 Hari Terakhir)</h3><div class="space-y-1.5">`;
-                lap.tigaPuluhHari.harian.slice().reverse().forEach(h => {
-                    htmlRincian += `
-                        <div class="bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 flex justify-between items-center text-xs">
-                            <div>
-                                <p class="font-bold text-gray-200">${h.label}</p>
-                                <p class="text-[10px] text-gray-400">${h.trx} Transaksi • Omzet ${formatRupiah(h.omzet)}</p>
-                            </div>
-                            <span class="font-extrabold ${h.laba > 0 ? 'text-emerald-400' : 'text-gray-500'}">${formatRupiah(h.laba)}</span>
-                        </div>
-                    `;
-                });
-                htmlRincian += `</div>`;
-            } else {
-                htmlRincian += `<h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">Rekap Bulanan</h3><div class="space-y-2">`;
-                lap.bulanan.slice().reverse().forEach(b => {
-                    htmlRincian += `
-                        <div class="bg-gray-800 border border-gray-700 rounded-xl p-3.5 flex justify-between items-center text-xs">
-                            <div>
-                                <p class="font-bold text-sm text-white">${b.label}</p>
-                                <p class="text-[11px] text-gray-400 mt-0.5">${b.trx} TRX • Omzet ${formatRupiah(b.omzet)}</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-[10px] text-gray-400">Laba Bersih</p>
-                                <p class="font-extrabold text-sm text-emerald-400">${formatRupiah(b.laba)}</p>
-                            </div>
-                        </div>
-                    `;
-                });
-                htmlRincian += `</div>`;
-            }
-
-            container.innerHTML = htmlCards + htmlRincian;
-        }
-
-        function bukaDetailStrukLaporan(reversedIndex) {
-            if (!dataLaporanCache || !dataLaporanCache.hariIni || !dataLaporanCache.hariIni.items) return;
-            const reversedItems = dataLaporanCache.hariIni.items.slice().reverse();
-            const it = reversedItems[reversedIndex];
-            if (!it) return;
-
-            document.getElementById('lap-struk-id').innerText = '#' + it.id;
-            document.getElementById('lap-struk-status').innerText = it.status || 'SUKSES';
-            document.getElementById('lap-struk-waktu').innerText = it.tanggal || (it.jam + ' WIB');
-            document.getElementById('lap-struk-produk').innerText = it.produk || '-';
-            document.getElementById('lap-struk-nomor').innerText = it.nomor || '-';
-            document.getElementById('lap-struk-jual').innerText = formatRupiah(it.jual);
-            document.getElementById('lap-struk-modal').innerText = formatRupiah(it.modal);
-            document.getElementById('lap-struk-laba').innerText = formatRupiah(it.laba);
-
-            const ketGabung = [it.sn && it.sn !== '#N/A' ? ('SN: ' + it.sn) : '', it.keterangan || ''].filter(Boolean).join(' | ');
-            const ketBox = document.getElementById('lap-struk-ket-box');
-            if (ketGabung) {
-                document.getElementById('lap-struk-ket').innerText = ketGabung;
-                ketBox.classList.remove('hidden');
-            } else {
-                ketBox.classList.add('hidden');
-            }
-
-            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(it.id)}&produk=${encodeURIComponent(it.produk || '')}&nomor=${encodeURIComponent(it.nomor || '')}&total_unik=${it.jual}&provider=${encodeURIComponent(it.provider || 'Lainnya')}`;
-            document.getElementById('lap-struk-link-bayar').href = targetUrl;
-
-            const btnHapus = document.getElementById('lap-struk-btn-hapus');
-            btnHapus.onclick = function() {
-                bukaModalHapusTrxCustom(it.id, it.produk, it.nomor, it.jual, 'laporan');
-            };
-
-            document.getElementById('modal-detail-struk-lap').classList.remove('hidden');
-            document.getElementById('modal-detail-struk-lap').classList.add('flex');
-        }
-
-        function tutupDetailStrukLaporan() {
-            document.getElementById('modal-detail-struk-lap').classList.add('hidden');
-            document.getElementById('modal-detail-struk-lap').classList.remove('flex');
-        }
-
-        let targetUrlPass = "";
-        let correctPass = "";
-
-        function bukaPassword(fullNomor, targetUrl) {
-            if (isAdminLoggedIn()) {
-                window.location.href = targetUrl;
-                return;
-            }
-
-            targetUrlPass = targetUrl;
-            let strN = fullNomor.toString().trim();
-
-            if(strN.length < 7) {
-                window.location.href = targetUrl;
-                return;
-            }
-
-            let prefix = strN.substring(0, strN.length - 5);
-            let suffix = strN.substring(strN.length - 2);
-            correctPass = strN.substring(strN.length - 5, strN.length - 2);
-
-            document.getElementById('teks-petunjuk-password').innerHTML = `
-                <span>${prefix}</span>
-                <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
-                <span>${suffix}</span>
-            `;
-            
-            document.getElementById('input-password').value = '';
-            document.getElementById('error-password').innerText = '';
-
-            document.getElementById('modal-password').classList.remove('hidden');
-            document.getElementById('modal-password').classList.add('flex');
-            setTimeout(() => document.getElementById('input-password').focus(), 100);
-        }
-
-        function tutupPassword() {
-            document.getElementById('modal-password').classList.add('hidden');
-            document.getElementById('modal-password').classList.remove('flex');
-        }
-
-        function cekPassword() {
-            let val = document.getElementById('input-password').value;
-            if(val === correctPass) {
-                window.location.href = targetUrlPass;
-            } else {
-                document.getElementById('error-password').innerText = 'Kode Salah! Masukkan 3 angka tengah yang disensor.';
-            }
-        }
-
-        function formatTanggalIndo(dateStr) {
-            try {
-                let d = new Date(dateStr);
-                if (isNaN(d)) return dateStr;
-                let formatOptions = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' };
-                return d.toLocaleString('id-ID', formatOptions).replace(/\./g, ':') + ' WIB';
-            } catch(e) {
-                return dateStr;
-            }
-        }
-
-        // ==========================================
-        // RIWAYAT TRANSAKSI INSTAN (0ms DARI CACHE + SINKRON LATAR BELAKANG)
-        // ==========================================
-        function bukaRiwayat() {
-            perbaruiTampilanStatusAdmin();
-            document.getElementById('modal-riwayat').classList.remove('hidden');
-            document.getElementById('modal-riwayat').classList.add('flex');
-
-            if (!daftarRiwayatCache || daftarRiwayatCache.length === 0) {
-                const cached = bacaCacheLokal(getRiwayatCacheKey());
-                if (Array.isArray(cached) && cached.length > 0) {
-                    daftarRiwayatCache = cached;
-                }
-            }
-
-            if (daftarRiwayatCache && daftarRiwayatCache.length > 0) {
-                const inpCari = document.getElementById('input-cari-trx');
-                if (inpCari && inpCari.value.trim() !== '') {
-                    filterRiwayatAdmin();
-                } else {
-                    renderDaftarRiwayat(daftarRiwayatCache);
-                }
-                muatRiwayat(false); // Sinkronisasi diam-diam di latar belakang
-            } else {
-                muatRiwayat(true);
-            }
-        }
-
-        function tutupRiwayat() {
-            document.getElementById('modal-riwayat').classList.add('hidden');
-            document.getElementById('modal-riwayat').classList.remove('flex');
-        }
-
-        async function muatRiwayat(showBigSpinner) {
-            const listContainer = document.getElementById('list-riwayat');
-            const ikonRef = document.getElementById('ikon-refresh-riwayat');
-
-            if (showBigSpinner && (!daftarRiwayatCache || daftarRiwayatCache.length === 0)) {
-                listContainer.innerHTML = '<div class="text-center text-gray-500 py-10"><i class="fas fa-spinner fa-spin text-3xl mb-3"></i><p class="text-sm">Mengambil riwayat terbaru...</p></div>';
-            }
-            if (ikonRef) ikonRef.classList.add('fa-spin');
-            
-            try {
-                let data = [];
-                if (isAdminLoggedIn()) {
-                    let res = await fetch(webAppUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'adminGetRiwayat',
-                            token: getAdminToken()
-                        })
-                    });
-                    let jsonResp = await res.json();
-                    if (jsonResp && jsonResp.auth_error) {
-                        logoutAdmin();
-                        muatRiwayat(true);
-                        return;
-                    }
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
-                } else {
-                    let res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
-                    let jsonResp = await res.json();
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
-                }
-
-                const prevSig = JSON.stringify(daftarRiwayatCache);
-                const newSig = JSON.stringify(data);
-
-                daftarRiwayatCache = data;
-                simpanCacheLokal(getRiwayatCacheKey(), data);
-
-                if (prevSig !== newSig || listContainer.innerHTML.includes('fa-spinner')) {
-                    const inpCari = document.getElementById('input-cari-trx');
-                    if (inpCari && inpCari.value.trim() !== '') {
-                        filterRiwayatAdmin();
-                    } else {
-                        renderDaftarRiwayat(data);
-                    }
-                }
-
-                if (idTrxDetailAktif) {
-                    const mDetail = document.getElementById('modal-detail-trx-admin');
-                    if (mDetail && !mDetail.classList.contains('hidden')) {
-                        const masihAda = daftarRiwayatCache.find(x => x.id.toString() === idTrxDetailAktif.toString());
-                        if (masihAda) {
-                            bukaDetailTrxAdmin(idTrxDetailAktif);
-                        } else {
-                            tutupDetailTrxAdmin();
-                        }
-                    }
-                }
-            } catch (err) {
-                console.error(err);
-                if (!daftarRiwayatCache || daftarRiwayatCache.length === 0) {
-                    listContainer.innerHTML = `
-                        <div class="text-center text-red-400 py-10 px-4">
-                            <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
-                            <p class="text-sm font-bold">Error Terdeteksi:</p>
-                            <p class="text-xs break-words font-mono mt-2 bg-gray-800 p-2 rounded text-left text-red-300 border border-red-500/30">${err.message || err}</p>
-                        </div>`;
-                }
-            } finally {
-                if (ikonRef) ikonRef.classList.remove('fa-spin');
-            }
-        }
-
-        function filterRiwayatAdmin() {
-            const q = (document.getElementById('input-cari-trx').value || '').toLowerCase().trim();
-            if (!q) {
-                renderDaftarRiwayat(daftarRiwayatCache);
-                return;
-            }
-            const hasil = daftarRiwayatCache.filter(item => {
-                return (
-                    (item.nomor && item.nomor.toString().toLowerCase().includes(q)) ||
-                    (item.produk && item.produk.toLowerCase().includes(q)) ||
-                    (item.id && item.id.toString().toLowerCase().includes(q)) ||
-                    (item.status && item.status.toLowerCase().includes(q))
-                );
-            });
-            renderDaftarRiwayat(hasil);
-        }
-
-        function getBadgeClassStatus(stRaw) {
-            let st = (stRaw || 'PROSES').toUpperCase().trim();
-            if (st === 'SUKSES' || st === 'SUCCESS') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-            if (st === 'GAGAL' || st === 'FAILED') return 'bg-red-500/20 text-red-400 border-red-500/30';
-            if (st === 'MENUNGGU PEMBAYARAN') return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
-            return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-        }
-
-        function renderDaftarRiwayat(data) {
-            const listContainer = document.getElementById('list-riwayat');
-            if (!data || data.length === 0) {
-                listContainer.innerHTML = '<div class="text-center text-gray-500 py-10">Belum ada transaksi.</div>';
-                return;
-            }
-
-            listContainer.innerHTML = '';
-            const adminAktif = isAdminLoggedIn();
-
-            data.forEach(item => {
-                let st = item.status ? item.status.toUpperCase() : 'PROSES';
-                let bg = getBadgeClassStatus(st);
-                if (st === 'SUCCESS') st = 'SUKSES';
-                if (st === 'FAILED') st = 'GAGAL';
-
-                let namaProd = item.produk || '-';
-                let prov = item.provider || '-';
-                let tglCantik = formatTanggalIndo(item.tanggal);
-                let targetUrl = `bayar.html?id_trx=${item.id}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(item.nomor)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}`;
-
-                let card = document.createElement('div');
-                card.className = "bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block active:scale-[0.99]";
-
-                if (!adminAktif) {
-                    card.setAttribute("onclick", `bukaPassword('${item.nomor}', '${targetUrl}')`);
-                    card.innerHTML = `
-                        <div class="flex-1 pr-3 min-w-0">
-                            <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
-                            <p class="text-xs text-gray-400 font-mono mt-0.5">${maskNomor(item.nomor)}</p>
-                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${tglCantik}</p>
-                        </div>
-                        <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${st}</span>
-                            <span class="text-sm font-bold text-gray-300">${formatRupiah(item.harga)}</span>
-                        </div>
-                    `;
-                } else {
-                    card.setAttribute("onclick", `bukaDetailTrxAdmin('${item.id}')`);
-                    card.innerHTML = `
-                        <div class="flex-1 pr-3 min-w-0">
-                            <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
-                            <p class="text-xs text-blue-300 font-mono mt-0.5">${item.nomor || '-'}</p>
-                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${tglCantik}</p>
-                        </div>
-                        <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${st}</span>
-                            <span class="text-sm font-bold text-gray-200">${formatRupiah(item.harga)}</span>
-                        </div>
-                    `;
-                }
-
-                listContainer.appendChild(card);
-            });
-        }
-
-        function bukaDetailTrxAdmin(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
-            if (!trx) return;
-
-            idTrxDetailAktif = trx.id.toString();
-
-            let st = trx.status ? trx.status.toUpperCase() : 'PROSES';
-            if (st === 'SUCCESS') st = 'SUKSES';
-            if (st === 'FAILED') st = 'GAGAL';
-
-            const badgeSt = document.getElementById('det-trx-status');
-            badgeSt.innerText = st;
-            badgeSt.className = 'text-[10px] font-bold px-2 py-0.5 rounded border ' + getBadgeClassStatus(st);
-
-            document.getElementById('det-trx-id').innerText = '#' + trx.id;
-            document.getElementById('det-trx-produk').innerText = trx.produk || '-';
-            document.getElementById('det-trx-waktu').innerText = formatTanggalIndo(trx.tanggal);
-            document.getElementById('det-trx-nomor').innerText = trx.nomor || '-';
-
-            const modalTrx = Number(trx.modal) || 0;
-            const jualTrx = Number(trx.harga) || 0;
-            const labaTrx = (trx.laba !== undefined) ? Number(trx.laba) : (jualTrx - modalTrx);
-
-            document.getElementById('det-trx-jual').innerText = formatRupiah(jualTrx);
-            document.getElementById('det-trx-modal').innerText = formatRupiah(modalTrx);
-
-            const labaEl = document.getElementById('det-trx-laba');
-            labaEl.innerText = formatRupiah(labaTrx);
-            labaEl.className = 'font-extrabold mt-0.5 ' + (labaTrx >= 0 ? 'text-emerald-400' : 'text-red-400');
-
-            const ketGabung = [trx.sn && trx.sn !== '#N/A' ? ('SN: ' + trx.sn) : '', trx.keterangan || ''].filter(Boolean).join(' | ');
-            const ketBox = document.getElementById('det-trx-ket-box');
-            if (ketGabung) {
-                document.getElementById('det-trx-ket').innerText = ketGabung;
-                ketBox.classList.remove('hidden');
-            } else {
-                ketBox.classList.add('hidden');
-            }
-
-            const targetUrl = `bayar.html?id_trx=${trx.id}&produk=${encodeURIComponent(trx.produk || '')}&nomor=${encodeURIComponent(trx.nomor || '')}&total_unik=${jualTrx}&provider=${encodeURIComponent(trx.provider || '-')}`;
-            document.getElementById('det-btn-struk').href = targetUrl;
-
-            document.getElementById('det-btn-edit').onclick = function() {
-                bukaModalEditTrx(trx.id);
-            };
-            document.getElementById('det-btn-cek').onclick = function() {
-                jalankanCekManual(trx.id, this);
-            };
-            document.getElementById('det-btn-duplikat').onclick = function() {
-                bukaModalDuplikat(trx.id);
-            };
-            document.getElementById('det-btn-hapus').onclick = function() {
-                bukaModalHapusTrx(trx.id);
-            };
-
-            document.getElementById('modal-detail-trx-admin').classList.remove('hidden');
-            document.getElementById('modal-detail-trx-admin').classList.add('flex');
-        }
-
-        function tutupDetailTrxAdmin() {
-            idTrxDetailAktif = "";
-            document.getElementById('modal-detail-trx-admin').classList.add('hidden');
-            document.getElementById('modal-detail-trx-admin').classList.remove('flex');
-        }
-
-        function salinNomorDetailAdmin(btnEl) {
-            const nomor = document.getElementById('det-trx-nomor').innerText;
-            if (!nomor || nomor === '-') return;
-            navigator.clipboard.writeText(nomor);
-            const oldHtml = btnEl.innerHTML;
-            btnEl.innerHTML = '<i class="fas fa-check text-emerald-400"></i>';
-            setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1200);
-        }
-
-        function bukaModalEditTrx(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
-            if (!trx) return;
-
-            document.getElementById('edit-trx-id').value = trx.id;
-            document.getElementById('edit-trx-id-badge').innerText = 'ID: ' + trx.id;
-            document.getElementById('edit-trx-nama-produk').innerText = trx.produk;
-            document.getElementById('edit-trx-nomor').value = trx.nomor;
-            document.getElementById('edit-trx-modal').value = Number(trx.modal) || 0;
-            document.getElementById('edit-trx-jual').value = Number(trx.harga) || 0;
-            document.getElementById('edit-trx-keterangan').value = trx.keterangan || '';
-
-            let stNorm = (trx.status || 'MENUNGGU PEMBAYARAN').toUpperCase().trim();
-            if (stNorm === 'SUCCESS') stNorm = 'SUKSES';
-            if (stNorm === 'FAILED') stNorm = 'GAGAL';
-            document.getElementById('edit-trx-status').value = stNorm;
-
-            hitungPreviewLabaEdit();
-            cekPeringatanStatusProses();
-
-            document.getElementById('modal-edit-trx').classList.remove('hidden');
-            document.getElementById('modal-edit-trx').classList.add('flex');
-        }
-
-        function tutupModalEditTrx() {
-            document.getElementById('modal-edit-trx').classList.add('hidden');
-            document.getElementById('modal-edit-trx').classList.remove('flex');
-        }
-
-        function hitungPreviewLabaEdit() {
-            const modal = Number(document.getElementById('edit-trx-modal').value) || 0;
-            const jual = Number(document.getElementById('edit-trx-jual').value) || 0;
-            const laba = jual - modal;
-            const el = document.getElementById('edit-trx-preview-laba');
-            el.innerText = formatRupiah(laba);
-            el.className = 'font-extrabold text-sm ' + (laba >= 0 ? 'text-emerald-400' : 'text-red-400');
-        }
-
-        function cekPeringatanStatusProses() {
-            const st = document.getElementById('edit-trx-status').value;
-            document.getElementById('peringatan-status-proses').classList.toggle('hidden', st !== 'PROSES');
-        }
-
-        async function simpanEditTrx(e) {
-            e.preventDefault();
-            const btn = document.getElementById('btn-simpan-edit-trx');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-
-            const payload = {
-                action: 'adminUpdateTrx',
-                token: getAdminToken(),
-                id_trx: document.getElementById('edit-trx-id').value,
-                nomor: document.getElementById('edit-trx-nomor').value.trim(),
-                modal: Number(document.getElementById('edit-trx-modal').value) || 0,
-                harga_jual: Number(document.getElementById('edit-trx-jual').value) || 0,
-                status: document.getElementById('edit-trx-status').value,
-                keterangan: document.getElementById('edit-trx-keterangan').value
-            };
-
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                const resJson = await resp.json();
-
-                if (resJson && resJson.auth_error) {
-                    logoutAdmin();
-                    tutupModalEditTrx();
-                    tutupDetailTrxAdmin();
-                    alert("Sesi admin berakhir. Silakan login kembali.");
-                    return;
-                }
-
-                if (resJson && resJson.success) {
-                    dataLaporanCache = null;
-                    localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
-                    tutupModalEditTrx();
-                    alert(resJson.message || "Berhasil disimpan!");
-                    muatRiwayat(false);
-                    prefetchLaporanBackground();
-                } else {
-                    alert("Gagal: " + (resJson.message || "Terjadi kesalahan."));
-                }
-            } catch (err) {
-                alert("Gagal menghubungi server.");
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = 'Simpan';
-            }
-        }
-
-        async function jalankanCekManual(idTrx, btnEl) {
-            const btn = btnEl || document.getElementById('det-btn-cek');
-            const oldHtml = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Cek...</span>';
-            }
-
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminCekManual',
-                        token: getAdminToken(),
-                        id_trx: idTrx
-                    })
-                });
-                const resJson = await resp.json();
-
-                if (resJson && resJson.auth_error) {
-                    logoutAdmin();
-                    tutupDetailTrxAdmin();
-                    alert("Sesi admin berakhir. Silakan login kembali.");
-                    return;
-                }
-
-                if (resJson && resJson.fallback_browser && resJson.check_url) {
-                    window.open(resJson.check_url, '_blank');
-                    setTimeout(() => {
-                        muatRiwayat(false);
-                        prefetchLaporanBackground();
-                    }, 2500);
-                    return;
-                }
-
-                alert(resJson.message || "Cek manual selesai.");
-                muatRiwayat(false);
-                prefetchLaporanBackground();
-            } catch (err) {
-                alert("Gagal menjalankan cek manual.");
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = oldHtml;
-                }
-            }
-        }
-
-        function bukaModalDuplikat(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
-            if (!trx) return;
-
-            idTrxDuplikatTarget = trx.id;
-            document.getElementById('dup-info-produk').innerText = trx.produk;
-            document.getElementById('dup-info-nomor').innerText = trx.nomor;
-            document.getElementById('dup-info-harga').innerText = formatRupiah(trx.harga);
-
-            document.getElementById('modal-duplikat-trx').classList.remove('hidden');
-            document.getElementById('modal-duplikat-trx').classList.add('flex');
-        }
-
-        function tutupModalDuplikat() {
-            document.getElementById('modal-duplikat-trx').classList.add('hidden');
-            document.getElementById('modal-duplikat-trx').classList.remove('flex');
-        }
-
-        async function eksekusiDuplikatTrx(langsungProses) {
-            const btnProses = document.getElementById('btn-dup-proses');
-            const btnPending = document.getElementById('btn-dup-pending');
-            btnProses.disabled = true;
-            btnPending.disabled = true;
-
-            const activeBtn = langsungProses ? btnProses : btnPending;
-            const oldHtml = activeBtn.innerHTML;
-            activeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses Duplikat...';
-
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminDuplikatTrx',
-                        token: getAdminToken(),
-                        id_trx: idTrxDuplikatTarget,
-                        langsung_proses: langsungProses
-                    })
-                });
-                const resJson = await resp.json();
-
-                if (resJson && resJson.auth_error) {
-                    logoutAdmin();
-                    tutupModalDuplikat();
-                    tutupDetailTrxAdmin();
-                    alert("Sesi admin berakhir. Silakan login kembali.");
-                    return;
-                }
-
-                if (resJson && resJson.success) {
-                    dataLaporanCache = null;
-                    localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
-                    tutupModalDuplikat();
-                    tutupDetailTrxAdmin();
-                    alert(resJson.message);
-                    muatRiwayat(false);
-                    prefetchLaporanBackground();
-                } else {
-                    alert("Gagal duplikat: " + (resJson.message || "Terjadi kesalahan."));
-                }
-            } catch (err) {
-                alert("Gagal terhubung ke server.");
-            } finally {
-                btnProses.disabled = false;
-                btnPending.disabled = false;
-                activeBtn.innerHTML = oldHtml;
-            }
-        }
-
-        function bukaModalHapusTrx(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
-            if (!trx) return;
-            bukaModalHapusTrxCustom(trx.id, trx.produk, trx.nomor, trx.harga, 'riwayat');
-        }
-
-        function bukaModalHapusTrxCustom(idTrx, produk, nomor, harga, sumber) {
-            idTrxHapusTarget = idTrx.toString();
-            sumberHapusKonteks = sumber || 'riwayat';
-
-            document.getElementById('hapus-info-id').innerText = '#' + idTrxHapusTarget;
-            document.getElementById('hapus-info-produk').innerText = produk || '-';
-            document.getElementById('hapus-info-nomor').innerText = nomor || '-';
-            document.getElementById('hapus-info-harga').innerText = formatRupiah(harga);
-
-            document.getElementById('modal-hapus-trx').classList.remove('hidden');
-            document.getElementById('modal-hapus-trx').classList.add('flex');
-        }
-
-        function tutupModalHapusTrx() {
-            document.getElementById('modal-hapus-trx').classList.add('hidden');
-            document.getElementById('modal-hapus-trx').classList.remove('flex');
-        }
-
-        async function eksekusiHapusTrx() {
-            const btn = document.getElementById('btn-konfirmasi-hapus-trx');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menghapus...';
-
-            try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminHapusTrx',
-                        token: getAdminToken(),
-                        id_trx: idTrxHapusTarget
-                    })
-                });
-                const resJson = await resp.json();
-
-                if (resJson && resJson.auth_error) {
-                    logoutAdmin();
-                    tutupModalHapusTrx();
-                    tutupDetailStrukLaporan();
-                    tutupDetailTrxAdmin();
-                    alert("Sesi admin berakhir. Silakan login kembali.");
-                    return;
-                }
-
-                if (resJson && resJson.success) {
-                    dataLaporanCache = null;
-                    localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
-                    tutupModalHapusTrx();
-
-                    if (sumberHapusKonteks === 'laporan') {
-                        tutupDetailStrukLaporan();
-                        alert(resJson.message || "Transaksi berhasil dihapus!");
-                        muatDataLaporan(false);
-                        prefetchRiwayatBackground();
-                    } else {
-                        tutupDetailTrxAdmin();
-                        alert(resJson.message || "Transaksi berhasil dihapus!");
-                        muatRiwayat(false);
-                        prefetchLaporanBackground();
-                    }
-                } else {
-                    alert("Gagal menghapus: " + (resJson.message || "Terjadi kesalahan."));
-                }
-            } catch (err) {
-                alert("Gagal terhubung ke server.");
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-trash-alt"></i> Ya, Hapus';
-            }
-        }
-
-        // ==========================================
-        // FITUR BANNER SLIDER OTOMATIS
-        // ==========================================
-        const carouselInner = document.getElementById('carousel-inner');
-        const dots = document.querySelectorAll('.dot-indicator');
-        let currentSlide = 0;
-        const totalSlides = 2;
-
-        function updateCarousel() {
-            carouselInner.style.transform = `translateX(-${currentSlide * 100}%)`;
-            
-            dots.forEach((dot, index) => {
-                if(index === currentSlide) {
-                    dot.classList.remove('bg-white/30');
-                    dot.classList.add('bg-white/80', 'w-4');
-                } else {
-                    dot.classList.add('bg-white/30');
-                    dot.classList.remove('bg-white/80', 'w-4');
-                }
-            });
-        }
-
-        setInterval(() => {
-            currentSlide = (currentSlide + 1) % totalSlides;
-            updateCarousel();
-        }, 3500);
-    </script>
+      }
+    }
+
+    function renderLaporanAdmin(lap) {
+      document.getElementById("laporanTanggalInfo").textContent =
+        `Tanggal: ${lap.tglIndo || "-"} • Sisa Saldo: Rp ${lap.sisaSaldo || "-"}`;
+
+      const hariIni = lap.hariIni || { trx: 0, omzet: 0, modal: 0, laba: 0, items: [] };
+      const tigaPuluh = lap.tigaPuluhHari || { trx: 0, omzet: 0, modal: 0, laba: 0, harian: [] };
+      const bulanan = lap.bulanan || [];
+
+      const rowsHariIni = (hariIni.items || []).slice().reverse().map(it => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(it.produk)}</strong><br/>
+            <span style="color:var(--muted);font-size:11px;">${escapeHtml(it.jam)} • ${escapeHtml(it.nomor)}</span>
+          </td>
+          <td class="text-right">${formatRupiah(it.jual)}</td>
+          <td class="text-right" style="color:#15803d;font-weight:700;">+${formatRupiah(it.laba)}</td>
+        </tr>
+      `).join("");
+
+      const rowsBulanan = bulanan.slice().reverse().map(b => `
+        <tr>
+          <td><strong>${escapeHtml(b.label)}</strong></td>
+          <td class="text-right">${b.trx} Trx</td>
+          <td class="text-right">${formatRupiah(b.omzet)}</td>
+          <td class="text-right" style="color:#15803d;font-weight:700;">${formatRupiah(b.laba)}</td>
+        </tr>
+      `).join("");
+
+      const rows30Hari = (tigaPuluh.harian || []).slice().reverse().filter(h => h.trx > 0).map(h => `
+        <tr>
+          <td>${escapeHtml(h.label)}</td>
+          <td class="text-right">${h.trx} Trx</td>
+          <td class="text-right">${formatRupiah(h.omzet)}</td>
+          <td class="text-right" style="color:#15803d;font-weight:700;">${formatRupiah(h.laba)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("laporanContent").innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="lbl">Sukses Hari Ini</div>
+            <div class="val">${hariIni.trx} Transaksi</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Laba Bersih Hari Ini</div>
+            <div class="val profit">${formatRupiah(hariIni.laba)}</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Sukses 30 Hari</div>
+            <div class="val">${tigaPuluh.trx} Transaksi</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Laba 30 Hari Terakhir</div>
+            <div class="val profit">${formatRupiah(tigaPuluh.laba)}</div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-title"><span>📅 Rekap Bulanan</span></div>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Bulan</th>
+                  <th class="text-right">Trx</th>
+                  <th class="text-right">Omzet</th>
+                  <th class="text-right">Laba</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsBulanan || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data bulanan</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-title"><span>⚡ Rincian Sukses Hari Ini</span></div>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Produk & Tujuan</th>
+                  <th class="text-right">Jual</th>
+                  <th class="text-right">Laba</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHariIni || '<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada transaksi sukses hari ini</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-title"><span>📆 Rincian Harian (30 Hari Aktif)</span></div>
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th class="text-right">Trx</th>
+                  <th class="text-right">Omzet</th>
+                  <th class="text-right">Laba</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows30Hari || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada transaksi dalam 30 hari terakhir</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+  </script>
 </body>
 </html>
