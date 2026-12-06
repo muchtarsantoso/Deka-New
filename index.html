@@ -24,15 +24,15 @@
     <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-20">
         
         <!-- Header -->
-        <header class="p-4 flex justify-between items-center bg-gray-900 sticky top-0 z-50 border-b border-gray-800">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-800 border border-gray-700 shadow-lg overflow-hidden">
+        <header class="p-4 flex justify-between items-center bg-gray-900 sticky top-0 z-50 border-b border-gray-800 gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-800 border border-gray-700 shadow-lg overflow-hidden flex-shrink-0">
                     <img src="logo.png" alt="DeKa Reload" class="w-full h-full object-cover">
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-base leading-tight">DeKa Reload</h1>
-                        <span id="badge-header-admin" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider">Admin</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-bold text-base leading-tight truncate">DeKa Reload</h1>
+                        <span id="badge-header-admin" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider flex-shrink-0">Admin</span>
                     </div>
                     <p class="text-xs text-green-400 flex items-center gap-1">
                         <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Buka 24 Jam
@@ -40,72 +40,84 @@
                 </div>
             </div>
 
-            <!-- Tombol Garis Tiga Pojok Kanan Atas -->
-            <div class="relative">
-                <button id="btn-menu-utama" onclick="toggleMenuUtama(event)" class="w-10 h-10 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 hover:text-white flex items-center justify-center transition active:scale-95 relative">
-                    <i class="fas fa-bars text-lg"></i>
-                    <span id="dot-status-admin" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+            <!-- Kanan Header: Perkiraan Saldo (Admin) + Tombol Garis Tiga -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <!-- Badge Perkiraan Saldo Terakhir (Sebelah Kiri Garis Tiga) -->
+                <button id="badge-saldo-admin" onclick="muatSaldoHeaderAdmin(true)" title="Perkiraan Saldo Terakhir (Klik untuk perbarui)" class="hidden items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-left transition active:scale-95">
+                    <i id="ikon-saldo-admin" class="fas fa-wallet text-emerald-400 text-xs"></i>
+                    <div class="leading-none">
+                        <span class="block text-[8px] text-gray-400 uppercase tracking-wider">Est. Saldo</span>
+                        <span id="teks-saldo-admin" class="block text-[11px] font-extrabold text-emerald-400 mt-0.5">Rp -</span>
+                    </div>
                 </button>
 
-                <!-- Dropdown Menu -->
-                <div id="dropdown-menu-utama" class="hidden absolute right-0 mt-2 w-60 bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl overflow-hidden z-[60] animate-struk">
-                    <!-- Info Status Akun -->
-                    <div id="menu-info-akun" class="hidden px-4 py-3 bg-emerald-500/10 border-b border-gray-700">
-                        <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Mode Administrator</p>
-                        <p class="text-xs font-bold text-white truncate">Muchtar Santoso</p>
-                    </div>
+                <!-- Tombol Garis Tiga Pojok Kanan Atas -->
+                <div class="relative">
+                    <button id="btn-menu-utama" onclick="toggleMenuUtama(event)" class="w-10 h-10 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 hover:text-white flex items-center justify-center transition active:scale-95 relative">
+                        <i class="fas fa-bars text-lg"></i>
+                        <span id="dot-status-admin" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+                    </button>
 
-                    <div class="py-1.5 text-xs">
-                        <!-- Login (Tampil jika belum login) -->
-                        <button id="menu-item-login" onclick="bukaModalLogin()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-blue-400 font-semibold transition">
-                            <i class="fas fa-sign-in-alt w-4 text-center"></i>
-                            <span>Login Admin</span>
-                        </button>
+                    <!-- Dropdown Menu -->
+                    <div id="dropdown-menu-utama" class="hidden absolute right-0 mt-2 w-60 bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl overflow-hidden z-[60] animate-struk">
+                        <!-- Info Status Akun -->
+                        <div id="menu-info-akun" class="hidden px-4 py-3 bg-emerald-500/10 border-b border-gray-700">
+                            <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Mode Administrator</p>
+                            <p class="text-xs font-bold text-white truncate">Muchtar Santoso</p>
+                        </div>
 
-                        <!-- Laporan Keuangan (Khusus Admin) -->
-                        <button id="menu-item-laporan" onclick="bukaModalLaporan()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-emerald-400 font-semibold transition">
-                            <span class="flex items-center gap-3">
-                                <i class="fas fa-chart-line w-4 text-center"></i>
-                                <span>Laporan Keuangan</span>
-                            </span>
-                            <span class="text-[9px] bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded">Admin</span>
-                        </button>
+                        <div class="py-1.5 text-xs">
+                            <!-- Login (Tampil jika belum login) -->
+                            <button id="menu-item-login" onclick="bukaModalLogin()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-blue-400 font-semibold transition">
+                                <i class="fas fa-sign-in-alt w-4 text-center"></i>
+                                <span>Login Admin</span>
+                            </button>
 
-                        <!-- Kelola / Riwayat Transaksi -->
-                        <button onclick="tutupMenuUtama(); bukaRiwayat();" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
-                            <span class="flex items-center gap-3">
-                                <i class="fas fa-history w-4 text-center text-indigo-400"></i>
-                                <span id="label-menu-riwayat">Riwayat Transaksi</span>
-                            </span>
-                            <span id="badge-menu-riwayat" class="hidden text-[9px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded">Kelola</span>
-                        </button>
+                            <!-- Laporan Keuangan (Khusus Admin) -->
+                            <button id="menu-item-laporan" onclick="bukaModalLaporan()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-emerald-400 font-semibold transition">
+                                <span class="flex items-center gap-3">
+                                    <i class="fas fa-chart-line w-4 text-center"></i>
+                                    <span>Laporan Keuangan</span>
+                                </span>
+                                <span class="text-[9px] bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded">Admin</span>
+                            </button>
 
-                        <div class="border-t border-gray-700/80 my-1"></div>
+                            <!-- Kelola / Riwayat Transaksi -->
+                            <button onclick="tutupMenuUtama(); bukaRiwayat();" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
+                                <span class="flex items-center gap-3">
+                                    <i class="fas fa-history w-4 text-center text-indigo-400"></i>
+                                    <span id="label-menu-riwayat">Riwayat Transaksi</span>
+                                </span>
+                                <span id="badge-menu-riwayat" class="hidden text-[9px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded">Kelola</span>
+                            </button>
 
-                        <!-- Hubungi Admin (Direct WA) -->
-                        <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan%20transaksi." target="_blank" onclick="tutupMenuUtama()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
-                            <i class="fab fa-whatsapp w-4 text-center text-green-400 text-sm"></i>
-                            <span>Hubungi Admin</span>
-                        </a>
+                            <div class="border-t border-gray-700/80 my-1"></div>
 
-                        <!-- Panduan Cara Order -->
-                        <button onclick="bukaModalPanduan()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
-                            <i class="fas fa-question-circle w-4 text-center text-amber-400"></i>
-                            <span>Cara Order & FAQ</span>
-                        </button>
+                            <!-- Hubungi Admin (Direct WA) -->
+                            <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan%20transaksi." target="_blank" onclick="tutupMenuUtama()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
+                                <i class="fab fa-whatsapp w-4 text-center text-green-400 text-sm"></i>
+                                <span>Hubungi Admin</span>
+                            </a>
 
-                        <!-- Salin Link Toko -->
-                        <button onclick="salinLinkToko()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
-                            <i class="fas fa-share-alt w-4 text-center text-cyan-400"></i>
-                            <span id="teks-salin-link">Salin Link Toko</span>
-                        </button>
+                            <!-- Panduan Cara Order -->
+                            <button onclick="bukaModalPanduan()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
+                                <i class="fas fa-question-circle w-4 text-center text-amber-400"></i>
+                                <span>Cara Order & FAQ</span>
+                            </button>
 
-                        <!-- Logout (Khusus Admin) -->
-                        <div id="menu-divider-logout" class="hidden border-t border-gray-700/80 my-1"></div>
-                        <button id="menu-item-logout" onclick="logoutAdmin()" class="hidden w-full px-4 py-2.5 text-left hover:bg-red-500/20 flex items-center gap-3 text-red-400 font-semibold transition">
-                            <i class="fas fa-sign-out-alt w-4 text-center"></i>
-                            <span>Logout Admin</span>
-                        </button>
+                            <!-- Salin Link Toko -->
+                            <button onclick="salinLinkToko()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
+                                <i class="fas fa-share-alt w-4 text-center text-cyan-400"></i>
+                                <span id="teks-salin-link">Salin Link Toko</span>
+                            </button>
+
+                            <!-- Logout (Khusus Admin) -->
+                            <div id="menu-divider-logout" class="hidden border-t border-gray-700/80 my-1"></div>
+                            <button id="menu-item-logout" onclick="logoutAdmin()" class="hidden w-full px-4 py-2.5 text-left hover:bg-red-500/20 flex items-center gap-3 text-red-400 font-semibold transition">
+                                <i class="fas fa-sign-out-alt w-4 text-center"></i>
+                                <span>Logout Admin</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -381,7 +393,7 @@
         </div>
 
         <!-- ============================================================== -->
-        <!-- MODAL RIWAYAT TRANSAKSI (UMUM + KELOLA ADMIN) -->
+        <!-- MODAL RIWAYAT TRANSAKSI (UMUM + KELOLA ADMIN RINGKAS) -->
         <!-- ============================================================== -->
         <div id="modal-riwayat" class="fixed inset-0 bg-gray-900 z-[60] flex-col hidden transition-opacity duration-300">
             <header class="flex items-center justify-between p-4 sticky top-0 bg-gray-900 border-b border-gray-800 shadow-md">
@@ -405,10 +417,88 @@
                     <i class="fas fa-search absolute left-3.5 top-3 text-gray-500 text-xs"></i>
                     <input type="text" id="input-cari-trx" oninput="filterRiwayatAdmin()" placeholder="Cari nomor HP, produk, ID TRX, atau status..." class="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
                 </div>
+                <p class="text-[10px] text-gray-500 mt-1.5 px-1"><i class="fas fa-hand-pointer mr-1 text-blue-400"></i>Klik salah satu transaksi untuk melihat detail & menu kelola.</p>
             </div>
 
             <div id="list-riwayat" class="flex-1 overflow-y-auto p-3 space-y-2.5 pb-12 bg-gray-900">
                 <!-- Akan dimuat oleh JS -->
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- MODAL DETAIL & MENU AKSI TRANSAKSI (SAAT ITEM DIKLIK ADMIN) -->
+        <!-- ============================================================== -->
+        <div id="modal-detail-trx-admin" class="fixed inset-0 bg-gray-900/95 z-[70] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
+                <button onclick="tutupDetailTrxAdmin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
+                <div class="flex items-center gap-2 mb-1">
+                    <span id="det-trx-id" class="text-[11px] font-mono bg-gray-900 text-blue-300 px-2 py-0.5 rounded border border-gray-700">#-</span>
+                    <span id="det-trx-status" class="text-[10px] font-bold px-2 py-0.5 rounded border">PROSES</span>
+                </div>
+                <h3 id="det-trx-produk" class="font-bold text-base text-white leading-snug pr-6 mt-1.5">-</h3>
+                <p id="det-trx-waktu" class="text-[11px] text-gray-400 mt-0.5">-</p>
+
+                <div class="mt-3.5 space-y-2.5 text-xs">
+                    <div class="bg-gray-900/90 border border-gray-700 rounded-xl px-3 py-2.5 flex justify-between items-center">
+                        <div>
+                            <p class="text-[9px] text-gray-400 uppercase">Nomor / Tujuan</p>
+                            <p id="det-trx-nomor" class="font-mono font-bold text-sm text-blue-300 select-all mt-0.5">-</p>
+                        </div>
+                        <button onclick="salinNomorDetailAdmin(this)" class="bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-300 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+
+                    <!-- Rincian Jual, Modal & Laba -->
+                    <div class="bg-gray-900/90 border border-gray-700 rounded-xl p-3 grid grid-cols-3 gap-1 text-[11px]">
+                        <div>
+                            <p class="text-[9px] text-gray-400 uppercase">Harga Jual</p>
+                            <p id="det-trx-jual" class="font-bold text-blue-400 mt-0.5">Rp 0</p>
+                        </div>
+                        <div>
+                            <p class="text-[9px] text-gray-400 uppercase">Modal</p>
+                            <p id="det-trx-modal" class="font-bold text-amber-300 mt-0.5">Rp 0</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[9px] text-gray-400 uppercase">Laba</p>
+                            <p id="det-trx-laba" class="font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
+                        </div>
+                    </div>
+
+                    <!-- Keterangan / SN -->
+                    <div id="det-trx-ket-box" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl p-2.5">
+                        <p class="text-[9px] text-gray-400 uppercase font-semibold mb-1">Keterangan / SN</p>
+                        <p id="det-trx-ket" class="text-[11px] font-mono text-gray-200 break-all select-all">-</p>
+                    </div>
+                </div>
+
+                <!-- 5 Tombol Aksi Lengkap di Dalam Detail -->
+                <div class="mt-4 pt-3 border-t border-gray-700">
+                    <p class="text-[10px] text-gray-400 uppercase font-semibold mb-2">Menu Kelola Transaksi</p>
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button id="det-btn-edit" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+                            <i class="fas fa-edit text-xs"></i>
+                            <span>Edit</span>
+                        </button>
+                        <button id="det-btn-cek" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-gray-900 border border-amber-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+                            <i class="fas fa-sync-alt text-xs"></i>
+                            <span>Cek</span>
+                        </button>
+                        <button id="det-btn-duplikat" class="bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+                            <i class="fas fa-copy text-xs"></i>
+                            <span>Duplikat</span>
+                        </button>
+                        <a id="det-btn-struk" href="#" class="bg-emerald-500/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+                            <i class="fas fa-receipt text-xs"></i>
+                            <span>Struk</span>
+                        </a>
+                        <button id="det-btn-hapus" class="bg-red-500/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+                            <i class="fas fa-trash-alt text-xs"></i>
+                            <span>Hapus</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -592,10 +682,12 @@
     <script>
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
+        const ADMIN_SALDO_CACHE_KEY = "deka_admin_last_saldo";
 
         let daftarRiwayatCache = [];
         let dataLaporanCache = null;
         let tabLaporanAktif = "hariIni";
+        let idTrxDetailAktif = "";
         let idTrxDuplikatTarget = "";
         let idTrxHapusTarget = "";
         let sumberHapusKonteks = "riwayat"; // "riwayat" atau "laporan"
@@ -614,6 +706,19 @@
             const isNeg = num < 0;
             const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
             return (isNeg ? '-Rp ' : 'Rp ') + formatted;
+        }
+
+        function formatSaldoTampil(saldoRaw) {
+            const s = (saldoRaw || "").toString().trim();
+            if (!s || s === "-") return "Rp -";
+            return s.toLowerCase().startsWith("rp") ? s : ("Rp " + s);
+        }
+
+        function setTampilanSaldoHeader(saldoRaw) {
+            const formatted = formatSaldoTampil(saldoRaw);
+            localStorage.setItem(ADMIN_SALDO_CACHE_KEY, formatted);
+            const teksEl = document.getElementById('teks-saldo-admin');
+            if (teksEl) teksEl.innerText = formatted;
         }
 
         function maskNomor(n) {
@@ -640,10 +745,62 @@
             document.getElementById('badge-riwayat-admin').classList.toggle('hidden', !aktif);
             document.getElementById('box-cari-riwayat-admin').classList.toggle('hidden', !aktif);
 
+            const badgeSaldo = document.getElementById('badge-saldo-admin');
+            if (aktif) {
+                badgeSaldo.classList.remove('hidden');
+                badgeSaldo.classList.add('flex');
+                const cachedSaldo = localStorage.getItem(ADMIN_SALDO_CACHE_KEY);
+                if (cachedSaldo) {
+                    document.getElementById('teks-saldo-admin').innerText = cachedSaldo;
+                }
+            } else {
+                badgeSaldo.classList.add('hidden');
+                badgeSaldo.classList.remove('flex');
+            }
+
             document.getElementById('label-menu-riwayat').innerText = aktif ? 'Kelola Transaksi' : 'Riwayat Transaksi';
         }
 
+        async function muatSaldoHeaderAdmin(isManualClick) {
+            if (!isAdminLoggedIn()) return;
+
+            const ikonEl = document.getElementById('ikon-saldo-admin');
+            if (isManualClick && ikonEl) {
+                ikonEl.className = 'fas fa-spinner fa-spin text-emerald-400 text-xs';
+            }
+
+            try {
+                const resp = await fetch(webAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'adminGetSaldo',
+                        token: getAdminToken()
+                    })
+                });
+                const resJson = await resp.json();
+
+                if (resJson && resJson.auth_error) {
+                    logoutAdmin();
+                    return;
+                }
+
+                if (resJson && resJson.success) {
+                    setTampilanSaldoHeader(resJson.sisa_saldo);
+                }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                if (ikonEl) {
+                    ikonEl.className = 'fas fa-wallet text-emerald-400 text-xs';
+                }
+            }
+        }
+
         perbaruiTampilanStatusAdmin();
+        if (isAdminLoggedIn()) {
+            muatSaldoHeaderAdmin(false);
+        }
 
         // ==========================================
         // MENU GARIS TIGA POJOK KANAN ATAS
@@ -743,8 +900,14 @@
 
                 if (resJson && resJson.success && resJson.token) {
                     localStorage.setItem(ADMIN_TOKEN_KEY, resJson.token);
+                    if (resJson.sisa_saldo !== undefined) {
+                        setTampilanSaldoHeader(resJson.sisa_saldo);
+                    }
                     perbaruiTampilanStatusAdmin();
                     tutupModalLogin();
+                    if (!resJson.sisa_saldo || resJson.sisa_saldo === "-") {
+                        muatSaldoHeaderAdmin(false);
+                    }
                 } else {
                     errEl.innerText = (resJson && resJson.message) ? resJson.message : 'Login gagal.';
                 }
@@ -760,6 +923,7 @@
             tutupMenuUtama();
             const token = getAdminToken();
             localStorage.removeItem(ADMIN_TOKEN_KEY);
+            localStorage.removeItem(ADMIN_SALDO_CACHE_KEY);
             dataLaporanCache = null;
             perbaruiTampilanStatusAdmin();
 
@@ -830,6 +994,7 @@
 
                 if (resJson && resJson.success && resJson.data) {
                     dataLaporanCache = resJson.data;
+                    setTampilanSaldoHeader(resJson.data.sisaSaldo);
                     document.getElementById('lap-subjudul-tgl').innerText = "Update: " + resJson.data.tglIndo;
                     renderKontenLaporan();
                 } else {
@@ -1056,7 +1221,7 @@
         }
 
         // ==========================================
-        // RIWAYAT TRANSAKSI (UMUM & MODE KELOLA ADMIN)
+        // RIWAYAT TRANSAKSI (UMUM & MODE ADMIN RINGKAS)
         // ==========================================
         function formatTanggalIndo(dateStr) {
             try {
@@ -1115,6 +1280,18 @@
                 } else {
                     renderDaftarRiwayat(data);
                 }
+
+                if (idTrxDetailAktif) {
+                    const mDetail = document.getElementById('modal-detail-trx-admin');
+                    if (mDetail && !mDetail.classList.contains('hidden')) {
+                        const masihAda = daftarRiwayatCache.find(x => x.id.toString() === idTrxDetailAktif.toString());
+                        if (masihAda) {
+                            bukaDetailTrxAdmin(idTrxDetailAktif);
+                        } else {
+                            tutupDetailTrxAdmin();
+                        }
+                    }
+                }
             } catch (err) {
                 console.error(err);
                 listContainer.innerHTML = `
@@ -1143,6 +1320,14 @@
             renderDaftarRiwayat(hasil);
         }
 
+        function getBadgeClassStatus(stRaw) {
+            let st = (stRaw || 'PROSES').toUpperCase().trim();
+            if (st === 'SUKSES' || st === 'SUCCESS') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+            if (st === 'GAGAL' || st === 'FAILED') return 'bg-red-500/20 text-red-400 border-red-500/30';
+            if (st === 'MENUNGGU PEMBAYARAN') return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+            return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+        }
+
         function renderDaftarRiwayat(data) {
             const listContainer = document.getElementById('list-riwayat');
             if (!data || data.length === 0) {
@@ -1155,15 +1340,9 @@
 
             data.forEach(item => {
                 let st = item.status ? item.status.toUpperCase() : 'PROSES';
-                let bg = st === 'SUKSES' || st === 'SUCCESS'
-                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                    : (st === 'GAGAL' || st === 'FAILED'
-                        ? 'bg-red-500/20 text-red-400 border-red-500/30'
-                        : (st === 'MENUNGGU PEMBAYARAN'
-                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                            : 'bg-blue-500/20 text-blue-400 border-blue-500/30'));
-                if(st === 'SUCCESS') st = 'SUKSES';
-                if(st === 'FAILED') st = 'GAGAL';
+                let bg = getBadgeClassStatus(st);
+                if (st === 'SUCCESS') st = 'SUKSES';
+                if (st === 'FAILED') st = 'GAGAL';
 
                 let namaProd = item.produk || '-';
                 let prov = item.provider || '-';
@@ -1171,87 +1350,117 @@
                 let targetUrl = `bayar.html?id_trx=${item.id}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(item.nomor)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}`;
 
                 let card = document.createElement('div');
+                card.className = "bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block active:scale-[0.99]";
 
                 if (!adminAktif) {
                     // TAMPILAN PELANGGAN BIASA
-                    card.className = "bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block";
                     card.setAttribute("onclick", `bukaPassword('${item.nomor}', '${targetUrl}')`);
                     card.innerHTML = `
-                        <div class="flex-1 pr-3">
+                        <div class="flex-1 pr-3 min-w-0">
                             <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
                             <p class="text-xs text-gray-400 font-mono mt-0.5">${maskNomor(item.nomor)}</p>
                             <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${tglCantik}</p>
                         </div>
-                        <div class="text-right flex flex-col items-end gap-1.5">
+                        <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${st}</span>
                             <span class="text-sm font-bold text-gray-300">${formatRupiah(item.harga)}</span>
                         </div>
                     `;
                 } else {
-                    // TAMPILAN MODE ADMIN (LENGKAP + MODAL + 5 TOMBOL AKSI TERMASUK HAPUS)
-                    const modalTrx = Number(item.modal) || 0;
-                    const labaTrx = (item.laba !== undefined) ? Number(item.laba) : (Number(item.harga) - modalTrx);
-
-                    card.className = "bg-gray-800 border border-gray-700 rounded-2xl p-3.5 space-y-2.5 shadow-md";
+                    // TAMPILAN AWAL ADMIN: SAMA BERSIHNYA DENGAN NON-ADMIN (KLIK UNTUK DETAIL & TOMBOL)
+                    card.setAttribute("onclick", `bukaDetailTrxAdmin('${item.id}')`);
                     card.innerHTML = `
-                        <div class="flex justify-between items-start gap-2">
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-1.5 mb-1">
-                                    <span class="text-[10px] font-mono bg-gray-900 text-blue-300 px-1.5 py-0.5 rounded border border-gray-700">#${item.id}</span>
-                                    <span class="text-[10px] text-gray-500">${tglCantik}</span>
-                                </div>
-                                <h4 class="text-sm font-bold text-white leading-snug">${namaProd}</h4>
-                                <p class="text-xs text-blue-300 font-mono font-bold mt-0.5 select-all">${item.nomor}</p>
-                            </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border whitespace-nowrap ${bg}">${st}</span>
+                        <div class="flex-1 pr-3 min-w-0">
+                            <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
+                            <p class="text-xs text-blue-300 font-mono mt-0.5">${item.nomor || '-'}</p>
+                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${tglCantik}</p>
                         </div>
-
-                        <!-- Info Harga Jual, Modal & Laba -->
-                        <div class="bg-gray-900/80 border border-gray-700/70 rounded-xl px-3 py-2 grid grid-cols-3 gap-1 text-[11px]">
-                            <div>
-                                <p class="text-[9px] text-gray-400 uppercase">Harga Jual</p>
-                                <p class="font-bold text-blue-400">${formatRupiah(item.harga)}</p>
-                            </div>
-                            <div>
-                                <p class="text-[9px] text-gray-400 uppercase">Modal</p>
-                                <p class="font-bold text-amber-300">${formatRupiah(modalTrx)}</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-[9px] text-gray-400 uppercase">Laba</p>
-                                <p class="font-extrabold ${labaTrx >= 0 ? 'text-emerald-400' : 'text-red-400'}">${formatRupiah(labaTrx)}</p>
-                            </div>
-                        </div>
-
-                        ${item.keterangan ? `<p class="text-[10px] text-gray-400 bg-gray-900/50 px-2.5 py-1.5 rounded-lg font-mono break-all">${item.keterangan}</p>` : ''}
-
-                        <!-- 5 Tombol Aksi Admin -->
-                        <div class="grid grid-cols-5 gap-1 pt-1">
-                            <button onclick="bukaModalEditTrx('${item.id}')" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 py-1.5 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5">
-                                <i class="fas fa-edit text-xs"></i>
-                                <span>Edit</span>
-                            </button>
-                            <button id="btn-cek-${item.id}" onclick="jalankanCekManual('${item.id}')" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-gray-900 border border-amber-500/30 py-1.5 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5">
-                                <i class="fas fa-sync-alt text-xs"></i>
-                                <span>Cek</span>
-                            </button>
-                            <button onclick="bukaModalDuplikat('${item.id}')" class="bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 py-1.5 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5">
-                                <i class="fas fa-copy text-xs"></i>
-                                <span>Duplikat</span>
-                            </button>
-                            <a href="${targetUrl}" class="bg-emerald-500/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 py-1.5 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5">
-                                <i class="fas fa-receipt text-xs"></i>
-                                <span>Struk</span>
-                            </a>
-                            <button onclick="bukaModalHapusTrx('${item.id}')" class="bg-red-500/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 py-1.5 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5">
-                                <i class="fas fa-trash-alt text-xs"></i>
-                                <span>Hapus</span>
-                            </button>
+                        <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${st}</span>
+                            <span class="text-sm font-bold text-gray-200">${formatRupiah(item.harga)}</span>
                         </div>
                     `;
                 }
 
                 listContainer.appendChild(card);
             });
+        }
+
+        // ==========================================
+        // MODAL DETAIL TRANSAKSI ADMIN (SAAT ITEM DIKLIK)
+        // ==========================================
+        function bukaDetailTrxAdmin(idTrx) {
+            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
+            if (!trx) return;
+
+            idTrxDetailAktif = trx.id.toString();
+
+            let st = trx.status ? trx.status.toUpperCase() : 'PROSES';
+            if (st === 'SUCCESS') st = 'SUKSES';
+            if (st === 'FAILED') st = 'GAGAL';
+
+            const badgeSt = document.getElementById('det-trx-status');
+            badgeSt.innerText = st;
+            badgeSt.className = 'text-[10px] font-bold px-2 py-0.5 rounded border ' + getBadgeClassStatus(st);
+
+            document.getElementById('det-trx-id').innerText = '#' + trx.id;
+            document.getElementById('det-trx-produk').innerText = trx.produk || '-';
+            document.getElementById('det-trx-waktu').innerText = formatTanggalIndo(trx.tanggal);
+            document.getElementById('det-trx-nomor').innerText = trx.nomor || '-';
+
+            const modalTrx = Number(trx.modal) || 0;
+            const jualTrx = Number(trx.harga) || 0;
+            const labaTrx = (trx.laba !== undefined) ? Number(trx.laba) : (jualTrx - modalTrx);
+
+            document.getElementById('det-trx-jual').innerText = formatRupiah(jualTrx);
+            document.getElementById('det-trx-modal').innerText = formatRupiah(modalTrx);
+
+            const labaEl = document.getElementById('det-trx-laba');
+            labaEl.innerText = formatRupiah(labaTrx);
+            labaEl.className = 'font-extrabold mt-0.5 ' + (labaTrx >= 0 ? 'text-emerald-400' : 'text-red-400');
+
+            const ketGabung = [trx.sn && trx.sn !== '#N/A' ? ('SN: ' + trx.sn) : '', trx.keterangan || ''].filter(Boolean).join(' | ');
+            const ketBox = document.getElementById('det-trx-ket-box');
+            if (ketGabung) {
+                document.getElementById('det-trx-ket').innerText = ketGabung;
+                ketBox.classList.remove('hidden');
+            } else {
+                ketBox.classList.add('hidden');
+            }
+
+            const targetUrl = `bayar.html?id_trx=${trx.id}&produk=${encodeURIComponent(trx.produk || '')}&nomor=${encodeURIComponent(trx.nomor || '')}&total_unik=${jualTrx}&provider=${encodeURIComponent(trx.provider || '-')}`;
+            document.getElementById('det-btn-struk').href = targetUrl;
+
+            document.getElementById('det-btn-edit').onclick = function() {
+                bukaModalEditTrx(trx.id);
+            };
+            document.getElementById('det-btn-cek').onclick = function() {
+                jalankanCekManual(trx.id, this);
+            };
+            document.getElementById('det-btn-duplikat').onclick = function() {
+                bukaModalDuplikat(trx.id);
+            };
+            document.getElementById('det-btn-hapus').onclick = function() {
+                bukaModalHapusTrx(trx.id);
+            };
+
+            document.getElementById('modal-detail-trx-admin').classList.remove('hidden');
+            document.getElementById('modal-detail-trx-admin').classList.add('flex');
+        }
+
+        function tutupDetailTrxAdmin() {
+            idTrxDetailAktif = "";
+            document.getElementById('modal-detail-trx-admin').classList.add('hidden');
+            document.getElementById('modal-detail-trx-admin').classList.remove('flex');
+        }
+
+        function salinNomorDetailAdmin(btnEl) {
+            const nomor = document.getElementById('det-trx-nomor').innerText;
+            if (!nomor || nomor === '-') return;
+            navigator.clipboard.writeText(nomor);
+            const oldHtml = btnEl.innerHTML;
+            btnEl.innerHTML = '<i class="fas fa-check text-emerald-400"></i>';
+            setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1200);
         }
 
         // ==========================================
@@ -1328,6 +1537,7 @@
                 if (resJson && resJson.auth_error) {
                     logoutAdmin();
                     tutupModalEditTrx();
+                    tutupDetailTrxAdmin();
                     alert("Sesi admin berakhir. Silakan login kembali.");
                     return;
                 }
@@ -1337,6 +1547,7 @@
                     tutupModalEditTrx();
                     alert(resJson.message || "Berhasil disimpan!");
                     muatRiwayat();
+                    muatSaldoHeaderAdmin(false);
                 } else {
                     alert("Gagal: " + (resJson.message || "Terjadi kesalahan."));
                 }
@@ -1351,8 +1562,8 @@
         // ==========================================
         // AKSI ADMIN: CEK MANUAL KE H2H/OKECONNECT
         // ==========================================
-        async function jalankanCekManual(idTrx) {
-            const btn = document.getElementById('btn-cek-' + idTrx);
+        async function jalankanCekManual(idTrx, btnEl) {
+            const btn = btnEl || document.getElementById('det-btn-cek');
             const oldHtml = btn ? btn.innerHTML : '';
             if (btn) {
                 btn.disabled = true;
@@ -1373,18 +1584,23 @@
 
                 if (resJson && resJson.auth_error) {
                     logoutAdmin();
+                    tutupDetailTrxAdmin();
                     alert("Sesi admin berakhir. Silakan login kembali.");
                     return;
                 }
 
                 if (resJson && resJson.fallback_browser && resJson.check_url) {
                     window.open(resJson.check_url, '_blank');
-                    setTimeout(() => muatRiwayat(), 2500);
+                    setTimeout(() => {
+                        muatRiwayat();
+                        muatSaldoHeaderAdmin(false);
+                    }, 2500);
                     return;
                 }
 
                 alert(resJson.message || "Cek manual selesai.");
                 muatRiwayat();
+                muatSaldoHeaderAdmin(false);
             } catch (err) {
                 alert("Gagal menjalankan cek manual.");
             } finally {
@@ -1442,6 +1658,7 @@
                 if (resJson && resJson.auth_error) {
                     logoutAdmin();
                     tutupModalDuplikat();
+                    tutupDetailTrxAdmin();
                     alert("Sesi admin berakhir. Silakan login kembali.");
                     return;
                 }
@@ -1449,8 +1666,10 @@
                 if (resJson && resJson.success) {
                     dataLaporanCache = null;
                     tutupModalDuplikat();
+                    tutupDetailTrxAdmin();
                     alert(resJson.message);
                     muatRiwayat();
+                    muatSaldoHeaderAdmin(false);
                 } else {
                     alert("Gagal duplikat: " + (resJson.message || "Terjadi kesalahan."));
                 }
@@ -1511,6 +1730,7 @@
                     logoutAdmin();
                     tutupModalHapusTrx();
                     tutupDetailStrukLaporan();
+                    tutupDetailTrxAdmin();
                     alert("Sesi admin berakhir. Silakan login kembali.");
                     return;
                 }
@@ -1518,12 +1738,14 @@
                 if (resJson && resJson.success) {
                     dataLaporanCache = null;
                     tutupModalHapusTrx();
+                    muatSaldoHeaderAdmin(false);
 
                     if (sumberHapusKonteks === 'laporan') {
                         tutupDetailStrukLaporan();
                         alert(resJson.message || "Transaksi berhasil dihapus!");
                         muatDataLaporan();
                     } else {
+                        tutupDetailTrxAdmin();
                         alert(resJson.message || "Transaksi berhasil dihapus!");
                         muatRiwayat();
                     }
