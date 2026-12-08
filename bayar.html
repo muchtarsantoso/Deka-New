@@ -294,6 +294,15 @@
         let kodeProduk = (params.get("kode_produk") || "").trim();
         const isNewOrderFlag = params.get("new_order") === "1";
 
+        // Hapus parameter &new_order=1 dari URL agar tombol Back di HP tidak memicu order ulang
+        if (params.get("new_order") === "1") {
+            const cleanParams = new URLSearchParams(window.location.search);
+            cleanParams.delete("new_order");
+            const cleanQuery = cleanParams.toString();
+            const cleanUrl = cleanQuery ? `${window.location.pathname}?${cleanQuery}` : window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+
         let statusSaatIni = "MENUNGGU PEMBAYARAN";
         let qrisStringAktif = "";
         let qrImageAktif = "";
