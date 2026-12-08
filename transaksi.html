@@ -165,7 +165,7 @@
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
-        const IS_DISKON_VERSION = true; // deka-new: Otomatis Diskon (&diskon=ya)
+        const IS_DISKON_VERSION = true; // Website 1 (deka-new): Otomatis Diskon (&diskon=ya)
 
         const urlParams = new URLSearchParams(window.location.search);
         const providerParam = (urlParams.get("provider") || "Telkomsel").trim();
@@ -173,6 +173,7 @@
         let semuaProdukProvider = [];
         let kategoriAktif = "Semua";
         let produkTerpilih = null;
+        let sedangMemprosesOrder = false;
 
         const PROVIDER_META = [
             { key: "telkomsel", label: "Telkomsel", img: "https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t", placeholder: "0812xxxxxxxx" },
@@ -203,6 +204,24 @@
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;");
+        }
+
+        function bersihkanCacheOrderLama() {
+            try {
+                const now = Date.now();
+                const keysToRemove = [];
+                for (let i = 0; i < sessionStorage.length; i++) {
+                    const k = sessionStorage.key(i);
+                    if (k && k.startsWith("deka_pending_order_")) {
+                        const raw = sessionStorage.getItem(k);
+                        const obj = raw ? JSON.parse(raw) : null;
+                        if (!obj || !obj.created_at || (now - Number(obj.created_at)) > 30 * 60 * 1000) {
+                            keysToRemove.push(k);
+                        }
+                    }
+                }
+                keysToRemove.forEach(k => sessionStorage.removeItem(k));
+            } catch (e) {}
         }
 
         function inisialisasiHeaderProvider() {
@@ -528,14 +547,18 @@
             totalDisplay.innerText = produkTerpilih ? formatRupiah(produkTerpilih.harga) : "-";
 
             const btn = document.getElementById("btn-pesan");
-            const valid = cleanVal.length >= 5 && produkTerpilih !== null;
+            const valid = !sedangMemprosesOrder && cleanVal.length >= 5 && produkTerpilih !== null;
 
             if (valid) {
                 btn.disabled = false;
                 btn.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg shadow-blue-600/30 active:scale-95 cursor-pointer flex-shrink-0";
+                btn.innerHTML = `<i class="fas fa-shopping-bag"></i><span>Pesan Sekarang!</span>`;
             } else {
                 btn.disabled = true;
                 btn.className = "bg-gray-700 text-gray-400 font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg cursor-not-allowed flex-shrink-0";
+                if (!sedangMemprosesOrder) {
+                    btn.innerHTML = `<i class="fas fa-shopping-bag"></i><span>Pesan Sekarang!</span>`;
+                }
             }
         }
 
@@ -548,10 +571,18 @@
             return res;
         }
 
-        // PINDAH KE HALAMAN BAYAR SECARA INSTAN (0ms), QRIS DIMUAT DI KOTAK QRIS SAJA
+        // PINDAH KE HALAMAN BAYAR SECARA INSTAN (0ms), ANTI DOUBLE-TAP
         function prosesPesanSekarang() {
+            if (sedangMemprosesOrder) return;
+
             const noHp = bersihkanNomorInput(document.getElementById("input-nomor").value);
             if (noHp.length < 5 || !produkTerpilih) return;
+
+            sedangMemprosesOrder = true;
+            const btn = document.getElementById("btn-pesan");
+            btn.disabled = true;
+            btn.className = "bg-gray-700 text-gray-300 font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg cursor-not-allowed flex-shrink-0";
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Memproses...</span>`;
 
             const idTrx = buatIdTransaksiUnik();
             const totalBayar = Math.max(0, Math.round(Number(produkTerpilih.harga) || 0));
@@ -575,6 +606,14 @@
             window.location.href = targetUrl;
         }
 
+        // Reset state tombol jika user menekan tombol Back di HP (bfcache)
+        window.addEventListener("pageshow", function() {
+            sedangMemprosesOrder = false;
+            bersihkanCacheOrderLama();
+            validasiForm();
+        });
+
+        bersihkanCacheOrderLama();
         inisialisasiHeaderProvider();
         muatProdukInstan();
     </script>
