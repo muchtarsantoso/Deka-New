@@ -78,6 +78,14 @@
                                 <span class="text-[9px] bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded">Admin</span>
                             </button>
 
+                            <button id="menu-item-pg" onclick="bukaModalPgAdmin()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-cyan-400 font-semibold transition">
+                                <span class="flex items-center gap-3">
+                                    <i class="fas fa-random w-4 text-center"></i>
+                                    <span>Payment Gateway</span>
+                                </span>
+                                <span id="badge-menu-pg" class="text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded uppercase">INDOAPI</span>
+                            </button>
+
                             <button onclick="tutupMenuUtama(); bukaRiwayat();" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
                                 <span class="flex items-center gap-3">
                                     <i class="fas fa-history w-4 text-center text-indigo-400"></i>
@@ -282,6 +290,76 @@
                         <i class="fas fa-sign-in-alt"></i> Masuk Sekarang
                     </button>
                 </form>
+            </div>
+        </div>
+
+        <!-- MODAL SAKELAR DUAL PAYMENT GATEWAY (KHUSUS ADMIN) -->
+        <div id="modal-pg-admin" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-random text-cyan-400 text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-base text-white leading-tight truncate">Payment Gateway</h3>
+                            <p class="text-[10px] text-gray-400 mt-0.5 truncate">Aktif: <b id="pg-active-label" class="text-cyan-300">Memuat...</b></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" onclick="muatConfigPgAdmin(true)" title="Cek Ulang Status API Key" class="w-8 h-8 rounded-lg bg-gray-900 hover:bg-gray-700 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
+                            <i id="ikon-refresh-pg" class="fas fa-sync-alt text-xs"></i>
+                        </button>
+                        <button type="button" onclick="tutupModalPgAdmin()" class="w-8 h-8 rounded-lg bg-gray-900 hover:bg-gray-700 border border-gray-700 text-gray-400 hover:text-white flex items-center justify-center transition">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-gray-400 leading-relaxed mb-3.5">
+                    Pilih gateway QRIS utama untuk transaksi baru. Order lama yang masih menunggu pembayaran tetap dicek ke gateway asalnya.
+                </p>
+
+                <div class="space-y-2.5">
+                    <!-- Pilihan 1: IndoApi -->
+                    <button type="button" id="btn-pg-INDOAPI" onclick="gantiPaymentGatewayAdmin('INDOAPI')" class="w-full text-left bg-gray-900 border border-gray-700 hover:border-cyan-500/60 rounded-2xl p-3.5 transition active:scale-[0.99]">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-white">IndoApi QRIS</span>
+                                    <span id="pg-ready-INDOAPI" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700">Cek...</span>
+                                </div>
+                                <p class="text-[10px] text-gray-400 mt-1">Nominal pas sesuai harga jual (indoapi.biz).</p>
+                            </div>
+                            <span id="pg-check-INDOAPI" class="w-6 h-6 rounded-full border border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 text-[10px] transition">
+                                <i class="fas fa-check"></i>
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- Pilihan 2: KPayment -->
+                    <button type="button" id="btn-pg-KPAYMENT" onclick="gantiPaymentGatewayAdmin('KPAYMENT')" class="w-full text-left bg-gray-900 border border-gray-700 hover:border-emerald-500/60 rounded-2xl p-3.5 transition active:scale-[0.99]">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-white">KPayment QRIS</span>
+                                    <span id="pg-ready-KPAYMENT" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700">Cek...</span>
+                                </div>
+                                <p class="text-[10px] text-gray-400 mt-1">pay.k-play.my.id • Nominal dikurangi kode unik 2 digit.</p>
+                            </div>
+                            <span id="pg-check-KPAYMENT" class="w-6 h-6 rounded-full border border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 text-[10px] transition">
+                                <i class="fas fa-check"></i>
+                            </span>
+                        </div>
+                    </button>
+                </div>
+
+                <div id="pg-feedback-box" class="hidden mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
+
+                <div class="mt-4 pt-3 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
+                    <i class="fas fa-info-circle text-amber-400 mt-0.5 flex-shrink-0"></i>
+                    <span>Untuk memakai KPayment, pastikan <b class="text-gray-200">KPAYMENT_API_KEY</b> sudah diisi di <code class="text-cyan-300">Code.gs</code> dan URL Web App GAS sudah didaftarkan sebagai webhook di dashboard pay.k-play.my.id.</span>
+                </div>
             </div>
         </div>
 
@@ -514,7 +592,7 @@
                             <option value="GAGAL">GAGAL</option>
                         </select>
                         <p id="peringatan-status-proses" class="hidden text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 mt-1.5 leading-relaxed">
-                            <i class="fas fa-bolt mr-1"></i> Memilih <b>PROSES</b> akan langsung menembak pengisian ke server OKEConnect via AppSheet!
+                            <i class="fas fa-bolt mr-1"></i> Memilih <b>PROSES</b> akan langsung menembak pengisian ke server OKEConnect via tembak.php!
                         </p>
                     </div>
 
@@ -645,9 +723,12 @@
         const RIWAYAT_PUBLIC_CACHE_KEY = "deka_riwayat_public_cache_v1";
         const RIWAYAT_ADMIN_CACHE_KEY = "deka_riwayat_admin_cache_v1";
         const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
+        const PG_CONFIG_CACHE_KEY = "deka_admin_pg_config_v1";
 
         let daftarRiwayatCache = [];
         let dataLaporanCache = null;
+        let pgConfigCache = null;
+        let sedangGantiPg = false;
         let tabLaporanAktif = "hariIni";
         let idTrxDetailAktif = "";
         let idTrxDuplikatTarget = "";
@@ -674,7 +755,7 @@
         }
 
         // ==========================================
-        // AUTO-PREFETCH DI LATAR BELAKANG (PRODUK, RIWAYAT, LAPORAN)
+        // AUTO-PREFETCH DI LATAR BELAKANG (PRODUK, RIWAYAT, LAPORAN, PG CONFIG)
         // AGAR SAAT DIKLIK TAMPIL 0ms TANPA LOADING SAMA SEKALI
         // ==========================================
         async function prefetchSemuaProduk() {
@@ -745,12 +826,41 @@
             } catch (e) {}
         }
 
+        async function prefetchPgConfigBackground() {
+            if (!isAdminLoggedIn()) return;
+            try {
+                const resp = await fetch(webAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'adminGetPgConfig',
+                        token: getAdminToken()
+                    })
+                });
+                const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    logoutAdmin();
+                    return;
+                }
+                if (resJson && resJson.success && resJson.data) {
+                    pgConfigCache = resJson.data;
+                    simpanCacheLokal(PG_CONFIG_CACHE_KEY, resJson.data);
+                    setTampilanBadgePg(resJson.data.active_gateway);
+                    const modalPg = document.getElementById('modal-pg-admin');
+                    if (modalPg && !modalPg.classList.contains('hidden')) {
+                        renderModalPgAdmin();
+                    }
+                }
+            } catch (e) {}
+        }
+
         // Jalankan prefetch otomatis saat beranda dibuka
         setTimeout(() => {
             prefetchSemuaProduk();
             prefetchRiwayatBackground();
             if (isAdminLoggedIn()) {
                 prefetchLaporanBackground();
+                prefetchPgConfigBackground();
             }
         }, 120);
 
@@ -783,6 +893,26 @@
             if (teksEl) teksEl.innerText = formatted;
         }
 
+        function getLabelRingkasPg(gwRaw) {
+            return (gwRaw || "").toString().toUpperCase().trim() === "KPAYMENT" ? "KPAYMENT" : "INDOAPI";
+        }
+
+        function getNamaTampilPg(gwRaw) {
+            return getLabelRingkasPg(gwRaw) === "KPAYMENT" ? "KPayment (pay.k-play.my.id)" : "IndoApi QRIS";
+        }
+
+        function setTampilanBadgePg(gwRaw) {
+            const gw = getLabelRingkasPg(gwRaw);
+            const badgeEl = document.getElementById('badge-menu-pg');
+            if (!badgeEl) return;
+            badgeEl.innerText = gw;
+            if (gw === "KPAYMENT") {
+                badgeEl.className = "text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded uppercase";
+            } else {
+                badgeEl.className = "text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded uppercase";
+            }
+        }
+
         function maskNomor(n) {
             if (!n) return '-';
             let strN = n.toString(); 
@@ -798,6 +928,7 @@
             document.getElementById('menu-info-akun').classList.toggle('hidden', !aktif);
             document.getElementById('menu-item-login').classList.toggle('hidden', aktif);
             document.getElementById('menu-item-laporan').classList.toggle('hidden', !aktif);
+            document.getElementById('menu-item-pg').classList.toggle('hidden', !aktif);
             document.getElementById('menu-divider-logout').classList.toggle('hidden', !aktif);
             document.getElementById('menu-item-logout').classList.toggle('hidden', !aktif);
             document.getElementById('badge-menu-riwayat').classList.toggle('hidden', !aktif);
@@ -811,6 +942,10 @@
                 const cachedSaldo = localStorage.getItem(ADMIN_SALDO_CACHE_KEY);
                 if (cachedSaldo) {
                     document.getElementById('teks-saldo-admin').innerText = cachedSaldo;
+                }
+                const cachedPg = pgConfigCache || bacaCacheLokal(PG_CONFIG_CACHE_KEY);
+                if (cachedPg && cachedPg.active_gateway) {
+                    setTampilanBadgePg(cachedPg.active_gateway);
                 }
             } else {
                 badgeSaldo.classList.add('hidden');
@@ -862,6 +997,11 @@
             if (cachedLapAwal) {
                 dataLaporanCache = cachedLapAwal;
                 if (cachedLapAwal.sisaSaldo) setTampilanSaldoHeader(cachedLapAwal.sisaSaldo);
+            }
+            const cachedPgAwal = bacaCacheLokal(PG_CONFIG_CACHE_KEY);
+            if (cachedPgAwal && cachedPgAwal.active_gateway) {
+                pgConfigCache = cachedPgAwal;
+                setTampilanBadgePg(cachedPgAwal.active_gateway);
             }
         }
 
@@ -961,12 +1101,16 @@
                     if (resJson.sisa_saldo !== undefined) {
                         setTampilanSaldoHeader(resJson.sisa_saldo);
                     }
+                    if (resJson.active_gateway) {
+                        setTampilanBadgePg(resJson.active_gateway);
+                    }
                     perbaruiTampilanStatusAdmin();
                     tutupModalLogin();
 
-                    // Segera prefetch Riwayat Admin & Laporan Keuangan agar 0ms saat dibuka
+                    // Segera prefetch Riwayat Admin, Laporan Keuangan, & Pengaturan PG agar 0ms saat dibuka
                     prefetchRiwayatBackground();
                     prefetchLaporanBackground();
+                    prefetchPgConfigBackground();
                 } else {
                     errEl.innerText = (resJson && resJson.message) ? resJson.message : 'Login gagal.';
                 }
@@ -985,8 +1129,11 @@
             localStorage.removeItem(ADMIN_SALDO_CACHE_KEY);
             localStorage.removeItem(RIWAYAT_ADMIN_CACHE_KEY);
             localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
+            localStorage.removeItem(PG_CONFIG_CACHE_KEY);
             dataLaporanCache = null;
+            pgConfigCache = null;
             daftarRiwayatCache = [];
+            setTampilanBadgePg('INDOAPI');
             perbaruiTampilanStatusAdmin();
             prefetchRiwayatBackground();
 
@@ -998,6 +1145,230 @@
                         body: JSON.stringify({ action: 'adminLogout', token: token })
                     });
                 } catch (e) {}
+            }
+        }
+
+        // ==========================================
+        // SAKELAR DUAL PAYMENT GATEWAY (INDOAPI <-> KPAYMENT)
+        // ==========================================
+        function tampilkanFeedbackPg(teks, tipe) {
+            const box = document.getElementById('pg-feedback-box');
+            if (!box) return;
+            if (!teks || tipe === 'hide') {
+                box.className = 'hidden mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed';
+                box.innerText = '';
+                return;
+            }
+            let cls = 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30';
+            if (tipe === 'success') cls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+            if (tipe === 'error') cls = 'bg-red-500/15 text-red-300 border-red-500/40';
+            box.className = 'mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed ' + cls;
+            box.innerText = teks;
+        }
+
+        function bukaModalPgAdmin() {
+            tutupMenuUtama();
+            if (!isAdminLoggedIn()) {
+                bukaModalLogin();
+                return;
+            }
+            tampilkanFeedbackPg('', 'hide');
+            if (!pgConfigCache) {
+                const cached = bacaCacheLokal(PG_CONFIG_CACHE_KEY);
+                if (cached) pgConfigCache = cached;
+            }
+            document.getElementById('modal-pg-admin').classList.remove('hidden');
+            document.getElementById('modal-pg-admin').classList.add('flex');
+            renderModalPgAdmin();
+            muatConfigPgAdmin(!pgConfigCache);
+        }
+
+        function tutupModalPgAdmin() {
+            tampilkanFeedbackPg('', 'hide');
+            document.getElementById('modal-pg-admin').classList.add('hidden');
+            document.getElementById('modal-pg-admin').classList.remove('flex');
+        }
+
+        function renderModalPgAdmin() {
+            const activeLabel = document.getElementById('pg-active-label');
+            const cfg = pgConfigCache;
+
+            if (!cfg) {
+                if (activeLabel) activeLabel.innerText = 'Memuat...';
+                ['INDOAPI', 'KPAYMENT'].forEach(id => {
+                    const readyEl = document.getElementById('pg-ready-' + id);
+                    if (readyEl) {
+                        readyEl.innerText = 'Cek...';
+                        readyEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700';
+                    }
+                });
+                return;
+            }
+
+            const aktifGw = getLabelRingkasPg(cfg.active_gateway);
+            if (activeLabel) {
+                activeLabel.innerText = getNamaTampilPg(aktifGw);
+                activeLabel.className = aktifGw === 'KPAYMENT' ? 'text-emerald-300' : 'text-cyan-300';
+            }
+            setTampilanBadgePg(aktifGw);
+
+            const statusReady = {
+                INDOAPI: Boolean(cfg.indoapi_ready),
+                KPAYMENT: Boolean(cfg.kpayment_ready)
+            };
+
+            ['INDOAPI', 'KPAYMENT'].forEach(id => {
+                const btn = document.getElementById('btn-pg-' + id);
+                const readyEl = document.getElementById('pg-ready-' + id);
+                const checkEl = document.getElementById('pg-check-' + id);
+                const isAktif = (aktifGw === id);
+                const isReady = statusReady[id];
+
+                if (readyEl) {
+                    if (isReady) {
+                        readyEl.innerText = 'API Siap';
+                        readyEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                    } else {
+                        readyEl.innerText = 'Key Belum Diisi';
+                        readyEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    }
+                }
+
+                if (btn) {
+                    if (isAktif) {
+                        btn.className = id === 'KPAYMENT'
+                            ? 'w-full text-left bg-emerald-500/15 border-2 border-emerald-500 rounded-2xl p-3.5 transition shadow-lg shadow-emerald-950/40'
+                            : 'w-full text-left bg-cyan-500/15 border-2 border-cyan-500 rounded-2xl p-3.5 transition shadow-lg shadow-cyan-950/40';
+                    } else if (!isReady) {
+                        btn.className = 'w-full text-left bg-gray-900/60 border border-gray-700/70 rounded-2xl p-3.5 transition opacity-80 hover:border-amber-500/50';
+                    } else {
+                        btn.className = id === 'KPAYMENT'
+                            ? 'w-full text-left bg-gray-900 border border-gray-700 hover:border-emerald-500/60 rounded-2xl p-3.5 transition active:scale-[0.99]'
+                            : 'w-full text-left bg-gray-900 border border-gray-700 hover:border-cyan-500/60 rounded-2xl p-3.5 transition active:scale-[0.99]';
+                    }
+                }
+
+                if (checkEl) {
+                    if (isAktif) {
+                        checkEl.className = id === 'KPAYMENT'
+                            ? 'w-6 h-6 rounded-full bg-emerald-500 border border-emerald-400 text-white flex items-center justify-center flex-shrink-0 text-[10px] transition'
+                            : 'w-6 h-6 rounded-full bg-cyan-500 border border-cyan-400 text-white flex items-center justify-center flex-shrink-0 text-[10px] transition';
+                    } else {
+                        checkEl.className = 'w-6 h-6 rounded-full border border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 text-[10px] transition';
+                    }
+                }
+            });
+        }
+
+        async function muatConfigPgAdmin(isManual) {
+            const ikonRef = document.getElementById('ikon-refresh-pg');
+            if (ikonRef) ikonRef.classList.add('fa-spin');
+
+            try {
+                const resp = await fetch(webAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'adminGetPgConfig',
+                        token: getAdminToken()
+                    })
+                });
+                const resJson = await resp.json();
+
+                if (resJson && resJson.auth_error) {
+                    logoutAdmin();
+                    tutupModalPgAdmin();
+                    alert("Sesi admin berakhir. Silakan login kembali.");
+                    return;
+                }
+
+                if (resJson && resJson.success && resJson.data) {
+                    pgConfigCache = resJson.data;
+                    simpanCacheLokal(PG_CONFIG_CACHE_KEY, resJson.data);
+                    renderModalPgAdmin();
+                    if (isManual) {
+                        tampilkanFeedbackPg('Status payment gateway berhasil diperbarui.', 'info');
+                    }
+                } else if (isManual || !pgConfigCache) {
+                    tampilkanFeedbackPg((resJson && resJson.message) ? resJson.message : 'Gagal memuat konfigurasi gateway. Pastikan Code.gs sudah diperbarui & di-deploy.', 'error');
+                }
+            } catch (err) {
+                if (isManual || !pgConfigCache) {
+                    tampilkanFeedbackPg('Gagal terhubung ke server saat mengecek status payment gateway.', 'error');
+                }
+            } finally {
+                if (ikonRef) ikonRef.classList.remove('fa-spin');
+            }
+        }
+
+        async function gantiPaymentGatewayAdmin(targetGwRaw) {
+            if (sedangGantiPg) return;
+            const targetGw = getLabelRingkasPg(targetGwRaw);
+
+            if (pgConfigCache) {
+                const aktifSekarang = getLabelRingkasPg(pgConfigCache.active_gateway);
+                if (aktifSekarang === targetGw) {
+                    tampilkanFeedbackPg(getNamaTampilPg(targetGw) + ' sudah aktif saat ini.', 'info');
+                    return;
+                }
+                if (targetGw === 'KPAYMENT' && !pgConfigCache.kpayment_ready) {
+                    tampilkanFeedbackPg('KPayment belum bisa diaktifkan: isi KPAYMENT_API_KEY di Code.gs terlebih dahulu lalu deploy versi baru.', 'error');
+                    return;
+                }
+                if (targetGw === 'INDOAPI' && !pgConfigCache.indoapi_ready) {
+                    tampilkanFeedbackPg('IndoApi belum bisa diaktifkan: isi INDOAPI_API_KEY di Code.gs terlebih dahulu lalu deploy versi baru.', 'error');
+                    return;
+                }
+            }
+
+            sedangGantiPg = true;
+            const btnIa = document.getElementById('btn-pg-INDOAPI');
+            const btnKp = document.getElementById('btn-pg-KPAYMENT');
+            const checkTarget = document.getElementById('pg-check-' + targetGw);
+            const oldCheckHtml = checkTarget ? checkTarget.innerHTML : '<i class="fas fa-check"></i>';
+
+            if (btnIa) btnIa.disabled = true;
+            if (btnKp) btnKp.disabled = true;
+            if (checkTarget) {
+                checkTarget.className = 'w-6 h-6 rounded-full bg-gray-700 border border-gray-500 text-white flex items-center justify-center flex-shrink-0 text-[10px]';
+                checkTarget.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            }
+            tampilkanFeedbackPg('Menyimpan perubahan ke ' + getNamaTampilPg(targetGw) + '...', 'info');
+
+            try {
+                const resp = await fetch(webAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'adminSetPgConfig',
+                        token: getAdminToken(),
+                        gateway: targetGw
+                    })
+                });
+                const resJson = await resp.json();
+
+                if (resJson && resJson.auth_error) {
+                    logoutAdmin();
+                    tutupModalPgAdmin();
+                    alert("Sesi admin berakhir. Silakan login kembali.");
+                    return;
+                }
+
+                if (resJson && resJson.success && resJson.data) {
+                    pgConfigCache = resJson.data;
+                    simpanCacheLokal(PG_CONFIG_CACHE_KEY, resJson.data);
+                    tampilkanFeedbackPg(resJson.message || ('Gateway aktif diubah ke ' + getNamaTampilPg(targetGw) + '!'), 'success');
+                } else {
+                    tampilkanFeedbackPg((resJson && resJson.message) ? resJson.message : 'Gagal mengganti payment gateway.', 'error');
+                }
+            } catch (err) {
+                tampilkanFeedbackPg('Gagal terhubung ke server. Periksa koneksi internet Anda.', 'error');
+            } finally {
+                sedangGantiPg = false;
+                if (btnIa) btnIa.disabled = false;
+                if (btnKp) btnKp.disabled = false;
+                if (checkTarget) checkTarget.innerHTML = oldCheckHtml;
+                renderModalPgAdmin();
             }
         }
 
