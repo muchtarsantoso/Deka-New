@@ -292,12 +292,14 @@
         let totalBayarAngka = Math.max(0, Math.round(Number(params.get("total_unik") || params.get("total_bayar") || 0)));
         let providerNama = (params.get("provider") || "-").trim();
         let kodeProduk = (params.get("kode_produk") || "").trim();
+        const diskonParam = (params.get("diskon") || "").trim().toLowerCase();
         const isNewOrderFlag = params.get("new_order") === "1";
 
-        // Hapus parameter &new_order=1 dari URL agar tombol Back di HP tidak memicu order ulang
-        if (params.get("new_order") === "1") {
+        // Hapus parameter &new_order=1 dan &diskon dari URL agar tombol Back tidak memicu order ulang & URL tetap bersih
+        if (params.get("new_order") === "1" || params.has("diskon")) {
             const cleanParams = new URLSearchParams(window.location.search);
             cleanParams.delete("new_order");
+            cleanParams.delete("diskon");
             const cleanQuery = cleanParams.toString();
             const cleanUrl = cleanQuery ? `${window.location.pathname}?${cleanQuery}` : window.location.pathname;
             window.history.replaceState({}, document.title, cleanUrl);
@@ -584,12 +586,17 @@
                 const nProd = pendingData ? pendingData.nama_produk : namaProduk;
                 const noHp = pendingData ? pendingData.no_hp : nomorTujuan;
                 const tot = pendingData ? pendingData.total_bayar : totalBayarAngka;
+                const rawDiskon = (pendingData && pendingData.diskon !== undefined)
+                    ? pendingData.diskon
+                    : diskonParam;
+                const isDiskon = String(rawDiskon || "").trim().toLowerCase() === "ya";
+                const diskonQuery = isDiskon ? "&diskon=ya" : "";
 
                 if (tot > 0) setQrisBoxLoading();
 
                 sedangCreateOrderPromise = (async () => {
                     try {
-                        const urlCreate = `${webAppUrl}?action=addTransaction&id_trx=${encodeURIComponent(idTrx)}&kode_produk=${encodeURIComponent(kProd)}&nama_produk=${encodeURIComponent(nProd)}&no_hp=${encodeURIComponent(noHp)}&total_bayar=${tot}`;
+                        const urlCreate = `${webAppUrl}?action=addTransaction&id_trx=${encodeURIComponent(idTrx)}&kode_produk=${encodeURIComponent(kProd)}&nama_produk=${encodeURIComponent(nProd)}&no_hp=${encodeURIComponent(noHp)}&total_bayar=${tot}${diskonQuery}`;
                         const resp = await fetch(urlCreate);
                         const resJson = await resp.json();
                         sessionStorage.removeItem(`deka_pending_order_${idTrx}`);
