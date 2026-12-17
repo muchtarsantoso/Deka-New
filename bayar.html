@@ -64,12 +64,15 @@
 
             <!-- PANEL KONTROL ADMIN -->
             <div id="panel-kontrol-admin" class="hidden bg-gray-800/95 border border-emerald-500/40 rounded-2xl p-3.5 shadow-lg space-y-3">
-                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-user-shield text-emerald-400 text-sm"></i>
-                        <span class="font-bold text-xs text-emerald-300 uppercase tracking-wider">Panel Kontrol Admin</span>
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5 gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fas fa-user-shield text-emerald-400 text-sm flex-shrink-0"></i>
+                        <span class="font-bold text-xs text-emerald-300 uppercase tracking-wider truncate">Panel Kontrol Admin</span>
                     </div>
-                    <span id="admin-kode-produk-badge" class="text-[10px] font-mono bg-gray-900 text-amber-300 px-2 py-0.5 rounded border border-gray-700">-</span>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <span id="admin-gateway-badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase">INDOAPI</span>
+                        <span id="admin-kode-produk-badge" class="text-[10px] font-mono bg-gray-900 text-amber-300 px-2 py-0.5 rounded border border-gray-700">-</span>
+                    </div>
                 </div>
 
                 <!-- Ringkasan Modal & Laba -->
@@ -121,16 +124,36 @@
                 </div>
             </div>
 
-            <!-- Kotak Total Pembayaran -->
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 flex items-center justify-between gap-3">
-                <div>
-                    <p class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Pembayaran</p>
-                    <p id="teks-total-bayar" class="text-xl font-extrabold text-blue-400 mt-0.5">Rp 0</p>
+            <!-- Kotak Total Pembayaran (Support Nominal Unik KPayment + Badge Gateway) -->
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <p class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Pembayaran</p>
+                            <span id="badge-gateway-bayar" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase">INDOAPI</span>
+                        </div>
+                        <p id="teks-total-bayar" class="text-xl font-extrabold text-blue-400 mt-0.5">Rp 0</p>
+                    </div>
+                    <button onclick="salinTeks(totalBayarAngka.toString(), this)" class="bg-gray-900 hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 flex-shrink-0">
+                        <i class="far fa-copy"></i>
+                        <span>Salin</span>
+                    </button>
                 </div>
-                <button onclick="salinTeks(totalBayarAngka.toString(), this)" class="bg-gray-900 hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-                    <i class="far fa-copy"></i>
-                    <span>Salin</span>
-                </button>
+
+                <!-- Rincian Kode Unik (otomatis tampil bila menggunakan KPayment / ada unique_code) -->
+                <div id="box-rincian-unik" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-2.5 space-y-1.5 text-[11px]">
+                    <div id="row-harga-awal" class="flex justify-between gap-2">
+                        <span class="text-gray-400">Harga Produk</span>
+                        <span id="teks-harga-awal" class="font-semibold text-gray-200">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span id="label-kode-unik" class="text-gray-400">Kode Unik</span>
+                        <span id="teks-kode-unik" class="font-mono font-bold text-emerald-400">-Rp 0</span>
+                    </div>
+                    <p id="note-nominal-tepat" class="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5 mt-1 leading-relaxed">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>Bayar <b>tepat sesuai Total Pembayaran</b> agar transaksi terverifikasi otomatis.
+                    </p>
+                </div>
             </div>
 
             <!-- KOTAK QRIS -->
@@ -152,12 +175,29 @@
                         <img id="qris-img-fallback" src="" alt="QRIS" class="hidden w-full h-full object-contain">
                     </div>
 
+                    <!-- Fallback bila gateway hanya mengirim payment_url tanpa string/gambar QRIS -->
+                    <div id="qris-gateway-only-state" class="hidden flex flex-col items-center justify-center text-center text-gray-700 px-2">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-200 flex items-center justify-center mb-2.5">
+                            <i class="fas fa-qrcode text-2xl text-emerald-600"></i>
+                        </div>
+                        <p class="text-xs font-bold text-gray-800 leading-snug">Kode QRIS Tersedia di Halaman Gateway</p>
+                        <p class="text-[10px] text-gray-500 mt-1 leading-relaxed">Klik tombol di bawah untuk membuka QRIS pembayaran.</p>
+                        <a id="qris-gateway-only-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-3 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3.5 py-2 rounded-lg transition inline-flex items-center gap-1.5 shadow">
+                            <i class="fas fa-external-link-alt text-[10px]"></i>
+                            <span>Buka Pembayaran</span>
+                        </a>
+                    </div>
+
                     <div id="qris-error-state" class="hidden flex flex-col items-center justify-center text-center text-gray-700 px-2">
                         <i class="fas fa-exclamation-circle text-2xl text-red-500 mb-2"></i>
                         <p id="qris-error-msg" class="text-[11px] font-bold text-gray-800">Gagal memuat QRIS</p>
                         <button type="button" onclick="muatUlangQris()" class="mt-2.5 bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-lg transition">
                             Muat Ulang QRIS
                         </button>
+                        <a id="qris-error-gateway-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-2 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
+                            <i class="fas fa-external-link-alt text-[10px]"></i>
+                            <span>Bayar via Gateway</span>
+                        </a>
                     </div>
                 </div>
 
@@ -179,6 +219,12 @@
                         <span>Cek Pembayaran</span>
                     </button>
                 </div>
+
+                <!-- Tombol eksternal payment_url (tampil jika gateway mengirim tautan pembayaran) -->
+                <a id="btn-buka-payment-url" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/40 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>Buka Halaman Pembayaran</span>
+                </a>
             </div>
 
             <!-- Rincian Pesanan (Format Struk Rapi) -->
@@ -204,6 +250,10 @@
                 <div class="flex justify-between gap-3">
                     <span class="text-gray-400">Provider</span>
                     <span id="det-provider" class="font-semibold text-gray-200 text-right">-</span>
+                </div>
+                <div id="row-det-gateway" class="hidden flex justify-between gap-3">
+                    <span class="text-gray-400">Metode Bayar</span>
+                    <span id="det-gateway" class="font-semibold text-cyan-300 text-right">-</span>
                 </div>
                 <div class="flex justify-between gap-3">
                     <span class="text-gray-400">ID Transaksi</span>
@@ -290,8 +340,12 @@
         let namaProduk = (params.get("produk") || "-").trim();
         let nomorTujuan = (params.get("nomor") || "-").trim();
         let totalBayarAngka = Math.max(0, Math.round(Number(params.get("total_unik") || params.get("total_bayar") || 0)));
+        let hargaDasarAngka = totalBayarAngka;
+        let kodeUnikAngka = 0;
         let providerNama = (params.get("provider") || "-").trim();
         let kodeProduk = (params.get("kode_produk") || "").trim();
+        let paymentGatewayAktif = normalisasiGateway(params.get("gateway") || params.get("payment_gateway") || "", "");
+        let paymentUrlAktif = "";
         const diskonParam = (params.get("diskon") || "").trim().toLowerCase();
         const isNewOrderFlag = params.get("new_order") === "1";
 
@@ -320,7 +374,8 @@
             modal: 0,
             laba: totalBayarAngka,
             status: "MENUNGGU PEMBAYARAN",
-            keterangan: ""
+            keterangan: "",
+            payment_gateway: paymentGatewayAktif
         };
 
         function getAdminToken() {
@@ -339,6 +394,10 @@
             return (isNeg ? "-Rp " : "Rp ") + formatted;
         }
 
+        function formatAngka(angka) {
+            return Math.abs(Math.round(Number(angka) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
         function formatWaktuStruk(dateVal) {
             if (!dateVal) return "";
             try {
@@ -351,6 +410,32 @@
             }
         }
 
+        function normalisasiGateway(gwRaw, urlFallback) {
+            const s = (gwRaw || "").toString().toUpperCase().trim();
+            if (s.includes("KPAYMENT") || s.includes("K-PAYMENT") || s.includes("KPLAY")) return "KPAYMENT";
+            if (s.includes("INDOAPI") || s.includes("INDO_API")) return "INDOAPI";
+            const u = (urlFallback || "").toString().toLowerCase();
+            if (u.includes("k-play.my.id") || u.includes("kpayment")) return "KPAYMENT";
+            if (u.includes("indoapi")) return "INDOAPI";
+            return "";
+        }
+
+        function sanitasiHttpUrl(urlRaw) {
+            const u = (urlRaw || "").toString().trim();
+            return /^https?:\/\//i.test(u) ? u : "";
+        }
+
+        function sanitasiQrImgUrl(urlRaw) {
+            const u = (urlRaw || "").toString().trim();
+            return (/^https?:\/\//i.test(u) || /^data:image\//i.test(u)) ? u : "";
+        }
+
+        function labelGatewayTampil(gw) {
+            if (gw === "KPAYMENT") return "QRIS KPayment";
+            if (gw === "INDOAPI") return "QRIS IndoApi";
+            return "-";
+        }
+
         function salinTeks(teks, btnEl) {
             if (!teks) return;
             navigator.clipboard.writeText(teks);
@@ -361,20 +446,189 @@
             }
         }
 
+        function bacaAngkaValid(val) {
+            if (val === undefined || val === null || val === "") return NaN;
+            const n = Number(val);
+            return isNaN(n) ? NaN : Math.round(n);
+        }
+
+        // TERAPKAN INFO DUAL GATEWAY & NOMINAL UNIK DARI SERVER (addTransaction / cekStatus)
+        function terapkanInfoPembayaran(payload) {
+            if (!payload || typeof payload !== "object") return;
+
+            const urlBaru = sanitasiHttpUrl(payload.payment_url || payload.checkout_url || payload.pay_url || "");
+            if (urlBaru) paymentUrlAktif = urlBaru;
+
+            const gwBaru = normalisasiGateway(payload.payment_gateway || payload.gateway || "", paymentUrlAktif);
+            if (gwBaru) paymentGatewayAktif = gwBaru;
+
+            const rawAmountPayable = bacaAngkaValid(payload.amount_payable);
+            const rawTotalUnik = bacaAngkaValid(payload.total_unik);
+            const rawTotalBayar = bacaAngkaValid(payload.total_bayar);
+            const rawAmount = bacaAngkaValid(payload.amount);
+            const rawBaseExplicit = !isNaN(bacaAngkaValid(payload.base_amount))
+                ? bacaAngkaValid(payload.base_amount)
+                : (!isNaN(bacaAngkaValid(payload.harga_awal))
+                    ? bacaAngkaValid(payload.harga_awal)
+                    : (!isNaN(bacaAngkaValid(payload.original_amount))
+                        ? bacaAngkaValid(payload.original_amount)
+                        : bacaAngkaValid(payload.harga_jual)));
+            const rawUnique = !isNaN(bacaAngkaValid(payload.unique_code))
+                ? bacaAngkaValid(payload.unique_code)
+                : bacaAngkaValid(payload.kode_unik);
+
+            // Prioritas nominal yang harus dibayar pelanggan
+            if (!isNaN(rawAmountPayable) && rawAmountPayable >= 0) {
+                totalBayarAngka = rawAmountPayable;
+            } else if (!isNaN(rawTotalUnik) && rawTotalUnik >= 0) {
+                totalBayarAngka = rawTotalUnik;
+            } else if (!isNaN(rawTotalBayar) && rawTotalBayar >= 0) {
+                totalBayarAngka = rawTotalBayar;
+            } else if (!isNaN(rawAmount) && rawAmount >= 0) {
+                totalBayarAngka = rawAmount;
+            }
+
+            // Prioritas harga dasar (sebelum kode unik)
+            if (!isNaN(rawBaseExplicit) && rawBaseExplicit > 0) {
+                hargaDasarAngka = rawBaseExplicit;
+            } else if (!isNaN(rawAmountPayable) && !isNaN(rawTotalBayar) && rawTotalBayar > 0 && rawTotalBayar !== rawAmountPayable) {
+                hargaDasarAngka = rawTotalBayar;
+            }
+
+            // Nilai kode unik
+            if (!isNaN(rawUnique) && rawUnique > 0) {
+                kodeUnikAngka = Math.abs(rawUnique);
+            } else if (hargaDasarAngka > 0 && totalBayarAngka > 0 && hargaDasarAngka !== totalBayarAngka) {
+                kodeUnikAngka = Math.abs(hargaDasarAngka - totalBayarAngka);
+            }
+
+            if (payload.invoice || payload.reference || payload.ref_id) {
+                invoiceAktif = (payload.invoice || payload.reference || payload.ref_id || "").toString().trim();
+            }
+
+            if (payload.expired_at || payload.expires_at) {
+                const parsedExp = new Date(payload.expired_at || payload.expires_at).getTime();
+                if (!isNaN(parsedExp) && parsedExp > Date.now()) {
+                    expiredTimestamp = parsedExp;
+                }
+            }
+
+            renderInfoPembayaran();
+        }
+
+        function renderInfoPembayaran() {
+            document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
+
+            // Badge gateway di kartu Total Pembayaran
+            const badgeGw = document.getElementById("badge-gateway-bayar");
+            const badgeAdminGw = document.getElementById("admin-gateway-badge");
+            const rowDetGw = document.getElementById("row-det-gateway");
+            const detGw = document.getElementById("det-gateway");
+
+            if (paymentGatewayAktif && totalBayarAngka > 0) {
+                const clsGw = paymentGatewayAktif === "KPAYMENT"
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/35"
+                    : "bg-cyan-500/20 text-cyan-300 border-cyan-500/35";
+
+                badgeGw.innerText = paymentGatewayAktif;
+                badgeGw.className = `text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${clsGw}`;
+
+                if (badgeAdminGw && isAdminLoggedIn()) {
+                    badgeAdminGw.innerText = paymentGatewayAktif;
+                    badgeAdminGw.className = `text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${clsGw}`;
+                }
+
+                rowDetGw.classList.remove("hidden");
+                detGw.innerText = labelGatewayTampil(paymentGatewayAktif);
+                detGw.className = paymentGatewayAktif === "KPAYMENT"
+                    ? "font-semibold text-emerald-300 text-right"
+                    : "font-semibold text-cyan-300 text-right";
+            } else {
+                badgeGw.classList.add("hidden");
+                if (badgeAdminGw) badgeAdminGw.classList.add("hidden");
+                rowDetGw.classList.add("hidden");
+            }
+
+            // Kotak rincian kode unik (KPayment / bila terdapat selisih nominal unik)
+            const boxUnik = document.getElementById("box-rincian-unik");
+            const rowHargaAwal = document.getElementById("row-harga-awal");
+            const teksHargaAwal = document.getElementById("teks-harga-awal");
+            const labelKodeUnik = document.getElementById("label-kode-unik");
+            const teksKodeUnik = document.getElementById("teks-kode-unik");
+            const noteTepat = document.getElementById("note-nominal-tepat");
+
+            const selisih = (hargaDasarAngka > 0 && totalBayarAngka > 0)
+                ? (totalBayarAngka - hargaDasarAngka)
+                : 0;
+            const adaUnik = totalBayarAngka > 0 && (kodeUnikAngka > 0 || selisih !== 0);
+
+            if (adaUnik) {
+                boxUnik.classList.remove("hidden");
+
+                if (selisih < 0) {
+                    const pot = Math.abs(selisih);
+                    rowHargaAwal.classList.remove("hidden");
+                    teksHargaAwal.innerText = formatRupiah(hargaDasarAngka);
+                    labelKodeUnik.innerText = paymentGatewayAktif === "KPAYMENT" ? "Potongan Kode Unik" : "Kode Unik";
+                    teksKodeUnik.innerText = `-Rp ${formatAngka(pot)}`;
+                    teksKodeUnik.className = "font-mono font-bold text-emerald-400";
+                } else if (selisih > 0) {
+                    rowHargaAwal.classList.remove("hidden");
+                    teksHargaAwal.innerText = formatRupiah(hargaDasarAngka);
+                    labelKodeUnik.innerText = "Kode Unik";
+                    teksKodeUnik.innerText = `+Rp ${formatAngka(selisih)}`;
+                    teksKodeUnik.className = "font-mono font-bold text-amber-300";
+                } else {
+                    rowHargaAwal.classList.add("hidden");
+                    labelKodeUnik.innerText = "Kode Unik Tersemat";
+                    teksKodeUnik.innerText = `${kodeUnikAngka}`;
+                    teksKodeUnik.className = "font-mono font-bold text-emerald-400";
+                }
+
+                if (statusSaatIni === "MENUNGGU PEMBAYARAN") {
+                    noteTepat.classList.remove("hidden");
+                } else {
+                    noteTepat.classList.add("hidden");
+                }
+            } else {
+                boxUnik.classList.add("hidden");
+            }
+
+            // Sinkronisasi tombol payment_url
+            const btnPayUrl = document.getElementById("btn-buka-payment-url");
+            const linkGwOnly = document.getElementById("qris-gateway-only-link");
+            const linkErrGw = document.getElementById("qris-error-gateway-link");
+
+            if (paymentUrlAktif && statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
+                btnPayUrl.href = paymentUrlAktif;
+                btnPayUrl.classList.remove("hidden");
+                if (linkGwOnly) linkGwOnly.href = paymentUrlAktif;
+                if (linkErrGw) {
+                    linkErrGw.href = paymentUrlAktif;
+                    linkErrGw.classList.remove("hidden");
+                }
+            } else {
+                btnPayUrl.classList.add("hidden");
+                if (linkErrGw) linkErrGw.classList.add("hidden");
+            }
+
+            if (invoiceAktif) {
+                document.getElementById("info-invoice-qris").classList.remove("hidden");
+                document.getElementById("teks-invoice-qris").innerText = `Invoice: ${invoiceAktif}`;
+            }
+        }
+
         // EKSTRAK SN BERSIH TANPA SALDO, MODAL, ATAU LOG SERVER
         function ekstrakSnBersih(snCol, ketCol, statusTrx) {
             const snLangsung = (snCol || "").toString().trim();
             const ketRaw = (ketCol || "").toString().trim();
 
-            // 1. Jika kolom SN dari sheet sudah terisi valid
             if (snLangsung && snLangsung !== "#N/A" && snLangsung !== "-") {
                 return { teks: snLangsung, isSn: true };
             }
 
             if (!ketRaw) return { teks: "", isSn: false };
 
-            // 2. Cari pola "SN: xxxxx" di dalam keterangan OKEConnect
-            // Berhenti sebelum ". Saldo", "Saldo", "@tanggal", atau newline
             const matchSn = ketRaw.match(/\bSN\s*[:=]\s*([^\n\r]+?)(?=\.\s*Saldo|\s+Saldo\b|\s+@\d{1,2}\/\d{1,2}|$)/i);
             if (matchSn && matchSn[1]) {
                 const hasilSn = matchSn[1].replace(/\.+$/, "").trim();
@@ -383,7 +637,6 @@
                 }
             }
 
-            // 3. Jika status GAGAL, bersihkan teks saldo & T# agar alasan gagal tetap informatif dan rapi
             if (statusTrx === "GAGAL") {
                 let bersihGagal = ketRaw
                     .replace(/T#\d+\s*/gi, "")
@@ -394,7 +647,6 @@
                 return { teks: bersihGagal, isSn: false };
             }
 
-            // 4. Jika SUKSES tapi format tanpa label "SN:", jangan tampilkan log mentah berisi saldo/modal
             return { teks: "", isSn: false };
         }
 
@@ -405,7 +657,6 @@
             document.getElementById("det-produk").innerText = namaProduk;
             document.getElementById("det-nomor").innerText = nomorTujuan;
             document.getElementById("det-provider").innerText = providerNama;
-            document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
 
             const waText = encodeURIComponent(`Halo Admin DeKa Reload, saya butuh bantuan untuk transaksi #${idTrx} (${namaProduk} - ${nomorTujuan}).`);
             document.getElementById("link-wa-bantuan").href = `https://wa.me/628811168230?text=${waText}`;
@@ -414,8 +665,10 @@
                 document.getElementById("badge-admin-bayar").classList.remove("hidden");
                 document.getElementById("panel-kontrol-admin").classList.remove("hidden");
                 document.getElementById("admin-kode-produk-badge").innerText = kodeProduk || "-";
-                document.getElementById("admin-val-jual").innerText = formatRupiah(totalBayarAngka);
+                document.getElementById("admin-val-jual").innerText = formatRupiah(hargaDasarAngka);
             }
+
+            renderInfoPembayaran();
 
             if (totalBayarAngka === 0) {
                 document.getElementById("section-qris").classList.add("hidden");
@@ -477,13 +730,13 @@
                 hentikanPolling();
             }
 
-            // Tampilkan log mentah hanya di Panel Admin
+            renderInfoPembayaran();
+
             if (isAdminLoggedIn() && ketCol && ketCol.toString().trim() !== "") {
                 document.getElementById("admin-raw-log-box").classList.remove("hidden");
                 document.getElementById("admin-raw-log-text").innerText = ketCol.toString().trim();
             }
 
-            // Tampilkan SN bersih di struk pelanggan (tanpa saldo / modal / ID internal)
             const hasilSn = ekstrakSnBersih(snCol, ketCol, st);
             const boxSn = document.getElementById("box-keterangan-sn");
             const labelSn = document.getElementById("label-judul-sn");
@@ -506,31 +759,74 @@
         }
 
         // 2. KONTROL TAMPILAN KOTAK QRIS
+        function setBtnSimpanQrisAktif(aktif) {
+            const btnSimpan = document.getElementById("btn-simpan-qris");
+            if (aktif) {
+                btnSimpan.disabled = false;
+                btnSimpan.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow active:scale-95 cursor-pointer";
+            } else {
+                btnSimpan.disabled = true;
+                btnSimpan.className = "bg-gray-700 text-gray-400 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-not-allowed";
+            }
+        }
+
         function setQrisBoxLoading() {
             document.getElementById("qris-loading-state").classList.remove("hidden");
             document.getElementById("qris-ready-state").classList.add("hidden");
+            document.getElementById("qris-gateway-only-state").classList.add("hidden");
             document.getElementById("qris-error-state").classList.add("hidden");
+            setBtnSimpanQrisAktif(false);
+        }
+
+        function setQrisBoxGatewayOnly(payUrl) {
+            const validUrl = sanitasiHttpUrl(payUrl);
+            if (!validUrl) {
+                setQrisBoxError("Kode QRIS belum tersedia.");
+                return;
+            }
+            paymentUrlAktif = validUrl;
+            document.getElementById("qris-loading-state").classList.add("hidden");
+            document.getElementById("qris-ready-state").classList.add("hidden");
+            document.getElementById("qris-error-state").classList.add("hidden");
+            document.getElementById("qris-gateway-only-link").href = validUrl;
+            document.getElementById("qris-gateway-only-state").classList.remove("hidden");
+            setBtnSimpanQrisAktif(false);
+            renderInfoPembayaran();
         }
 
         function setQrisBoxError(pesan) {
             document.getElementById("qris-loading-state").classList.add("hidden");
             document.getElementById("qris-ready-state").classList.add("hidden");
+            document.getElementById("qris-gateway-only-state").classList.add("hidden");
             document.getElementById("qris-error-state").classList.remove("hidden");
             document.getElementById("qris-error-msg").innerText = pesan || "Gagal membuat QRIS";
+            const errLink = document.getElementById("qris-error-gateway-link");
+            if (paymentUrlAktif) {
+                errLink.href = paymentUrlAktif;
+                errLink.classList.remove("hidden");
+            } else {
+                errLink.classList.add("hidden");
+            }
+            setBtnSimpanQrisAktif(false);
         }
 
         function tampilkanKodeQris(qrisStr, qrImgUrl, invoiceStr, expiredAtStr) {
-            qrisStringAktif = (qrisStr || "").trim();
-            qrImageAktif = (qrImgUrl || "").trim();
-            invoiceAktif = (invoiceStr || "").trim();
+            qrisStringAktif = (qrisStr || "").toString().trim();
+            qrImageAktif = sanitasiQrImgUrl(qrImgUrl);
+            if (invoiceStr) invoiceAktif = invoiceStr.toString().trim();
 
             if (!qrisStringAktif && !qrImageAktif) {
-                setQrisBoxError("Kode QRIS belum tersedia.");
+                if (paymentUrlAktif) {
+                    setQrisBoxGatewayOnly(paymentUrlAktif);
+                } else {
+                    setQrisBoxError("Kode QRIS belum tersedia.");
+                }
                 return;
             }
 
             document.getElementById("qris-loading-state").classList.add("hidden");
             document.getElementById("qris-error-state").classList.add("hidden");
+            document.getElementById("qris-gateway-only-state").classList.add("hidden");
             document.getElementById("qris-ready-state").classList.remove("hidden");
 
             const canvasTarget = document.getElementById("qris-canvas-target");
@@ -554,11 +850,6 @@
                 imgFallback.classList.remove("hidden");
             }
 
-            if (invoiceAktif) {
-                document.getElementById("info-invoice-qris").classList.remove("hidden");
-                document.getElementById("teks-invoice-qris").innerText = `Invoice: ${invoiceAktif}`;
-            }
-
             if (expiredAtStr) {
                 const parsedExp = new Date(expiredAtStr).getTime();
                 if (!isNaN(parsedExp) && parsedExp > Date.now()) {
@@ -566,9 +857,8 @@
                 }
             }
 
-            const btnSimpan = document.getElementById("btn-simpan-qris");
-            btnSimpan.disabled = false;
-            btnSimpan.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow active:scale-95 cursor-pointer";
+            renderInfoPembayaran();
+            setBtnSimpanQrisAktif(true);
         }
 
         // 3. BUAT TRANSAKSI BARU KE SERVER ATAU AMBIL STATUS
@@ -592,7 +882,10 @@
                 const isDiskon = String(rawDiskon || "").trim().toLowerCase() === "ya";
                 const diskonQuery = isDiskon ? "&diskon=ya" : "";
 
-                if (tot > 0) setQrisBoxLoading();
+                if (tot > 0) {
+                    hargaDasarAngka = Math.round(Number(tot) || 0);
+                    setQrisBoxLoading();
+                }
 
                 sedangCreateOrderPromise = (async () => {
                     try {
@@ -602,10 +895,25 @@
                         sessionStorage.removeItem(`deka_pending_order_${idTrx}`);
 
                         if (resJson && resJson.is_free) {
+                            totalBayarAngka = 0;
+                            renderInfoPembayaran();
                             updateBannerStatus("PROSES", "", "");
                         } else if (resJson && resJson.status === "success") {
-                            tampilkanKodeQris(resJson.qris_string, resJson.qr_image, resJson.invoice, resJson.expired_at);
+                            terapkanInfoPembayaran(resJson);
+                            const qrStr = resJson.qris_string || resJson.qr_string || resJson.qr_content || "";
+                            const qrImg = resJson.qr_image || resJson.qr_url || "";
+                            const invStr = resJson.invoice || resJson.reference || resJson.ref_id || "";
+                            const expStr = resJson.expired_at || resJson.expires_at || "";
+
+                            if (qrStr || qrImg) {
+                                tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
+                            } else if (paymentUrlAktif) {
+                                setQrisBoxGatewayOnly(paymentUrlAktif);
+                            } else {
+                                setQrisBoxError("Kode QRIS belum tersedia.");
+                            }
                         } else {
+                            if (resJson) terapkanInfoPembayaran(resJson);
                             setQrisBoxError((resJson && resJson.message) ? resJson.message : "Gagal membuat tagihan QRIS.");
                         }
                     } catch (err) {
@@ -643,10 +951,7 @@
                 const data = await resp.json();
 
                 if (data && data.status && data.status !== "NOT_FOUND") {
-                    if (data.total_bayar !== undefined) {
-                        totalBayarAngka = Number(data.total_bayar) || 0;
-                        document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
-                    }
+                    terapkanInfoPembayaran(data);
 
                     if (data.tanggal) {
                         const tglFmt = formatWaktuStruk(data.tanggal);
@@ -657,8 +962,15 @@
 
                     if (data.status === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
                         if (!qrisStringAktif && !qrImageAktif) {
-                            if (data.qris_string || data.qr_image) {
-                                tampilkanKodeQris(data.qris_string, data.qr_image, data.invoice, data.expired_at);
+                            const qrStr = data.qris_string || data.qr_string || data.qr_content || "";
+                            const qrImg = data.qr_image || data.qr_url || "";
+                            const invStr = data.invoice || data.reference || data.ref_id || "";
+                            const expStr = data.expired_at || data.expires_at || "";
+
+                            if (qrStr || qrImg) {
+                                tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
+                            } else if (paymentUrlAktif) {
+                                setQrisBoxGatewayOnly(paymentUrlAktif);
                             } else {
                                 setQrisBoxError("QRIS tidak tersedia untuk transaksi ini.");
                             }
@@ -710,14 +1022,14 @@
             }, 1000);
         }
 
-        // 5. SIMPAN GAMBAR QRIS KE GALERI
+        // 5. SIMPAN GAMBAR QRIS KE GALERI (DENGAN NOMINAL TEPAT & GUARD CORS)
         function simpanGambarQris() {
             const canvas = document.querySelector("#qris-canvas-target canvas");
             const img = document.querySelector("#qris-canvas-target img") || document.getElementById("qris-img-fallback");
 
             const exportCanvas = document.createElement("canvas");
             exportCanvas.width = 420;
-            exportCanvas.height = 510;
+            exportCanvas.height = 520;
             const ctx = exportCanvas.getContext("2d");
 
             ctx.fillStyle = "#ffffff";
@@ -737,15 +1049,29 @@
             ctx.fillText(`ID: #${idTrx} • ${nomorTujuan}`, 210, 98);
 
             const drawAndDownload = (sourceEl) => {
-                ctx.drawImage(sourceEl, 60, 118, 300, 300);
-                ctx.fillStyle = "#374151";
-                ctx.font = "12px sans-serif";
-                ctx.fillText("Scan menggunakan DANA, GoPay, OVO, ShopeePay, M-Banking", 210, 455);
+                try {
+                    ctx.drawImage(sourceEl, 60, 118, 300, 300);
+                    ctx.fillStyle = "#374151";
+                    ctx.font = "12px sans-serif";
+                    ctx.fillText("Scan menggunakan DANA, GoPay, OVO, ShopeePay, M-Banking", 210, 452);
+                    if (kodeUnikAngka > 0 || (hargaDasarAngka > 0 && hargaDasarAngka !== totalBayarAngka)) {
+                        ctx.fillStyle = "#b45309";
+                        ctx.font = "bold 11px sans-serif";
+                        ctx.fillText("Pastikan bayar tepat sesuai nominal tertera", 210, 476);
+                    }
 
-                const link = document.createElement("a");
-                link.download = `QRIS-DeKaReload-${idTrx}.png`;
-                link.href = exportCanvas.toDataURL("image/png");
-                link.click();
+                    const link = document.createElement("a");
+                    link.download = `QRIS-DeKaReload-${idTrx}.png`;
+                    link.href = exportCanvas.toDataURL("image/png");
+                    link.click();
+                } catch (err) {
+                    const fallbackUrl = qrImageAktif || paymentUrlAktif;
+                    if (fallbackUrl) {
+                        window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+                    } else {
+                        alert("Gambar QRIS tidak bisa diekspor langsung. Silakan screenshot layar ini.");
+                    }
+                }
             };
 
             if (canvas) {
@@ -769,8 +1095,19 @@
                     })
                 });
                 const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    localStorage.removeItem(ADMIN_TOKEN_KEY);
+                    return;
+                }
                 if (resJson && resJson.success && resJson.data) {
                     detailAdminData = resJson.data;
+                    const gwAdmin = normalisasiGateway(detailAdminData.payment_gateway || detailAdminData.gateway || "", paymentUrlAktif);
+                    if (gwAdmin) paymentGatewayAktif = gwAdmin;
+
+                    if (detailAdminData.harga !== undefined && Number(detailAdminData.harga) > 0) {
+                        hargaDasarAngka = Math.round(Number(detailAdminData.harga));
+                    }
+
                     document.getElementById("admin-kode-produk-badge").innerText = detailAdminData.kode_produk || kodeProduk || "-";
                     document.getElementById("admin-val-jual").innerText = formatRupiah(detailAdminData.harga);
                     document.getElementById("admin-val-modal").innerText = formatRupiah(detailAdminData.modal);
@@ -788,6 +1125,7 @@
                         document.getElementById("admin-raw-log-box").classList.remove("hidden");
                         document.getElementById("admin-raw-log-text").innerText = detailAdminData.keterangan;
                     }
+                    renderInfoPembayaran();
                 }
             } catch (e) {}
         }
@@ -815,6 +1153,10 @@
                     })
                 });
                 const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+                    return;
+                }
                 if (resJson && resJson.success) {
                     updateBannerStatus("PROSES", "", "");
                     alert(resJson.message || "Berhasil ditembak ke server (PROSES)!");
@@ -834,7 +1176,7 @@
             document.getElementById("modal-edit-id-label").innerText = idTrx;
             document.getElementById("edit-bayar-nomor").value = detailAdminData.nomor || nomorTujuan;
             document.getElementById("edit-bayar-modal").value = Number(detailAdminData.modal) || 0;
-            document.getElementById("edit-bayar-jual").value = Number(detailAdminData.harga) || totalBayarAngka;
+            document.getElementById("edit-bayar-jual").value = Number(detailAdminData.harga) || hargaDasarAngka || totalBayarAngka;
             document.getElementById("edit-bayar-status").value = statusSaatIni;
             document.getElementById("edit-bayar-keterangan").value = detailAdminData.keterangan || "";
 
@@ -877,11 +1219,18 @@
                     })
                 });
                 const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+                    return;
+                }
                 if (resJson && resJson.success) {
                     nomorTujuan = nomorBaru;
+                    detailAdminData.harga = jualBaru;
+                    hargaDasarAngka = jualBaru;
                     totalBayarAngka = jualBaru;
+                    kodeUnikAngka = 0;
                     document.getElementById("det-nomor").innerText = nomorTujuan;
-                    document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
+                    renderInfoPembayaran();
                     updateBannerStatus(statusBaru, "", ketBaru);
                     tutupModalEditBayar();
                     muatDetailAdmin();
@@ -914,6 +1263,10 @@
                     })
                 });
                 const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+                    return;
+                }
                 if (resJson && resJson.fallback_browser && resJson.check_url) {
                     window.open(resJson.check_url, "_blank");
                 } else {
@@ -948,10 +1301,14 @@
                     })
                 });
                 const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+                    return;
+                }
                 if (resJson && resJson.success) {
                     alert(resJson.message);
                     if (resJson.new_id) {
-                        window.location.href = `bayar.html?id_trx=${encodeURIComponent(resJson.new_id)}&produk=${encodeURIComponent(namaProduk)}&nomor=${encodeURIComponent(nomorTujuan)}&total_unik=${totalBayarAngka}&provider=${encodeURIComponent(providerNama)}&kode_produk=${encodeURIComponent(kodeProduk)}`;
+                        window.location.href = `bayar.html?id_trx=${encodeURIComponent(resJson.new_id)}&produk=${encodeURIComponent(namaProduk)}&nomor=${encodeURIComponent(nomorTujuan)}&total_unik=${hargaDasarAngka || totalBayarAngka}&provider=${encodeURIComponent(providerNama)}&kode_produk=${encodeURIComponent(kodeProduk)}`;
                     }
                 } else {
                     alert("Gagal duplikat: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
@@ -982,6 +1339,10 @@
                     })
                 });
                 const resJson = await resp.json();
+                if (resJson && resJson.auth_error) {
+                    alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+                    return;
+                }
                 if (resJson && resJson.success) {
                     alert(resJson.message || "Transaksi dihapus!");
                     window.location.href = "index.html";
