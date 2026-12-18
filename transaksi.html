@@ -166,7 +166,7 @@
         const productsApiUrl = "https://api.deka-web.online/products.php";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v2";
-        const IS_DISKON_VERSION = false; // true = versi promo, false = versi normal
+        const IS_DISKON_VERSION = true; // true = versi promo, false = versi normal
 
         const urlParams = new URLSearchParams(window.location.search);
         const providerParam = (urlParams.get("provider") || "Telkomsel").trim();
