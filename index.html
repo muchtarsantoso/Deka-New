@@ -375,7 +375,7 @@
                         <p id="lap-subjudul-tgl" class="text-[10px] text-emerald-400">Memuat data...</p>
                     </div>
                 </div>
-                <button onclick="muatDataLaporan(false)" title="Perbarui Laporan" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
+                <button onclick="muatDataLaporan(false, true)" title="Perbarui Laporan & Saldo" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
                     <i id="ikon-refresh-laporan" class="fas fa-sync-alt text-sm"></i>
                 </button>
             </header>
@@ -648,7 +648,7 @@
                 </div>
 
                 <h3 class="font-bold text-base text-white mb-1">Hapus Transaksi?</h3>
-                <p class="text-xs text-gray-400 mb-3 leading-relaxed">Data transaksi ini akan dihapus permanen dari Google Sheets dan perhitungan laba.</p>
+                <p class="text-xs text-gray-400 mb-3 leading-relaxed">Data transaksi ini akan dihapus permanen dari Google Sheets, MySQL, dan perhitungan laba.</p>
 
                 <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
                     <p class="text-gray-400">ID TRX: <b id="hapus-info-id" class="text-blue-300 font-mono">-</b></p>
@@ -713,12 +713,17 @@
             </div>
         </div>
 
+        <!-- TOAST NOTIFIKASI RINGKAS -->
+        <div id="toast-deka" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[95] w-[92%] max-w-[380px] rounded-xl px-4 py-2.5 text-xs font-semibold border shadow-2xl items-center gap-2 backdrop-blur-sm"></div>
+
     </div>
 
     <script>
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
         const RIWAYAT_PHP_URL = "https://api.deka-web.online/riwayat.php?limit=20";
         const RIWAYAT_VERIFY_URL = "https://api.deka-web.online/riwayat.php";
+        const LAPORAN_PHP_URL = "https://api.deka-web.online/laporan.php";
+
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ADMIN_SALDO_CACHE_KEY = "deka_admin_last_saldo";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
@@ -726,6 +731,8 @@
         const RIWAYAT_ADMIN_CACHE_KEY = "deka_riwayat_admin_cache_v1";
         const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
         const PG_CONFIG_CACHE_KEY = "deka_admin_pg_config_v1";
+        const DELETED_IDS_KEY = "deka_recent_deleted_ids_v1";
+        const DELETED_ID_TTL_MS = 120000;
 
         let daftarRiwayatCache = [];
         let dataLaporanCache = null;
@@ -736,6 +743,104 @@
         let idTrxDuplikatTarget = "";
         let idTrxHapusTarget = "";
         let sumberHapusKonteks = "riwayat";
+        let riwayatFetchSeq = 0;
+        let laporanFetchSeq = 0;
+        let toastTimer = null;
+
+        function escapeHtml(str) {
+            return (str ?? '').toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normIdTrx(id) {
+            return (id ?? '').toString().trim().toUpperCase();
+        }
+
+        function tampilkanToast(pesan, tipe) {
+            const el = document.getElementById('toast-deka');
+            if (!el) return;
+            if (toastTimer) clearTimeout(toastTimer);
+
+            let cls = 'bg-gray-800/95 text-gray-100 border-gray-600';
+            let ikon = 'fa-info-circle text-blue-400';
+            if (tipe === 'success') {
+                cls = 'bg-emerald-950/95 text-emerald-200 border-emerald-500/50';
+                ikon = 'fa-check-circle text-emerald-400';
+            } else if (tipe === 'warning') {
+                cls = 'bg-amber-950/95 text-amber-200 border-amber-500/50';
+                ikon = 'fa-exclamation-triangle text-amber-400';
+            } else if (tipe === 'error') {
+                cls = 'bg-red-950/95 text-red-200 border-red-500/50';
+                ikon = 'fa-times-circle text-red-400';
+            }
+
+            el.className = `fixed bottom-20 left-1/2 -translate-x-1/2 z-[95] w-[92%] max-w-[380px] rounded-xl px-4 py-2.5 text-xs font-semibold border shadow-2xl flex items-center gap-2 backdrop-blur-sm animate-struk ${cls}`;
+            el.innerHTML = `<i class="fas ${ikon} flex-shrink-0"></i><span class="leading-snug">${escapeHtml(pesan)}</span>`;
+
+            toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }, tipe === 'warning' || tipe === 'error' ? 4200 : 2800);
+        }
+
+        function getRecentDeletedMap() {
+            const now = Date.now();
+            const parsed = bacaCacheLokal(DELETED_IDS_KEY);
+            const clean = {};
+            let changed = false;
+
+            if (parsed && typeof parsed === 'object') {
+                Object.keys(parsed).forEach(k => {
+                    const ts = Number(parsed[k]) || 0;
+                    if (now - ts < DELETED_ID_TTL_MS) {
+                        clean[k] = ts;
+                    } else {
+                        changed = true;
+                    }
+                });
+            }
+            if (changed) {
+                simpanCacheLokal(DELETED_IDS_KEY, clean);
+            }
+            return clean;
+        }
+
+        function tandaiIdBaruDihapus(idTrx) {
+            const key = normIdTrx(idTrx);
+            if (!key) return;
+            const map = getRecentDeletedMap();
+            map[key] = Date.now();
+            simpanCacheLokal(DELETED_IDS_KEY, map);
+        }
+
+        function filterDataBaruDihapus(arr) {
+            if (!Array.isArray(arr) || arr.length === 0) return [];
+            const map = getRecentDeletedMap();
+            if (Object.keys(map).length === 0) return arr;
+            return arr.filter(item => !map[normIdTrx(item && (item.id ?? item.id_trx ?? item.ID_TRX))]);
+        }
+
+        function getTglYmWibSekarang() {
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Jakarta',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).formatToParts(new Date());
+                const get = (t) => (parts.find(p => p.type === t) || {}).value || '';
+                const y = get('year'), m = get('month'), d = get('day');
+                if (y && m && d) {
+                    return { ymd: `${y}-${m}-${d}`, ym: `${y}-${m}` };
+                }
+            } catch (e) {}
+            const iso = new Date(Date.now() + 7 * 3600 * 1000).toISOString();
+            return { ymd: iso.slice(0, 10), ym: iso.slice(0, 7) };
+        }
 
         function parseAngkaAman(val) {
             if (typeof val === 'number') return isFinite(val) ? val : 0;
@@ -789,7 +894,7 @@
                     const jsonPhp = await resPhp.json();
                     const arrPhp = ambilArrayRiwayat(jsonPhp);
                     if (arrPhp !== null && arrPhp.length > 0) {
-                        return arrPhp.map(normalisasiItemRiwayat).filter(Boolean);
+                        return filterDataBaruDihapus(arrPhp.map(normalisasiItemRiwayat).filter(Boolean));
                     }
                 }
             } catch (e) {
@@ -799,7 +904,21 @@
             // 2. Fallback otomatis ke Google Apps Script jika PHP gagal/timeout/kosong
             const resGas = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
             const jsonGas = await resGas.json();
-            return Array.isArray(jsonGas) ? jsonGas.map(normalisasiItemRiwayat).filter(Boolean) : [];
+            return filterDataBaruDihapus(Array.isArray(jsonGas) ? jsonGas.map(normalisasiItemRiwayat).filter(Boolean) : []);
+        }
+
+        async function fetchLaporanPhp(refreshSaldo) {
+            const resp = await fetch(LAPORAN_PHP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                cache: 'no-store',
+                body: JSON.stringify({
+                    action: 'get_laporan',
+                    token: getAdminToken(),
+                    refresh_saldo: Boolean(refreshSaldo)
+                })
+            });
+            return await resp.json();
         }
 
         function getRiwayatCacheKey() {
@@ -821,6 +940,90 @@
             }
         }
 
+        function hapusTrxDariCacheLokal(idTrx) {
+            const idUpper = normIdTrx(idTrx);
+            if (!idUpper) return false;
+
+            tandaiIdBaruDihapus(idUpper);
+            riwayatFetchSeq++;
+            laporanFetchSeq++;
+
+            // 1. Bersihkan daftar riwayat di memori & localStorage (admin + publik)
+            daftarRiwayatCache = daftarRiwayatCache.filter(x => normIdTrx(x.id) !== idUpper);
+            simpanCacheLokal(RIWAYAT_ADMIN_CACHE_KEY, daftarRiwayatCache);
+
+            const pubCache = bacaCacheLokal(RIWAYAT_PUBLIC_CACHE_KEY);
+            if (Array.isArray(pubCache)) {
+                simpanCacheLokal(RIWAYAT_PUBLIC_CACHE_KEY, pubCache.filter(x => normIdTrx(x.id) !== idUpper));
+            }
+
+            // 2. Patch langsung dataLaporanCache (jika item ada di Hari Ini) agar angka & daftar langsung turun 0ms
+            let ketemuDiHariIni = false;
+            if (!dataLaporanCache) {
+                const cachedLap = bacaCacheLokal(LAPORAN_ADMIN_CACHE_KEY);
+                if (cachedLap) dataLaporanCache = cachedLap;
+            }
+
+            if (dataLaporanCache && dataLaporanCache.hariIni && Array.isArray(dataLaporanCache.hariIni.items)) {
+                const idx = dataLaporanCache.hariIni.items.findIndex(x => normIdTrx(x.id) === idUpper);
+                if (idx !== -1) {
+                    ketemuDiHariIni = true;
+                    const item = dataLaporanCache.hariIni.items[idx];
+                    const jual = Number(item.jual) || 0;
+                    const modal = Number(item.modal) || 0;
+                    const laba = Number(item.laba) || (jual - modal);
+
+                    dataLaporanCache.hariIni.items.splice(idx, 1);
+                    dataLaporanCache.hariIni.trx = Math.max(0, (Number(dataLaporanCache.hariIni.trx) || 0) - 1);
+                    dataLaporanCache.hariIni.omzet = Math.max(0, (Number(dataLaporanCache.hariIni.omzet) || 0) - jual);
+                    dataLaporanCache.hariIni.modal = Math.max(0, (Number(dataLaporanCache.hariIni.modal) || 0) - modal);
+                    dataLaporanCache.hariIni.laba = (Number(dataLaporanCache.hariIni.laba) || 0) - laba;
+
+                    const { ymd, ym } = getTglYmWibSekarang();
+
+                    if (dataLaporanCache.tigaPuluhHari) {
+                        dataLaporanCache.tigaPuluhHari.trx = Math.max(0, (Number(dataLaporanCache.tigaPuluhHari.trx) || 0) - 1);
+                        dataLaporanCache.tigaPuluhHari.omzet = Math.max(0, (Number(dataLaporanCache.tigaPuluhHari.omzet) || 0) - jual);
+                        dataLaporanCache.tigaPuluhHari.modal = Math.max(0, (Number(dataLaporanCache.tigaPuluhHari.modal) || 0) - modal);
+                        dataLaporanCache.tigaPuluhHari.laba = (Number(dataLaporanCache.tigaPuluhHari.laba) || 0) - laba;
+
+                        if (Array.isArray(dataLaporanCache.tigaPuluhHari.harian)) {
+                            const hRow = dataLaporanCache.tigaPuluhHari.harian.find(h => h.tgl === ymd);
+                            if (hRow) {
+                                hRow.trx = Math.max(0, (Number(hRow.trx) || 0) - 1);
+                                hRow.omzet = Math.max(0, (Number(hRow.omzet) || 0) - jual);
+                                hRow.modal = Math.max(0, (Number(hRow.modal) || 0) - modal);
+                                hRow.laba = (Number(hRow.laba) || 0) - laba;
+                            }
+                        }
+                    }
+
+                    if (Array.isArray(dataLaporanCache.bulanan)) {
+                        const bRow = dataLaporanCache.bulanan.find(b => b.bulan === ym);
+                        if (bRow) {
+                            bRow.trx = Math.max(0, (Number(bRow.trx) || 0) - 1);
+                            bRow.omzet = Math.max(0, (Number(bRow.omzet) || 0) - jual);
+                            bRow.modal = Math.max(0, (Number(bRow.modal) || 0) - modal);
+                            bRow.laba = (Number(bRow.laba) || 0) - laba;
+                        }
+                    }
+
+                    simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, dataLaporanCache);
+                }
+            }
+
+            return ketemuDiHariIni;
+        }
+
+        function terapkanTampilanRiwayat() {
+            const inpCari = document.getElementById('input-cari-trx');
+            if (isAdminLoggedIn() && inpCari && inpCari.value.trim() !== '') {
+                filterRiwayatAdmin();
+            } else {
+                renderDaftarRiwayat(daftarRiwayatCache);
+            }
+        }
+
         // ==========================================
         // AUTO-PREFETCH DI LATAR BELAKANG (PRODUK, RIWAYAT, LAPORAN, PG CONFIG)
         // AGAR SAAT DIKLIK TAMPIL 0ms TANPA LOADING SAMA SEKALI
@@ -839,6 +1042,7 @@
         }
 
         async function prefetchRiwayatBackground() {
+            const mySeq = ++riwayatFetchSeq;
             try {
                 let data = [];
                 if (isAdminLoggedIn()) {
@@ -851,34 +1055,34 @@
                         })
                     });
                     const jsonResp = await res.json();
+                    if (mySeq !== riwayatFetchSeq) return;
                     if (jsonResp && jsonResp.auth_error) {
                         logoutAdmin();
                         return;
                     }
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
+                    data = Array.isArray(jsonResp) ? filterDataBaruDihapus(jsonResp) : [];
                 } else {
                     data = await fetchRiwayatPublik();
+                    if (mySeq !== riwayatFetchSeq) return;
                 }
 
-                if (data.length > 0) {
-                    daftarRiwayatCache = data;
-                    simpanCacheLokal(getRiwayatCacheKey(), data);
+                daftarRiwayatCache = data;
+                simpanCacheLokal(getRiwayatCacheKey(), data);
+
+                const mRiwayat = document.getElementById('modal-riwayat');
+                if (mRiwayat && !mRiwayat.classList.contains('hidden')) {
+                    terapkanTampilanRiwayat();
                 }
             } catch (e) {}
         }
 
         async function prefetchLaporanBackground() {
             if (!isAdminLoggedIn()) return;
+            const mySeq = ++laporanFetchSeq;
             try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminGetLaporan',
-                        token: getAdminToken()
-                    })
-                });
-                const resJson = await resp.json();
+                const resJson = await fetchLaporanPhp(false);
+                if (mySeq !== laporanFetchSeq) return;
+
                 if (resJson && resJson.auth_error) {
                     logoutAdmin();
                     return;
@@ -886,7 +1090,15 @@
                 if (resJson && resJson.success && resJson.data) {
                     dataLaporanCache = resJson.data;
                     simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, resJson.data);
-                    setTampilanSaldoHeader(resJson.data.sisaSaldo);
+                    if (resJson.data.sisaSaldo && resJson.data.sisaSaldo !== '-') {
+                        setTampilanSaldoHeader(resJson.data.sisaSaldo);
+                    }
+                    const mLap = document.getElementById('modal-laporan-admin');
+                    if (mLap && !mLap.classList.contains('hidden')) {
+                        const labelSumber = resJson.data.sumber === 'mysql' ? ' • MySQL' : '';
+                        document.getElementById('lap-subjudul-tgl').innerText = "Update: " + resJson.data.tglIndo + labelSumber;
+                        renderKontenLaporan();
+                    }
                 }
             } catch (e) {}
         }
@@ -1062,7 +1274,9 @@
             const cachedLapAwal = bacaCacheLokal(LAPORAN_ADMIN_CACHE_KEY);
             if (cachedLapAwal) {
                 dataLaporanCache = cachedLapAwal;
-                if (cachedLapAwal.sisaSaldo) setTampilanSaldoHeader(cachedLapAwal.sisaSaldo);
+                if (cachedLapAwal.sisaSaldo && cachedLapAwal.sisaSaldo !== '-') {
+                    setTampilanSaldoHeader(cachedLapAwal.sisaSaldo);
+                }
             }
             const cachedPgAwal = bacaCacheLokal(PG_CONFIG_CACHE_KEY);
             if (cachedPgAwal && cachedPgAwal.active_gateway) {
@@ -1173,7 +1387,7 @@
                     perbaruiTampilanStatusAdmin();
                     tutupModalLogin();
 
-                    // Segera prefetch Riwayat Admin, Laporan Keuangan, & Pengaturan PG agar 0ms saat dibuka
+                    // Segera prefetch Riwayat Admin, Laporan Keuangan (PHP/MySQL), & Pengaturan PG agar 0ms saat dibuka
                     prefetchRiwayatBackground();
                     prefetchLaporanBackground();
                     prefetchPgConfigBackground();
@@ -1191,6 +1405,8 @@
         async function logoutAdmin() {
             tutupMenuUtama();
             const token = getAdminToken();
+            riwayatFetchSeq++;
+            laporanFetchSeq++;
             localStorage.removeItem(ADMIN_TOKEN_KEY);
             localStorage.removeItem(ADMIN_SALDO_CACHE_KEY);
             localStorage.removeItem(RIWAYAT_ADMIN_CACHE_KEY);
@@ -1204,13 +1420,18 @@
             prefetchRiwayatBackground();
 
             if (token) {
-                try {
-                    await fetch(webAppUrl, {
+                Promise.allSettled([
+                    fetch(webAppUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({ action: 'adminLogout', token: token })
-                    });
-                } catch (e) {}
+                    }),
+                    fetch(LAPORAN_PHP_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'logout', token: token })
+                    })
+                ]);
             }
         }
 
@@ -1439,7 +1660,7 @@
         }
 
         // ==========================================
-        // LAPORAN KEUANGAN INSTAN (0ms DARI CACHE + SINKRON LATAR BELAKANG)
+        // LAPORAN KEUANGAN INSTAN (PHP/MySQL: laporan.php)
         // ==========================================
         function bukaModalLaporan() {
             tutupMenuUtama();
@@ -1456,11 +1677,12 @@
             }
 
             if (dataLaporanCache) {
-                document.getElementById('lap-subjudul-tgl').innerText = "Update: " + dataLaporanCache.tglIndo;
+                const labelSumber = dataLaporanCache.sumber === 'mysql' ? ' • MySQL' : '';
+                document.getElementById('lap-subjudul-tgl').innerText = "Update: " + dataLaporanCache.tglIndo + labelSumber;
                 renderKontenLaporan();
-                muatDataLaporan(false); // Sinkronisasi diam-diam di latar belakang
+                muatDataLaporan(false, false); // Sinkronisasi diam-diam ke laporan.php
             } else {
-                muatDataLaporan(true);
+                muatDataLaporan(true, false);
             }
         }
 
@@ -1482,25 +1704,19 @@
             renderKontenLaporan();
         }
 
-        async function muatDataLaporan(showBigSpinner) {
+        async function muatDataLaporan(showBigSpinner, refreshSaldo) {
             const container = document.getElementById('konten-laporan-admin');
             const ikonRef = document.getElementById('ikon-refresh-laporan');
+            const mySeq = ++laporanFetchSeq;
 
             if (showBigSpinner && !dataLaporanCache) {
-                container.innerHTML = '<div class="text-center text-gray-400 py-12"><i class="fas fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i><p class="text-sm">Mengambil laporan keuangan...</p></div>';
+                container.innerHTML = '<div class="text-center text-gray-400 py-12"><i class="fas fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i><p class="text-sm">Mengambil laporan dari MySQL...</p></div>';
             }
             if (ikonRef) ikonRef.classList.add('fa-spin');
 
             try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminGetLaporan',
-                        token: getAdminToken()
-                    })
-                });
-                const resJson = await resp.json();
+                const resJson = await fetchLaporanPhp(refreshSaldo);
+                if (mySeq !== laporanFetchSeq) return;
 
                 if (resJson && resJson.auth_error) {
                     logoutAdmin();
@@ -1515,21 +1731,35 @@
 
                     dataLaporanCache = resJson.data;
                     simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, resJson.data);
-                    setTampilanSaldoHeader(resJson.data.sisaSaldo);
-                    document.getElementById('lap-subjudul-tgl').innerText = "Update: " + resJson.data.tglIndo;
+                    if (resJson.data.sisaSaldo && resJson.data.sisaSaldo !== '-') {
+                        setTampilanSaldoHeader(resJson.data.sisaSaldo);
+                    }
+                    const labelSumber = resJson.data.sumber === 'mysql' ? ' • MySQL' : '';
+                    document.getElementById('lap-subjudul-tgl').innerText = "Update: " + resJson.data.tglIndo + labelSumber;
 
-                    if (prevSig !== newSig) {
+                    if (prevSig !== newSig || container.innerHTML.includes('fa-spinner')) {
                         renderKontenLaporan();
                     }
-                } else if (!dataLaporanCache) {
-                    container.innerHTML = '<div class="text-center text-red-400 py-10 text-sm">Gagal memuat laporan.</div>';
+                    if (refreshSaldo) {
+                        tampilkanToast('Laporan & saldo diperbarui.', 'success');
+                    }
+                } else {
+                    const msg = (resJson && resJson.message) ? resJson.message : 'Gagal memuat laporan dari laporan.php.';
+                    if (!dataLaporanCache) {
+                        container.innerHTML = `<div class="text-center text-red-400 py-10 px-4 text-sm">${escapeHtml(msg)}</div>`;
+                    } else if (refreshSaldo) {
+                        tampilkanToast(msg, 'error');
+                    }
                 }
             } catch (err) {
+                if (mySeq !== laporanFetchSeq) return;
                 if (!dataLaporanCache) {
-                    container.innerHTML = '<div class="text-center text-red-400 py-10 text-sm">Koneksi bermasalah saat memuat laporan.</div>';
+                    container.innerHTML = '<div class="text-center text-red-400 py-10 px-4 text-sm">Koneksi bermasalah saat menghubungi <b>laporan.php</b>. Pastikan file sudah di-upload ke api.deka-web.online.</div>';
+                } else if (refreshSaldo) {
+                    tampilkanToast('Gagal menghubungi laporan.php.', 'error');
                 }
             } finally {
-                if (ikonRef) ikonRef.classList.remove('fa-spin');
+                if (ikonRef && mySeq === laporanFetchSeq) ikonRef.classList.remove('fa-spin');
             }
         }
 
@@ -1559,6 +1789,10 @@
                 });
             }
 
+            const saldoTampil = (lap.sisaSaldo && lap.sisaSaldo !== '-')
+                ? formatSaldoTampil(lap.sisaSaldo)
+                : (localStorage.getItem(ADMIN_SALDO_CACHE_KEY) || 'Rp -');
+
             let htmlCards = `
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5">
@@ -1575,21 +1809,39 @@
                     </div>
                     <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5">
                         <p class="text-[10px] text-gray-400 uppercase font-semibold">Sisa Saldo Server</p>
-                        <p class="text-sm font-bold text-amber-400 mt-1">${lap.sisaSaldo}</p>
+                        <p class="text-sm font-bold text-amber-400 mt-1">${escapeHtml(saldoTampil)}</p>
                     </div>
                 </div>
             `;
+
+            let htmlExcluded = '';
+            if (lap.dikecualikan && Number(lap.dikecualikan.total) > 0) {
+                const d = lap.dikecualikan;
+                const rincian = [];
+                if (Number(d.gratis) > 0) rincian.push(`Gratis: ${d.gratis}`);
+                if (Number(d.nomor_pribadi) > 0) rincian.push(`No. Pribadi: ${d.nomor_pribadi}`);
+                if (Number(d.token_pln) > 0) rincian.push(`PLN Pribadi: ${d.token_pln}`);
+                const labelUtama = tabLaporanAktif === 'hariIni'
+                    ? `${Number(d.hari_ini) || 0} TRX hari ini (total ${d.total} di DB)`
+                    : `${d.total} TRX pribadi/gratis`;
+                htmlExcluded = `
+                    <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[10px] text-amber-200 flex items-start gap-2">
+                        <i class="fas fa-filter text-amber-400 mt-0.5 flex-shrink-0"></i>
+                        <span class="leading-relaxed">Dikecualikan dari hitungan: <b>${escapeHtml(labelUtama)}</b>${rincian.length ? ` (${escapeHtml(rincian.join(' • '))})` : ''}.</span>
+                    </div>
+                `;
+            }
 
             let htmlRincian = '';
 
             if (tabLaporanAktif === 'hariIni') {
                 htmlRincian += `
                     <div class="flex items-center justify-between mt-2">
-                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Rincian Hari Ini (${lap.tglIndo})</h3>
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Rincian Hari Ini (${escapeHtml(lap.tglIndo)})</h3>
                         <span class="text-[10px] text-blue-400"><i class="fas fa-hand-pointer mr-1"></i>Klik item untuk detail</span>
                     </div>
                 `;
-                if (lap.hariIni.items.length === 0) {
+                if (!Array.isArray(lap.hariIni.items) || lap.hariIni.items.length === 0) {
                     htmlRincian += `<div class="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center text-xs text-gray-400">Belum ada transaksi sukses hari ini.</div>`;
                 } else {
                     htmlRincian += `<div class="space-y-2">`;
@@ -1599,8 +1851,8 @@
                             <div onclick="bukaDetailStrukLaporan(${idx})" class="bg-gray-800 hover:bg-gray-750 border border-gray-700 hover:border-blue-500/60 rounded-xl p-3 text-xs cursor-pointer transition active:scale-[0.99]">
                                 <div class="flex justify-between items-start gap-2">
                                     <div class="flex-1 min-w-0">
-                                        <p class="font-bold text-gray-200 truncate">${it.produk}</p>
-                                        <p class="text-[11px] font-mono text-gray-400 mt-0.5">${it.nomor} • <span class="text-gray-500">${it.jam} WIB</span></p>
+                                        <p class="font-bold text-gray-200 truncate">${escapeHtml(it.produk)}</p>
+                                        <p class="text-[11px] font-mono text-gray-400 mt-0.5">${escapeHtml(it.nomor)} • <span class="text-gray-500">${escapeHtml(it.jam)} WIB</span></p>
                                     </div>
                                     <div class="flex items-center gap-1.5">
                                         <span class="text-[11px] font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">+${formatRupiah(it.laba)}</span>
@@ -1622,7 +1874,7 @@
                     htmlRincian += `
                         <div class="bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 flex justify-between items-center text-xs">
                             <div>
-                                <p class="font-bold text-gray-200">${h.label}</p>
+                                <p class="font-bold text-gray-200">${escapeHtml(h.label)}</p>
                                 <p class="text-[10px] text-gray-400">${h.trx} Transaksi • Omzet ${formatRupiah(h.omzet)}</p>
                             </div>
                             <span class="font-extrabold ${h.laba > 0 ? 'text-emerald-400' : 'text-gray-500'}">${formatRupiah(h.laba)}</span>
@@ -1636,7 +1888,7 @@
                     htmlRincian += `
                         <div class="bg-gray-800 border border-gray-700 rounded-xl p-3.5 flex justify-between items-center text-xs">
                             <div>
-                                <p class="font-bold text-sm text-white">${b.label}</p>
+                                <p class="font-bold text-sm text-white">${escapeHtml(b.label)}</p>
                                 <p class="text-[11px] text-gray-400 mt-0.5">${b.trx} TRX • Omzet ${formatRupiah(b.omzet)}</p>
                             </div>
                             <div class="text-right">
@@ -1649,7 +1901,7 @@
                 htmlRincian += `</div>`;
             }
 
-            container.innerHTML = htmlCards + htmlRincian;
+            container.innerHTML = htmlCards + htmlExcluded + htmlRincian;
         }
 
         function bukaDetailStrukLaporan(reversedIndex) {
@@ -1746,9 +1998,9 @@
 
                 aturPanjangInputPin(targetMaskLenPass);
                 document.getElementById('teks-petunjuk-password').innerHTML = `
-                    <span>${prefix}</span>
-                    <span class="text-blue-400 font-bold tracking-[0.2em] px-1">${stars}</span>
-                    <span>${suffix}</span>
+                    <span>${escapeHtml(prefix)}</span>
+                    <span class="text-blue-400 font-bold tracking-[0.2em] px-1">${escapeHtml(stars)}</span>
+                    <span>${escapeHtml(suffix)}</span>
                 `;
             } else {
                 let prefix = strN.substring(0, strN.length - 5);
@@ -1759,9 +2011,9 @@
 
                 aturPanjangInputPin(3);
                 document.getElementById('teks-petunjuk-password').innerHTML = `
-                    <span>${prefix}</span>
+                    <span>${escapeHtml(prefix)}</span>
                     <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
-                    <span>${suffix}</span>
+                    <span>${escapeHtml(suffix)}</span>
                 `;
             }
 
@@ -1866,17 +2118,14 @@
             if (!daftarRiwayatCache || daftarRiwayatCache.length === 0) {
                 const cached = bacaCacheLokal(getRiwayatCacheKey());
                 if (Array.isArray(cached) && cached.length > 0) {
-                    daftarRiwayatCache = cached;
+                    daftarRiwayatCache = filterDataBaruDihapus(cached);
                 }
+            } else {
+                daftarRiwayatCache = filterDataBaruDihapus(daftarRiwayatCache);
             }
 
             if (daftarRiwayatCache && daftarRiwayatCache.length > 0) {
-                const inpCari = document.getElementById('input-cari-trx');
-                if (inpCari && inpCari.value.trim() !== '') {
-                    filterRiwayatAdmin();
-                } else {
-                    renderDaftarRiwayat(daftarRiwayatCache);
-                }
+                terapkanTampilanRiwayat();
                 muatRiwayat(false); // Sinkronisasi diam-diam di latar belakang
             } else {
                 muatRiwayat(true);
@@ -1891,6 +2140,7 @@
         async function muatRiwayat(showBigSpinner) {
             const listContainer = document.getElementById('list-riwayat');
             const ikonRef = document.getElementById('ikon-refresh-riwayat');
+            const mySeq = ++riwayatFetchSeq;
 
             if (showBigSpinner && (!daftarRiwayatCache || daftarRiwayatCache.length === 0)) {
                 listContainer.innerHTML = '<div class="text-center text-gray-500 py-10"><i class="fas fa-spinner fa-spin text-3xl mb-3"></i><p class="text-sm">Mengambil riwayat terbaru...</p></div>';
@@ -1909,14 +2159,17 @@
                         })
                     });
                     let jsonResp = await res.json();
+                    if (mySeq !== riwayatFetchSeq) return;
+
                     if (jsonResp && jsonResp.auth_error) {
                         logoutAdmin();
                         muatRiwayat(true);
                         return;
                     }
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
+                    data = Array.isArray(jsonResp) ? filterDataBaruDihapus(jsonResp) : [];
                 } else {
                     data = await fetchRiwayatPublik();
+                    if (mySeq !== riwayatFetchSeq) return;
                 }
 
                 const prevSig = JSON.stringify(daftarRiwayatCache);
@@ -1926,18 +2179,13 @@
                 simpanCacheLokal(getRiwayatCacheKey(), data);
 
                 if (prevSig !== newSig || listContainer.innerHTML.includes('fa-spinner')) {
-                    const inpCari = document.getElementById('input-cari-trx');
-                    if (inpCari && inpCari.value.trim() !== '') {
-                        filterRiwayatAdmin();
-                    } else {
-                        renderDaftarRiwayat(data);
-                    }
+                    terapkanTampilanRiwayat();
                 }
 
                 if (idTrxDetailAktif) {
                     const mDetail = document.getElementById('modal-detail-trx-admin');
                     if (mDetail && !mDetail.classList.contains('hidden')) {
-                        const masihAda = daftarRiwayatCache.find(x => x.id.toString() === idTrxDetailAktif.toString());
+                        const masihAda = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idTrxDetailAktif));
                         if (masihAda) {
                             bukaDetailTrxAdmin(idTrxDetailAktif);
                         } else {
@@ -1946,17 +2194,18 @@
                     }
                 }
             } catch (err) {
+                if (mySeq !== riwayatFetchSeq) return;
                 console.error(err);
                 if (!daftarRiwayatCache || daftarRiwayatCache.length === 0) {
                     listContainer.innerHTML = `
                         <div class="text-center text-red-400 py-10 px-4">
                             <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
                             <p class="text-sm font-bold">Error Terdeteksi:</p>
-                            <p class="text-xs break-words font-mono mt-2 bg-gray-800 p-2 rounded text-left text-red-300 border border-red-500/30">${err.message || err}</p>
+                            <p class="text-xs break-words font-mono mt-2 bg-gray-800 p-2 rounded text-left text-red-300 border border-red-500/30">${escapeHtml(err.message || err)}</p>
                         </div>`;
                 }
             } finally {
-                if (ikonRef) ikonRef.classList.remove('fa-spin');
+                if (ikonRef && mySeq === riwayatFetchSeq) ikonRef.classList.remove('fa-spin');
             }
         }
 
@@ -2013,25 +2262,25 @@
                     card.addEventListener('click', () => bukaPassword(item.nomor, targetUrl, item.id));
                     card.innerHTML = `
                         <div class="flex-1 pr-3 min-w-0">
-                            <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
-                            <p class="text-xs text-gray-400 font-mono mt-0.5">${maskNomor(item.nomor)}</p>
-                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${tglCantik}</p>
+                            <h4 class="text-sm font-bold text-gray-200 truncate">${escapeHtml(namaProd)}</h4>
+                            <p class="text-xs text-gray-400 font-mono mt-0.5">${escapeHtml(maskNomor(item.nomor))}</p>
+                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${escapeHtml(tglCantik)}</p>
                         </div>
                         <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${st}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${escapeHtml(st)}</span>
                             <span class="text-sm font-bold text-gray-300">${formatRupiah(item.harga)}</span>
                         </div>
                     `;
                 } else {
-                    card.setAttribute("onclick", `bukaDetailTrxAdmin('${item.id}')`);
+                    card.addEventListener('click', () => bukaDetailTrxAdmin(item.id));
                     card.innerHTML = `
                         <div class="flex-1 pr-3 min-w-0">
-                            <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
-                            <p class="text-xs text-blue-300 font-mono mt-0.5">${item.nomor || '-'}</p>
-                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${tglCantik}</p>
+                            <h4 class="text-sm font-bold text-gray-200 truncate">${escapeHtml(namaProd)}</h4>
+                            <p class="text-xs text-blue-300 font-mono mt-0.5">${escapeHtml(item.nomor || '-')}</p>
+                            <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${escapeHtml(tglCantik)}</p>
                         </div>
                         <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${st}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${bg}">${escapeHtml(st)}</span>
                             <span class="text-sm font-bold text-gray-200">${formatRupiah(item.harga)}</span>
                         </div>
                     `;
@@ -2042,7 +2291,7 @@
         }
 
         function bukaDetailTrxAdmin(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
+            const trx = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idTrx));
             if (!trx) return;
 
             idTrxDetailAktif = trx.id.toString();
@@ -2080,7 +2329,7 @@
                 ketBox.classList.add('hidden');
             }
 
-            const targetUrl = `bayar.html?id_trx=${trx.id}&produk=${encodeURIComponent(trx.produk || '')}&nomor=${encodeURIComponent(trx.nomor || '')}&total_unik=${jualTrx}&provider=${encodeURIComponent(trx.provider || '-')}`;
+            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(trx.id)}&produk=${encodeURIComponent(trx.produk || '')}&nomor=${encodeURIComponent(trx.nomor || '')}&total_unik=${jualTrx}&provider=${encodeURIComponent(trx.provider || '-')}`;
             document.getElementById('det-btn-struk').href = targetUrl;
 
             document.getElementById('det-btn-edit').onclick = function() {
@@ -2116,7 +2365,7 @@
         }
 
         function bukaModalEditTrx(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
+            const trx = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idTrx));
             if (!trx) return;
 
             document.getElementById('edit-trx-id').value = trx.id;
@@ -2192,10 +2441,11 @@
                 }
 
                 if (resJson && resJson.success) {
+                    laporanFetchSeq++;
                     dataLaporanCache = null;
                     localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
                     tutupModalEditTrx();
-                    alert(resJson.message || "Berhasil disimpan!");
+                    tampilkanToast(resJson.message || "Perubahan berhasil disimpan!", 'success');
                     muatRiwayat(false);
                     prefetchLaporanBackground();
                 } else {
@@ -2259,7 +2509,7 @@
         }
 
         function bukaModalDuplikat(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
+            const trx = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idTrx));
             if (!trx) return;
 
             idTrxDuplikatTarget = trx.id;
@@ -2308,6 +2558,7 @@
                 }
 
                 if (resJson && resJson.success) {
+                    laporanFetchSeq++;
                     dataLaporanCache = null;
                     localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
                     tutupModalDuplikat();
@@ -2328,13 +2579,13 @@
         }
 
         function bukaModalHapusTrx(idTrx) {
-            const trx = daftarRiwayatCache.find(x => x.id.toString() === idTrx.toString());
+            const trx = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idTrx));
             if (!trx) return;
             bukaModalHapusTrxCustom(trx.id, trx.produk, trx.nomor, trx.harga, 'riwayat');
         }
 
         function bukaModalHapusTrxCustom(idTrx, produk, nomor, harga, sumber) {
-            idTrxHapusTarget = idTrx.toString();
+            idTrxHapusTarget = idTrx.toString().trim();
             sumberHapusKonteks = sumber || 'riwayat';
 
             document.getElementById('hapus-info-id').innerText = '#' + idTrxHapusTarget;
@@ -2353,22 +2604,38 @@
 
         async function eksekusiHapusTrx() {
             const btn = document.getElementById('btn-konfirmasi-hapus-trx');
+            const idTarget = idTrxHapusTarget.trim();
+            const token = getAdminToken();
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menghapus...';
 
             try {
-                const resp = await fetch(webAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'adminHapusTrx',
-                        token: getAdminToken(),
-                        id_trx: idTrxHapusTarget
-                    })
-                });
-                const resJson = await resp.json();
+                // Hapus paralel di Google Sheets (GAS) DAN MySQL (laporan.php)
+                const [gasSettled, phpSettled] = await Promise.allSettled([
+                    fetch(webAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'adminHapusTrx',
+                            token: token,
+                            id_trx: idTarget
+                        })
+                    }).then(r => r.json()),
+                    fetch(LAPORAN_PHP_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'delete_trx',
+                            token: token,
+                            id_trx: idTarget
+                        })
+                    }).then(r => r.json())
+                ]);
 
-                if (resJson && resJson.auth_error) {
+                const gasJson = gasSettled.status === 'fulfilled' ? gasSettled.value : null;
+                const phpJson = phpSettled.status === 'fulfilled' ? phpSettled.value : null;
+
+                if ((gasJson && gasJson.auth_error) || (phpJson && phpJson.auth_error)) {
                     logoutAdmin();
                     tutupModalHapusTrx();
                     tutupDetailStrukLaporan();
@@ -2377,24 +2644,48 @@
                     return;
                 }
 
-                if (resJson && resJson.success) {
-                    dataLaporanCache = null;
-                    localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
+                const gasOk = Boolean(gasJson && gasJson.success);
+                const phpOk = Boolean(phpJson && phpJson.success);
+                const phpDeleted = Boolean(phpOk && Number(phpJson.deleted || 0) > 0);
+
+                if (gasOk || phpDeleted) {
+                    // 1. Langsung hapus dari memori, localStorage, & layar (0ms, tanpa tunggu re-fetch)
+                    hapusTrxDariCacheLokal(idTarget);
                     tutupModalHapusTrx();
 
                     if (sumberHapusKonteks === 'laporan') {
                         tutupDetailStrukLaporan();
-                        alert(resJson.message || "Transaksi berhasil dihapus!");
-                        muatDataLaporan(false);
-                        prefetchRiwayatBackground();
                     } else {
                         tutupDetailTrxAdmin();
-                        alert(resJson.message || "Transaksi berhasil dihapus!");
+                    }
+
+                    terapkanTampilanRiwayat();
+                    const mLap = document.getElementById('modal-laporan-admin');
+                    if (mLap && !mLap.classList.contains('hidden') && dataLaporanCache) {
+                        renderKontenLaporan();
+                    }
+
+                    // 2. Info status sinkronisasi Sheets + MySQL
+                    if (gasOk && phpOk) {
+                        tampilkanToast(`Transaksi #${idTarget} berhasil dihapus.`, 'success');
+                    } else if (gasOk && !phpOk) {
+                        tampilkanToast(`#${idTarget} dihapus di Sheets, tetapi gagal sinkron hapus ke MySQL.`, 'warning');
+                    } else {
+                        tampilkanToast(`#${idTarget} dihapus di MySQL (tidak ditemukan di Sheets).`, 'warning');
+                    }
+
+                    // 3. Sinkron ulang latar belakang agar angka 30 hari / bulanan & daftar selalu akurat
+                    if (sumberHapusKonteks === 'laporan') {
+                        muatDataLaporan(false, false);
+                        prefetchRiwayatBackground();
+                    } else {
                         muatRiwayat(false);
                         prefetchLaporanBackground();
                     }
                 } else {
-                    alert("Gagal menghapus: " + (resJson.message || "Terjadi kesalahan."));
+                    const pesanGas = gasJson && gasJson.message ? gasJson.message : '';
+                    const pesanPhp = phpJson && phpJson.message ? phpJson.message : '';
+                    alert("Gagal menghapus: " + (pesanGas || pesanPhp || "Terjadi kesalahan koneksi ke server."));
                 }
             } catch (err) {
                 alert("Gagal terhubung ke server.");
