@@ -163,9 +163,10 @@
 
     <script>
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+        const productsApiUrl = "https://api.deka-web.online/products.php";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
-        const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
-        const IS_DISKON_VERSION = true; // true = versi promo, false = versi normal
+        const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v2";
+        const IS_DISKON_VERSION = false; // true = versi promo, false = versi normal
 
         const urlParams = new URLSearchParams(window.location.search);
         const providerParam = (urlParams.get("provider") || "Telkomsel").trim();
@@ -264,8 +265,8 @@
 
         function terapkanHargaVersi(listRaw) {
             return (listRaw || []).map(item => {
-                const hargaAsli = Math.max(0, Math.round(Number(item.harga_asli !== undefined ? item.harga_asli : item.harga) || 0));
-                if (!IS_DISKON_VERSION || hargaAsli === 0) {
+                const hargaAsli = Number(item.harga_asli !== undefined ? item.harga_asli : item.harga) || 0;
+                if (!IS_DISKON_VERSION) {
                     return Object.assign({}, item, { harga: hargaAsli, harga_asli: hargaAsli });
                 }
                 const katLower = (item.kategori || "").toLowerCase();
@@ -273,15 +274,17 @@
                 const isPaketData = katLower.includes("kuota") || katLower.includes("paket") || katLower.includes("data") || katLower.includes("internet") || provLower.includes("kuota") || provLower.includes("paket");
                 let hargaFinal = hargaAsli;
                 if (isPaketData) {
-                    const kodeUpper = (item.kode || "").toString().trim().toUpperCase();
-                    const potongan = (kodeUpper === "VBYUB3N30") ? 4000 : 3000;
-                    hargaFinal = (hargaAsli > potongan) ? (hargaAsli - potongan) : hargaAsli;
+                    hargaFinal = (item.kode === "VBYUB3N30") ? Math.max(0, hargaAsli - 4000) : Math.max(0, hargaAsli - 3000);
                 }
                 return Object.assign({}, item, { harga: hargaFinal, harga_asli: hargaAsli });
             });
         }
 
         function muatProdukInstan() {
+            try {
+                localStorage.removeItem("deka_all_products_cache_v1");
+            } catch (e) {}
+
             let adaCache = false;
             try {
                 const rawCache = localStorage.getItem(ALL_PRODUCTS_CACHE_KEY);
@@ -312,7 +315,8 @@
 
             try {
                 const diskonQuery = IS_DISKON_VERSION ? "&diskon=ya" : "";
-                const res = await fetch(`${webAppUrl}?action=getProducts&provider=${encodeURIComponent(providerParam)}${diskonQuery}`);
+                const res = await fetch(`${productsApiUrl}?provider=${encodeURIComponent(providerParam)}${diskonQuery}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const dataBaru = await res.json();
 
                 if (Array.isArray(dataBaru)) {
@@ -332,8 +336,11 @@
                 }
 
                 // Perbarui cache global di latar belakang untuk halaman berikutnya
-                fetch(`${webAppUrl}?action=getProducts`)
-                    .then(r => r.json())
+                fetch(productsApiUrl)
+                    .then(r => {
+                        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                        return r.json();
+                    })
                     .then(allList => {
                         if (Array.isArray(allList) && allList.length > 0) {
                             localStorage.setItem(ALL_PRODUCTS_CACHE_KEY, JSON.stringify({
