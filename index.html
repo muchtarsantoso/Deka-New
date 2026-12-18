@@ -717,10 +717,11 @@
 
     <script>
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+        const RIWAYAT_PHP_URL = "https://api.deka-web.online/riwayat.php?limit=20";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ADMIN_SALDO_CACHE_KEY = "deka_admin_last_saldo";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
-        const RIWAYAT_PUBLIC_CACHE_KEY = "deka_riwayat_public_cache_v1";
+        const RIWAYAT_PUBLIC_CACHE_KEY = "deka_riwayat_public_cache_v2";
         const RIWAYAT_ADMIN_CACHE_KEY = "deka_riwayat_admin_cache_v1";
         const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
         const PG_CONFIG_CACHE_KEY = "deka_admin_pg_config_v1";
@@ -734,6 +735,71 @@
         let idTrxDuplikatTarget = "";
         let idTrxHapusTarget = "";
         let sumberHapusKonteks = "riwayat";
+
+        function parseAngkaAman(val) {
+            if (typeof val === 'number') return isFinite(val) ? val : 0;
+            if (val === null || val === undefined) return 0;
+            const s = val.toString().trim();
+            if (!s) return 0;
+            if (/^-?\d+(\.\d{1,2})?$/.test(s)) return Math.round(Number(s)) || 0;
+            return Number(s.replace(/[^\d-]/g, '')) || 0;
+        }
+
+        function ambilArrayRiwayat(jsonResp) {
+            if (Array.isArray(jsonResp)) return jsonResp;
+            if (!jsonResp || typeof jsonResp !== 'object' || jsonResp.ok === false) return null;
+            if (Array.isArray(jsonResp.data)) return jsonResp.data;
+            if (Array.isArray(jsonResp.riwayat)) return jsonResp.riwayat;
+            if (Array.isArray(jsonResp.items)) return jsonResp.items;
+            if (Array.isArray(jsonResp.transaksi)) return jsonResp.transaksi;
+            return null;
+        }
+
+        function normalisasiItemRiwayat(it) {
+            if (!it || typeof it !== 'object') return null;
+            const rawHarga = [it.harga, it.total_unik, it.TOTAL_UNIK, it.total_bayar, it.TOTAL_BAYAR]
+                .find(v => v !== undefined && v !== null && v.toString().trim() !== '' && parseAngkaAman(v) > 0);
+            return {
+                id: (it.id ?? it.id_trx ?? it.ID_TRX ?? '').toString(),
+                tanggal: (it.tanggal ?? it.TANGGAL ?? it.waktu ?? it.created_at ?? '').toString(),
+                produk: (it.produk || it.PRODUK || it.nama_produk || '-').toString(),
+                nomor: (it.nomor || it.no_hp || it.NO_HP || it.tujuan || '-').toString(),
+                status: (it.status || it.STATUS || 'PROSES').toString(),
+                harga: rawHarga !== undefined ? parseAngkaAman(rawHarga) : 0,
+                provider: (it.provider || it.PROVIDER || '-').toString(),
+                modal: parseAngkaAman(it.modal ?? it.modalnya ?? it.MODALNYA ?? 0),
+                sn: (it.sn ?? it.SN ?? '').toString(),
+                keterangan: (it.keterangan ?? it.KETERANGAN ?? '').toString()
+            };
+        }
+
+        async function fetchRiwayatPublik() {
+            // 1. Prioritas utama: riwayat.php (MySQL, cepat)
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 4500);
+            try {
+                const sep = RIWAYAT_PHP_URL.includes('?') ? '&' : '?';
+                const resPhp = await fetch(`${RIWAYAT_PHP_URL}${sep}_t=${Date.now()}`, {
+                    signal: ctrl.signal,
+                    cache: 'no-store'
+                });
+                clearTimeout(timer);
+                if (resPhp.ok) {
+                    const jsonPhp = await resPhp.json();
+                    const arrPhp = ambilArrayRiwayat(jsonPhp);
+                    if (arrPhp !== null && arrPhp.length > 0) {
+                        return arrPhp.map(normalisasiItemRiwayat).filter(Boolean);
+                    }
+                }
+            } catch (e) {
+                clearTimeout(timer);
+            }
+
+            // 2. Fallback otomatis ke Google Apps Script jika PHP gagal/timeout/kosong
+            const resGas = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
+            const jsonGas = await resGas.json();
+            return Array.isArray(jsonGas) ? jsonGas.map(normalisasiItemRiwayat).filter(Boolean) : [];
+        }
 
         function getRiwayatCacheKey() {
             return isAdminLoggedIn() ? RIWAYAT_ADMIN_CACHE_KEY : RIWAYAT_PUBLIC_CACHE_KEY;
@@ -790,9 +856,7 @@
                     }
                     data = Array.isArray(jsonResp) ? jsonResp : [];
                 } else {
-                    const res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
-                    const jsonResp = await res.json();
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
+                    data = await fetchRiwayatPublik();
                 }
 
                 if (data.length > 0) {
@@ -915,7 +979,8 @@
 
         function maskNomor(n) {
             if (!n) return '-';
-            let strN = n.toString(); 
+            let strN = n.toString();
+            if (strN.includes('*')) return strN;
             if (strN.length < 7) return strN;
             return strN.substring(0, strN.length - 5) + "***" + strN.substring(strN.length - 2);
         }
@@ -1629,31 +1694,47 @@
 
         let targetUrlPass = "";
         let correctPass = "";
+        let targetIdTrxPass = "";
+        let targetNomorMaskedPass = false;
 
-        function bukaPassword(fullNomor, targetUrl) {
+        function bukaPassword(fullNomor, targetUrl, idTrx) {
             if (isAdminLoggedIn()) {
                 window.location.href = targetUrl;
                 return;
             }
 
             targetUrlPass = targetUrl;
-            let strN = fullNomor.toString().trim();
+            targetIdTrxPass = (idTrx || "").toString();
+            let strN = (fullNomor || "").toString().trim();
 
-            if(strN.length < 7) {
+            if (!strN || strN === '-' || strN.length < 7) {
                 window.location.href = targetUrl;
                 return;
             }
 
-            let prefix = strN.substring(0, strN.length - 5);
-            let suffix = strN.substring(strN.length - 2);
-            correctPass = strN.substring(strN.length - 5, strN.length - 2);
+            targetNomorMaskedPass = strN.includes('*');
 
-            document.getElementById('teks-petunjuk-password').innerHTML = `
-                <span>${prefix}</span>
-                <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
-                <span>${suffix}</span>
-            `;
-            
+            if (targetNomorMaskedPass) {
+                const m = strN.match(/^([^*]*)(\*+)([^*]*)$/);
+                const prefix = m ? m[1] : strN.slice(0, 4);
+                const suffix = m ? m[3] : strN.slice(-2);
+                correctPass = "";
+                document.getElementById('teks-petunjuk-password').innerHTML = `
+                    <span>${prefix}</span>
+                    <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
+                    <span>${suffix}</span>
+                `;
+            } else {
+                let prefix = strN.substring(0, strN.length - 5);
+                let suffix = strN.substring(strN.length - 2);
+                correctPass = strN.substring(strN.length - 5, strN.length - 2);
+                document.getElementById('teks-petunjuk-password').innerHTML = `
+                    <span>${prefix}</span>
+                    <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
+                    <span>${suffix}</span>
+                `;
+            }
+
             document.getElementById('input-password').value = '';
             document.getElementById('error-password').innerText = '';
 
@@ -1667,22 +1748,79 @@
             document.getElementById('modal-password').classList.remove('flex');
         }
 
-        function cekPassword() {
-            let val = document.getElementById('input-password').value;
-            if(val === correctPass) {
-                window.location.href = targetUrlPass;
-            } else {
-                document.getElementById('error-password').innerText = 'Kode Salah! Masukkan 3 angka tengah yang disensor.';
+        async function cekPassword() {
+            let val = document.getElementById('input-password').value.trim();
+            const errEl = document.getElementById('error-password');
+
+            if (!targetNomorMaskedPass) {
+                if (val === correctPass) {
+                    window.location.href = targetUrlPass;
+                } else {
+                    errEl.innerText = 'Kode Salah! Masukkan 3 angka tengah yang disensor.';
+                }
+                return;
+            }
+
+            if (val.length !== 3) {
+                errEl.innerText = 'Masukkan 3 angka tengah yang disensor.';
+                return;
+            }
+
+            const btn = document.querySelector('#modal-password button[onclick="cekPassword()"]');
+            const oldText = btn ? btn.innerText : 'Buka Transaksi';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memverifikasi...';
+            }
+            errEl.innerText = '';
+
+            try {
+                const res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
+                const jsonResp = await res.json();
+                const list = Array.isArray(jsonResp) ? jsonResp : [];
+                const found = list.find(x => (x.id ?? x.id_trx ?? '').toString() === targetIdTrxPass);
+
+                if (!found || !found.nomor) {
+                    errEl.innerText = 'Data transaksi tidak ditemukan untuk verifikasi.';
+                    return;
+                }
+
+                const realNomor = found.nomor.toString().trim();
+                const realDigits = realNomor.replace(/\D/g, '');
+                const targetUntukPin = realDigits.length >= 7 ? realDigits : realNomor;
+                const realPin = targetUntukPin.length >= 7
+                    ? targetUntukPin.substring(targetUntukPin.length - 5, targetUntukPin.length - 2)
+                    : '';
+
+                if (val === realPin) {
+                    const urlObj = new URL(targetUrlPass, window.location.href);
+                    urlObj.searchParams.set('nomor', realNomor);
+                    window.location.href = urlObj.toString();
+                } else {
+                    errEl.innerText = 'Kode Salah! Masukkan 3 angka tengah yang disensor.';
+                }
+            } catch (e) {
+                errEl.innerText = 'Gagal memverifikasi. Periksa koneksi internet.';
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = oldText;
+                }
             }
         }
 
         function formatTanggalIndo(dateStr) {
             try {
-                let d = new Date(dateStr);
+                let s = (dateStr || '').toString().trim();
+                if (!s) return '-';
+                if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)) {
+                    s = s.replace(' ', 'T') + '+07:00';
+                }
+                let d = new Date(s);
                 if (isNaN(d)) return dateStr;
                 let formatOptions = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' };
                 return d.toLocaleString('id-ID', formatOptions).replace(/\./g, ':') + ' WIB';
-            } catch(e) {
+            } catch (e) {
                 return dateStr;
             }
         }
@@ -1748,9 +1886,7 @@
                     }
                     data = Array.isArray(jsonResp) ? jsonResp : [];
                 } else {
-                    let res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
-                    let jsonResp = await res.json();
-                    data = Array.isArray(jsonResp) ? jsonResp : [];
+                    data = await fetchRiwayatPublik();
                 }
 
                 const prevSig = JSON.stringify(daftarRiwayatCache);
@@ -1838,13 +1974,13 @@
                 let namaProd = item.produk || '-';
                 let prov = item.provider || '-';
                 let tglCantik = formatTanggalIndo(item.tanggal);
-                let targetUrl = `bayar.html?id_trx=${item.id}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(item.nomor)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}`;
+                let targetUrl = `bayar.html?id_trx=${encodeURIComponent(item.id)}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(item.nomor)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}`;
 
                 let card = document.createElement('div');
                 card.className = "bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block active:scale-[0.99]";
 
                 if (!adminAktif) {
-                    card.setAttribute("onclick", `bukaPassword('${item.nomor}', '${targetUrl}')`);
+                    card.addEventListener('click', () => bukaPassword(item.nomor, targetUrl, item.id));
                     card.innerHTML = `
                         <div class="flex-1 pr-3 min-w-0">
                             <h4 class="text-sm font-bold text-gray-200 truncate">${namaProd}</h4>
