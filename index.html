@@ -701,13 +701,13 @@
                 </div>
                 
                 <h3 class="font-bold text-lg text-white mb-1">Verifikasi Keamanan</h3>
-                <p class="text-[11px] text-gray-400 mb-4 leading-relaxed">Demi privasi, masukkan <b class="text-blue-400">3 Angka yang disensor</b> dari nomor tujuan untuk membuka halaman ini.</p>
+                <p class="text-[11px] text-gray-400 mb-4 leading-relaxed">Demi privasi, masukkan <b class="text-blue-400">4 Angka yang disensor</b> dari nomor tujuan untuk membuka halaman ini.</p>
 
                 <div class="bg-gray-900 p-3 rounded-xl border border-gray-700 mb-5 font-mono text-sm text-gray-300 flex items-center justify-center gap-2" id="teks-petunjuk-password"></div>
 
-                <input type="number" id="input-password" class="w-full bg-gray-900 border border-gray-600 text-center text-2xl font-bold text-white rounded-xl p-3 mb-2 focus:outline-none focus:border-blue-500 tracking-[0.5em]" placeholder="•••" maxlength="3" oninput="if(this.value.length > 3) this.value = this.value.slice(0,3);">
+                <input type="number" inputmode="numeric" id="input-password" class="w-full bg-gray-900 border border-gray-600 text-center text-2xl font-bold text-white rounded-xl p-3 mb-2 focus:outline-none focus:border-blue-500 tracking-[0.35em]" placeholder="••••" maxlength="4" oninput="if(this.value.length > 4) this.value = this.value.slice(0,4);">
                 
-                <p id="error-password" class="text-[11px] text-red-400 font-bold h-4 mb-3"></p>
+                <p id="error-password" class="text-[11px] text-red-400 font-bold min-h-[16px] mb-3"></p>
 
                 <button onclick="cekPassword()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg active:scale-95">Buka Transaksi</button>
             </div>
@@ -718,6 +718,7 @@
     <script>
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
         const RIWAYAT_PHP_URL = "https://api.deka-web.online/riwayat.php?limit=20";
+        const RIWAYAT_VERIFY_URL = "https://api.deka-web.online/riwayat.php";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ADMIN_SALDO_CACHE_KEY = "deka_admin_last_saldo";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v1";
@@ -1696,6 +1697,25 @@
         let correctPass = "";
         let targetIdTrxPass = "";
         let targetNomorMaskedPass = false;
+        let targetMaskLenPass = 3;
+        let targetSuffixLenPass = 2;
+
+        function aturPanjangInputPin(len) {
+            const inputEl = document.getElementById('input-password');
+            const boldLabel = document.querySelector('#modal-password b.text-blue-400');
+            if (inputEl) {
+                inputEl.setAttribute('maxlength', len);
+                inputEl.placeholder = '•'.repeat(len);
+                inputEl.oninput = function() {
+                    if (this.value.length > len) this.value = this.value.slice(0, len);
+                };
+                inputEl.classList.remove('tracking-[0.5em]', 'tracking-[0.35em]');
+                inputEl.classList.add(len >= 4 ? 'tracking-[0.35em]' : 'tracking-[0.5em]');
+            }
+            if (boldLabel) {
+                boldLabel.innerText = `${len} Angka yang disensor`;
+            }
+        }
 
         function bukaPassword(fullNomor, targetUrl, idTrx) {
             if (isAdminLoggedIn()) {
@@ -1717,17 +1737,27 @@
             if (targetNomorMaskedPass) {
                 const m = strN.match(/^([^*]*)(\*+)([^*]*)$/);
                 const prefix = m ? m[1] : strN.slice(0, 4);
-                const suffix = m ? m[3] : strN.slice(-2);
+                const stars = m ? m[2] : '****';
+                const suffix = m ? m[3] : strN.slice(-3);
+
+                targetMaskLenPass = stars.length;
+                targetSuffixLenPass = suffix.length;
                 correctPass = "";
+
+                aturPanjangInputPin(targetMaskLenPass);
                 document.getElementById('teks-petunjuk-password').innerHTML = `
                     <span>${prefix}</span>
-                    <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
+                    <span class="text-blue-400 font-bold tracking-[0.2em] px-1">${stars}</span>
                     <span>${suffix}</span>
                 `;
             } else {
                 let prefix = strN.substring(0, strN.length - 5);
                 let suffix = strN.substring(strN.length - 2);
                 correctPass = strN.substring(strN.length - 5, strN.length - 2);
+                targetMaskLenPass = 3;
+                targetSuffixLenPass = 2;
+
+                aturPanjangInputPin(3);
                 document.getElementById('teks-petunjuk-password').innerHTML = `
                     <span>${prefix}</span>
                     <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
@@ -1761,8 +1791,14 @@
                 return;
             }
 
-            if (val.length !== 3) {
-                errEl.innerText = 'Masukkan 3 angka tengah yang disensor.';
+            if (val.length !== targetMaskLenPass) {
+                errEl.innerText = `Masukkan ${targetMaskLenPass} angka tengah yang disensor.`;
+                return;
+            }
+
+            const idCari = targetIdTrxPass.trim().toUpperCase();
+            if (!idCari) {
+                errEl.innerText = 'ID transaksi kosong — verifikasi tidak bisa dicocokkan.';
                 return;
             }
 
@@ -1775,29 +1811,23 @@
             errEl.innerText = '';
 
             try {
-                const res = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
+                const res = await fetch(RIWAYAT_VERIFY_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'verify_pin',
+                        id_trx: idCari,
+                        pin: val
+                    })
+                });
                 const jsonResp = await res.json();
-                const list = Array.isArray(jsonResp) ? jsonResp : [];
-                const found = list.find(x => (x.id ?? x.id_trx ?? '').toString() === targetIdTrxPass);
 
-                if (!found || !found.nomor) {
-                    errEl.innerText = 'Data transaksi tidak ditemukan untuk verifikasi.';
-                    return;
-                }
-
-                const realNomor = found.nomor.toString().trim();
-                const realDigits = realNomor.replace(/\D/g, '');
-                const targetUntukPin = realDigits.length >= 7 ? realDigits : realNomor;
-                const realPin = targetUntukPin.length >= 7
-                    ? targetUntukPin.substring(targetUntukPin.length - 5, targetUntukPin.length - 2)
-                    : '';
-
-                if (val === realPin) {
+                if (jsonResp && jsonResp.success && jsonResp.nomor) {
                     const urlObj = new URL(targetUrlPass, window.location.href);
-                    urlObj.searchParams.set('nomor', realNomor);
+                    urlObj.searchParams.set('nomor', jsonResp.nomor);
                     window.location.href = urlObj.toString();
                 } else {
-                    errEl.innerText = 'Kode Salah! Masukkan 3 angka tengah yang disensor.';
+                    errEl.innerText = (jsonResp && jsonResp.message) ? jsonResp.message : `Kode Salah! Masukkan ${targetMaskLenPass} angka tengah yang disensor.`;
                 }
             } catch (e) {
                 errEl.innerText = 'Gagal memverifikasi. Periksa koneksi internet.';
