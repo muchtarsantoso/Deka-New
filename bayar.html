@@ -3,185 +3,298 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembayaran & Struk - DeKa Reload</title>
+  <title>Detail Transaksi - DeKa Reload</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body { font-family: 'Poppins', sans-serif; }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    ::-webkit-scrollbar { display: none; }
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
     }
-    .animate-pop { animation: popIn 0.25s ease-out forwards; }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .animate-qris { animation: fadeScale 0.25s ease-out forwards; }
+    #qris-canvas-target img, #qris-canvas-target canvas {
+      margin: 0 auto;
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+      max-width: 224px;
+    }
   </style>
 </head>
-<body class="bg-gray-900 text-white flex justify-center min-h-screen">
-  <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-24">
+<body class="bg-gray-900 text-white flex justify-center">
+
+  <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-12">
 
     <!-- Header -->
-    <header class="p-4 flex items-center justify-between bg-gray-900 sticky top-0 z-40 border-b border-gray-800">
+    <header class="p-4 flex items-center justify-between bg-gray-900/95 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
       <div class="flex items-center gap-3 min-w-0">
-        <button onclick="kembaliKeAsal()" class="text-gray-400 hover:text-white active:scale-90 transition flex-shrink-0">
-          <i class="fas fa-arrow-left text-xl"></i>
+        <button type="button" onclick="kembaliKeSebelumnya()" title="Kembali" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 flex items-center justify-center text-gray-300 hover:text-white transition active:scale-90 flex-shrink-0">
+          <i class="fas fa-arrow-left text-base"></i>
         </button>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Detail Transaksi</h1>
-          <p id="header-id-trx" class="text-[11px] font-mono text-blue-400 truncate">#-</p>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base leading-tight">Detail Transaksi</h1>
+            <span id="badge-admin-bayar" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-1.5 py-0.5 rounded uppercase">Admin</span>
+          </div>
+          <p id="header-id-trx" class="text-[11px] font-mono text-gray-400 mt-0.5">#-</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <span id="badge-gateway" class="hidden text-[9px] font-bold px-2 py-0.5 rounded uppercase border bg-cyan-500/20 text-cyan-300 border-cyan-500/30">INDOAPI</span>
-        <span id="badge-admin-mode" class="hidden text-[9px] font-bold px-2 py-0.5 rounded uppercase border bg-emerald-500/20 text-emerald-400 border-emerald-500/40">Admin</span>
-      </div>
+      <button type="button" onclick="cekStatusSekarang(true)" title="Perbarui Status" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
+        <i id="ikon-refresh-bayar" class="fas fa-sync-alt text-sm"></i>
+      </button>
     </header>
 
-    <!-- Konten Utama -->
-    <main class="p-4 space-y-4">
+    <div class="p-4 space-y-3.5">
 
-      <!-- Card Status Transaksi -->
-      <section id="card-status" class="bg-gray-800 border border-gray-700 rounded-2xl p-5 text-center shadow-lg animate-pop">
-        <div id="status-icon-wrap" class="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center mx-auto mb-3">
-          <i id="status-icon" class="fas fa-clock text-3xl text-amber-400"></i>
+      <!-- Status Banner (Default Netral Agar Tidak Mampir ke MENUNGGU PEMBAYARAN) -->
+      <div id="banner-status" class="bg-gray-800/90 border border-gray-700 rounded-2xl p-3.5 flex items-center gap-3.5">
+        <div id="banner-ikon-wrap" class="w-11 h-11 rounded-full bg-gray-700/70 border border-gray-600 flex items-center justify-center flex-shrink-0">
+          <i id="banner-ikon" class="fas fa-spinner fa-spin text-blue-400 text-lg"></i>
         </div>
-        <h2 id="status-judul" class="font-bold text-lg text-white">Menunggu Pembayaran</h2>
-        <p id="status-subjudul" class="text-xs text-gray-400 mt-1">Silakan selesaikan pembayaran QRIS sebelum waktu habis.</p>
-        <div id="countdown-wrap" class="hidden mt-3 inline-flex items-center gap-1.5 bg-gray-900 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-mono text-amber-300">
-          <i class="fas fa-hourglass-half text-[10px]"></i>
-          <span id="countdown-text">15:00</span>
+        <div class="min-w-0 flex-1">
+          <span id="banner-badge" class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-gray-700 text-gray-300 border border-gray-600">MEMUAT</span>
+          <h2 id="banner-judul" class="font-bold text-sm text-white mt-1 leading-snug">Memuat Detail Transaksi...</h2>
+          <p id="banner-sub" class="text-[11px] text-gray-400 mt-0.5">Mengambil status terbaru dari server.</p>
         </div>
-      </section>
+      </div>
 
-      <!-- Card QRIS (Hanya saat MENUNGGU PEMBAYARAN) -->
-      <section id="section-qris" class="hidden bg-gray-800 border border-gray-700 rounded-2xl p-4 text-center shadow-lg space-y-3 animate-pop">
-        <div class="flex items-center justify-between text-xs border-b border-gray-700 pb-2">
-          <span class="font-bold text-white flex items-center gap-1.5">
-            <i class="fas fa-qrcode text-blue-400"></i> Scan QRIS
-          </span>
-          <span id="label-gw-qris" class="text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded">IndoApi QRIS</span>
-        </div>
+      <!-- PANEL KONTROL ADMIN (DROPDOWN — TERTUTUP DEFAULT) -->
+      <div id="panel-kontrol-admin" class="hidden bg-gray-800/95 border border-emerald-500/40 rounded-2xl shadow-lg overflow-hidden">
+        <button type="button" id="btn-toggle-panel-admin" onclick="togglePanelAdmin()" aria-expanded="false" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-gray-700/40 transition active:bg-gray-700/60">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fas fa-user-shield text-emerald-400 text-sm flex-shrink-0"></i>
+            <span class="font-bold text-xs text-emerald-300 uppercase tracking-wider truncate">Panel Kontrol Admin</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <span id="admin-gateway-badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase">INDOAPI</span>
+            <span id="admin-kode-produk-badge" class="text-[10px] font-mono bg-gray-900 text-amber-300 px-2 py-0.5 rounded border border-gray-700">-</span>
+            <i id="ikon-chevron-admin" class="fas fa-chevron-down text-emerald-300 text-xs ml-1 transition-transform duration-200"></i>
+          </div>
+        </button>
 
-        <div class="bg-white rounded-2xl p-3 inline-block mx-auto shadow-inner">
-          <img id="img-qris" src="" alt="QRIS Pembayaran" class="w-56 h-56 object-contain mx-auto">
-        </div>
+        <div id="isi-panel-admin" class="hidden px-3.5 pb-3.5 pt-3 border-t border-gray-700/80 space-y-3">
+          <!-- Ringkasan Modal & Laba -->
+          <div class="grid grid-cols-3 gap-2 bg-gray-900/90 border border-gray-700 rounded-xl p-2.5 text-[11px]">
+            <div>
+              <span class="block text-[9px] text-gray-400 uppercase">Jual</span>
+              <span id="admin-val-jual" class="font-bold text-blue-400">Rp 0</span>
+            </div>
+            <div>
+              <span class="block text-[9px] text-gray-400 uppercase">Modal</span>
+              <span id="admin-val-modal" class="font-bold text-amber-300">Rp 0</span>
+            </div>
+            <div class="text-right">
+              <span class="block text-[9px] text-gray-400 uppercase">Laba</span>
+              <span id="admin-val-laba" class="font-extrabold text-emerald-400">Rp 0</span>
+            </div>
+          </div>
 
-        <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 space-y-1">
-          <p class="text-[10px] text-gray-400 uppercase tracking-wider">Total yang Harus Dibayar</p>
-          <div class="flex items-center justify-center gap-2">
-            <p id="qris-total-bayar" class="text-2xl font-extrabold text-emerald-400">Rp 0</p>
-            <button type="button" onclick="salinNominalBayar(this)" class="bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 px-2 py-1 rounded-lg text-[10px] font-bold transition">
-              <i class="fas fa-copy"></i>
+          <!-- Log Mentah Server (Hanya Terlihat oleh Admin) -->
+          <div id="admin-raw-log-box" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-2.5">
+            <span class="block text-[9px] text-gray-400 uppercase font-bold mb-1">Log Mentah Server (Khusus Admin)</span>
+            <p id="admin-raw-log-text" class="text-[10px] font-mono text-gray-300 whitespace-pre-wrap break-words select-all">-</p>
+          </div>
+
+          <!-- Tombol Utama Proses Manual Offline -->
+          <button type="button" id="btn-admin-tembak-proses" onclick="adminTembakProsesLangsung()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition shadow flex items-center justify-center gap-2 active:scale-95">
+            <i class="fas fa-bolt"></i>
+            <span>Proses Manual Sekarang (Tembak Server)</span>
+          </button>
+
+          <!-- Tombol Kelola Cepat -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" onclick="bukaModalEditBayar()" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+              <i class="fas fa-edit text-xs"></i>
+              <span>Edit</span>
+            </button>
+            <button type="button" id="btn-admin-cek-h2h" onclick="adminCekManualBayar()" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-gray-900 border border-amber-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+              <i class="fas fa-sync-alt text-xs"></i>
+              <span>Cek H2H</span>
+            </button>
+            <button type="button" id="btn-admin-duplikat" onclick="adminDuplikatBayar()" class="bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+              <i class="fas fa-copy text-xs"></i>
+              <span>Duplikat</span>
+            </button>
+            <button type="button" id="btn-admin-hapus" onclick="adminHapusBayar()" class="bg-red-500/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
+              <i class="fas fa-trash-alt text-xs"></i>
+              <span>Hapus</span>
             </button>
           </div>
-          <p id="qris-catatan-unik" class="hidden text-[10px] text-amber-300">Bayar persis hingga 3 digit terakhir agar verifikasi otomatis.</p>
         </div>
+      </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="unduhGambarQris()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
-            <i class="fas fa-download"></i> Simpan QR
+      <!-- Kotak Total Pembayaran (Support Nominal Unik KPayment + Badge Gateway) -->
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Pembayaran</p>
+              <span id="badge-gateway-bayar" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase">INDOAPI</span>
+            </div>
+            <p id="teks-total-bayar" class="text-xl font-extrabold text-blue-400 mt-0.5">Rp 0</p>
+          </div>
+          <button type="button" onclick="salinTeks(totalBayarAngka.toString(), this)" class="bg-gray-900 hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 flex-shrink-0">
+            <i class="far fa-copy"></i>
+            <span>Salin</span>
           </button>
-          <button type="button" id="btn-cek-status" onclick="cekStatusPembayaran(true)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 active:scale-95 shadow">
-            <i class="fas fa-sync-alt"></i> Cek Status
+        </div>
+
+        <!-- Rincian Kode Unik (otomatis tampil bila menggunakan KPayment / ada unique_code) -->
+        <div id="box-rincian-unik" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-2.5 space-y-1.5 text-[11px]">
+          <div id="row-harga-awal" class="flex justify-between gap-2">
+            <span class="text-gray-400">Harga Produk</span>
+            <span id="teks-harga-awal" class="font-semibold text-gray-200">Rp 0</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span id="label-kode-unik" class="text-gray-400">Kode Unik</span>
+            <span id="teks-kode-unik" class="font-mono font-bold text-emerald-400">-Rp 0</span>
+          </div>
+          <p id="note-nominal-tepat" class="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5 mt-1 leading-relaxed">
+            <i class="fas fa-exclamation-triangle mr-1"></i>Bayar <b>tepat sesuai Total Pembayaran</b> agar transaksi terverifikasi otomatis.
+          </p>
+        </div>
+      </div>
+
+      <!-- KOTAK QRIS (Disembunyikan Default Sampai Terbukti MENUNGGU PEMBAYARAN) -->
+      <div id="section-qris" class="hidden bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3.5">
+        <div class="bg-red-950/40 border border-red-500/30 rounded-xl py-2 px-3 flex items-center justify-center gap-2 text-xs text-red-300 font-semibold">
+          <i class="fas fa-hourglass-half text-red-400"></i>
+          <span>Batas Waktu Bayar: <b id="timer-bayar" class="font-mono text-red-200">15:00</b></span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 w-64 h-64 mx-auto flex flex-col items-center justify-center shadow-inner relative overflow-hidden">
+          <div id="qris-loading-state" class="flex flex-col items-center justify-center text-center text-gray-700">
+            <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
+            <p class="text-xs font-bold text-gray-800">Membuat Kode QRIS...</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">Mohon tunggu sebentar</p>
+          </div>
+
+          <div id="qris-ready-state" class="hidden w-full h-full flex items-center justify-center animate-qris">
+            <div id="qris-canvas-target" class="w-full flex items-center justify-center"></div>
+            <img id="qris-img-fallback" src="" alt="QRIS" class="hidden w-full h-full object-contain">
+          </div>
+
+          <!-- Fallback bila gateway hanya mengirim payment_url tanpa string/gambar QRIS -->
+          <div id="qris-gateway-only-state" class="hidden flex flex-col items-center justify-center text-center text-gray-700 px-2">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-200 flex items-center justify-center mb-2.5">
+              <i class="fas fa-qrcode text-2xl text-emerald-600"></i>
+            </div>
+            <p class="text-xs font-bold text-gray-800 leading-snug">Kode QRIS Tersedia di Halaman Gateway</p>
+            <p class="text-[10px] text-gray-500 mt-1 leading-relaxed">Klik tombol di bawah untuk membuka QRIS pembayaran.</p>
+            <a id="qris-gateway-only-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-3 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3.5 py-2 rounded-lg transition inline-flex items-center gap-1.5 shadow">
+              <i class="fas fa-external-link-alt text-[10px]"></i>
+              <span>Buka Pembayaran</span>
+            </a>
+          </div>
+
+          <div id="qris-error-state" class="hidden flex flex-col items-center justify-center text-center text-gray-700 px-2">
+            <i class="fas fa-exclamation-circle text-2xl text-red-500 mb-2"></i>
+            <p id="qris-error-msg" class="text-[11px] font-bold text-gray-800">Gagal memuat QRIS</p>
+            <button type="button" onclick="muatUlangQris()" class="mt-2.5 bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-lg transition">
+              Muat Ulang QRIS
+            </button>
+            <a id="qris-error-gateway-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-2 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
+              <i class="fas fa-external-link-alt text-[10px]"></i>
+              <span>Bayar via Gateway</span>
+            </a>
+          </div>
+        </div>
+
+        <div id="info-invoice-qris" class="hidden text-center">
+          <span id="teks-invoice-qris" class="text-[10px] font-mono text-gray-400 bg-gray-900 px-2.5 py-1 rounded border border-gray-700"></span>
+        </div>
+
+        <p class="text-[11px] text-center text-gray-400 leading-relaxed px-2">
+          Mendukung pembayaran melalui <b class="text-gray-200">DANA, GoPay, OVO, ShopeePay, LinkAja, BCA, BRI, Mandiri, BNI</b> & semua aplikasi berlogo QRIS.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="btn-simpan-qris" onclick="simpanGambarQris()" disabled class="bg-gray-700 text-gray-400 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-not-allowed">
+            <i class="fas fa-download"></i>
+            <span>Simpan QRIS</span>
+          </button>
+          <button type="button" id="btn-cek-pembayaran" onclick="cekStatusSekarang(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow active:scale-95">
+            <i class="fas fa-check-circle"></i>
+            <span>Cek Pembayaran</span>
           </button>
         </div>
-      </section>
 
-      <!-- Card Rincian Transaksi -->
-      <section class="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-lg space-y-3 text-xs">
-        <h3 class="font-bold text-gray-300 uppercase tracking-wider text-[11px] border-b border-gray-700 pb-2">Rincian Pesanan</h3>
+        <!-- Tombol eksternal payment_url (tampil jika gateway mengirim tautan pembayaran) -->
+        <a id="btn-buka-payment-url" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/40 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition active:scale-95">
+          <i class="fas fa-external-link-alt"></i>
+          <span>Buka Halaman Pembayaran</span>
+        </a>
+      </div>
 
-        <div class="flex justify-between gap-3">
-          <span class="text-gray-400">ID Transaksi</span>
-          <span id="det-id" class="font-mono font-bold text-blue-300 select-all text-right">-</span>
+      <!-- Rincian Pesanan (Format Struk Rapi) -->
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between border-b border-gray-700 pb-2">
+          <h3 class="font-bold text-xs text-gray-400 uppercase tracking-wider">Rincian Transaksi</h3>
+          <span id="det-waktu-trx" class="text-[10px] font-mono text-gray-400"></span>
         </div>
+
         <div class="flex justify-between gap-3">
           <span class="text-gray-400">Produk</span>
           <span id="det-produk" class="font-bold text-white text-right">-</span>
+        </div>
+        <div class="flex justify-between items-center gap-3">
+          <span class="text-gray-400">Nomor Tujuan</span>
+          <div class="flex items-center gap-1.5">
+            <span id="det-nomor" class="font-mono font-bold text-blue-300">-</span>
+            <button type="button" onclick="salinTeks(nomorTujuan, this)" class="text-gray-400 hover:text-white text-xs p-1">
+              <i class="far fa-copy"></i>
+            </button>
+          </div>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-400">Provider</span>
           <span id="det-provider" class="font-semibold text-gray-200 text-right">-</span>
         </div>
-        <div class="flex justify-between items-center gap-3">
-          <span class="text-gray-400">Nomor / Tujuan</span>
-          <div class="flex items-center gap-1.5">
-            <span id="det-nomor" class="font-mono font-bold text-blue-300 select-all text-right">-</span>
-            <button type="button" onclick="salinTeksEl('det-nomor', this)" class="text-gray-400 hover:text-white text-[11px] p-1">
-              <i class="fas fa-copy"></i>
-            </button>
-          </div>
+        <div id="row-det-gateway" class="hidden flex justify-between gap-3">
+          <span class="text-gray-400">Metode Bayar</span>
+          <span id="det-gateway" class="font-semibold text-cyan-300 text-right">-</span>
         </div>
         <div class="flex justify-between gap-3">
-          <span class="text-gray-400">Total Bayar</span>
-          <span id="det-harga" class="font-extrabold text-emerald-400 text-sm text-right">Rp 0</span>
+          <span class="text-gray-400">ID Transaksi</span>
+          <span id="det-id-trx" class="font-mono font-semibold text-gray-300">-</span>
         </div>
 
-        <!-- Baris Modal & Laba (Khusus Admin) -->
-        <div id="row-admin-keuangan" class="hidden border-t border-gray-700/80 pt-2.5 grid grid-cols-2 gap-2">
-          <div class="bg-gray-900/90 border border-gray-700 rounded-xl p-2.5">
-            <p class="text-[9px] text-gray-400 uppercase">Harga Modal</p>
-            <p id="det-modal" class="font-bold text-amber-300 mt-0.5">Rp 0</p>
-          </div>
-          <div class="bg-gray-900/90 border border-emerald-500/30 rounded-xl p-2.5">
-            <p class="text-[9px] text-emerald-300 uppercase">Laba Bersih</p>
-            <p id="det-laba" class="font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
-          </div>
-        </div>
-
-        <!-- Serial Number / Keterangan -->
-        <div id="box-sn" class="hidden bg-gray-900 border border-emerald-500/30 rounded-xl p-3 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-emerald-400 uppercase">Serial Number / Token</span>
-            <button type="button" onclick="salinTeksEl('det-sn', this)" class="text-[10px] text-emerald-300 hover:text-white font-bold">
-              <i class="fas fa-copy mr-1"></i>Salin
+        <!-- Kotak Serial Number (SN) Rapi Seperti Struk Asli (Mendukung Multiline) -->
+        <div id="box-keterangan-sn" class="hidden pt-2.5 border-t border-dashed border-gray-700">
+          <div class="bg-gray-900/95 border border-emerald-500/30 rounded-xl p-3.5 text-center relative">
+            <p id="label-judul-sn" class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-1.5">** Serial Number **</p>
+            <p id="teks-keterangan-sn" class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide break-all select-all leading-snug">-</p>
+            <button type="button" onclick="salinTeks(document.getElementById('teks-keterangan-sn').textContent, this)" class="mt-2.5 inline-flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
+              <i class="far fa-copy"></i>
+              <span>Salin SN</span>
             </button>
           </div>
-          <p id="det-sn" class="font-mono text-xs text-white break-all select-all leading-relaxed">-</p>
         </div>
+      </div>
 
-        <div id="box-keterangan" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl p-2.5">
-          <p class="text-[10px] text-gray-400 uppercase font-semibold mb-1">Keterangan</p>
-          <p id="det-keterangan" class="font-mono text-[11px] text-gray-200 break-all select-all">-</p>
-        </div>
-      </section>
+      <!-- Tombol Bantuan & Transaksi Baru -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <a id="link-wa-bantuan" href="https://wa.me/628811168230" target="_blank" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+          <i class="fab fa-whatsapp text-green-400 text-sm"></i>
+          <span>Bantuan Admin</span>
+        </a>
+        <a href="index.html" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow">
+          <i class="fas fa-plus"></i>
+          <span>Transaksi Baru</span>
+        </a>
+      </div>
 
-      <!-- Panel Aksi Admin -->
-      <section id="panel-admin-aksi" class="hidden bg-gray-800 border border-emerald-500/30 rounded-2xl p-4 shadow-lg space-y-2.5">
-        <p class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-          <i class="fas fa-user-shield"></i> Menu Kelola Admin
-        </p>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="bukaModalEditBayar()" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 py-2.5 rounded-xl text-[11px] font-bold transition flex flex-col items-center justify-center gap-1">
-            <i class="fas fa-edit text-xs"></i><span>Edit</span>
-          </button>
-          <button type="button" id="btn-admin-cek-bayar" onclick="cekManualAdmin()" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-gray-900 border border-amber-500/30 py-2.5 rounded-xl text-[11px] font-bold transition flex flex-col items-center justify-center gap-1">
-            <i class="fas fa-sync-alt text-xs"></i><span>Cek Manual</span>
-          </button>
-          <button type="button" onclick="duplikatDariBayar()" class="bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 py-2.5 rounded-xl text-[11px] font-bold transition flex flex-col items-center justify-center gap-1">
-            <i class="fas fa-copy text-xs"></i><span>Duplikat</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Tombol Bantuan WA -->
-      <a id="link-wa-bantuan" href="#" target="_blank" class="w-full bg-green-600/20 hover:bg-green-600 border border-green-500/40 text-green-300 hover:text-white font-bold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-2 shadow">
-        <i class="fab fa-whatsapp text-base"></i> Butuh Bantuan? Hubungi Admin
-      </a>
-
-      <button type="button" onclick="kembaliKeAsal()" class="w-full bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-bold py-3 rounded-2xl text-xs transition">
-        <i class="fas fa-arrow-left mr-1.5"></i> Kembali
-      </button>
-
-    </main>
+    </div>
 
     <!-- MODAL EDIT TRANSAKSI (ADMIN) -->
     <div id="modal-edit-bayar" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative">
         <button type="button" onclick="tutupModalEditBayar()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-        <h3 class="font-bold text-base text-white mb-1">Edit Transaksi</h3>
-        <p id="edit-bayar-id-label" class="text-[11px] font-mono text-blue-300 mb-4">#-</p>
+        <h3 class="font-bold text-base text-white mb-3">Edit Transaksi #<span id="modal-edit-id-label">-</span></h3>
 
         <form onsubmit="simpanEditBayar(event)" class="space-y-3 text-xs">
           <div>
@@ -190,7 +303,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="text-[11px] text-gray-300 font-semibold block mb-1">Harga Modal (Rp)</label>
+              <label class="text-[11px] text-gray-300 font-semibold block mb-1">Modal (Rp)</label>
               <input type="number" id="edit-bayar-modal" required class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-amber-300 focus:outline-none focus:border-blue-500">
             </div>
             <div>
@@ -202,420 +315,1292 @@
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Status Transaksi</label>
             <select id="edit-bayar-status" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-white focus:outline-none focus:border-blue-500">
               <option value="MENUNGGU PEMBAYARAN">MENUNGGU PEMBAYARAN</option>
-              <option value="PROSES">PROSES (Tembak ke OKEConnect)</option>
+              <option value="PROSES">PROSES (Tembak ke Server)</option>
               <option value="SUKSES">SUKSES</option>
               <option value="GAGAL">GAGAL</option>
             </select>
           </div>
           <div>
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Keterangan / SN</label>
-            <input type="text" id="edit-bayar-ket" placeholder="Catatan atau Serial Number..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="edit-bayar-keterangan" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500">
           </div>
           <div class="pt-2 flex gap-2">
             <button type="button" onclick="tutupModalEditBayar()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl transition">Batal</button>
-            <button type="submit" id="btn-simpan-edit-bayar" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition shadow">Simpan</button>
+            <button type="submit" id="btn-simpan-edit-bayar" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition">Simpan</button>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- TOAST -->
-    <div id="toast-bayar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] w-[90%] max-w-[360px] rounded-xl px-4 py-2.5 text-xs font-semibold border shadow-2xl items-center gap-2 bg-gray-800 text-white border-gray-600"></div>
   </div>
 
   <script>
     const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+    const LAPORAN_PHP_URL = "https://api.deka-web.online/laporan.php";
+
     const ADMIN_TOKEN_KEY = "deka_admin_session_token";
     const RIWAYAT_PUBLIC_CACHE_KEY = "deka_riwayat_public_cache_v2";
     const RIWAYAT_ADMIN_CACHE_KEY = "deka_riwayat_admin_cache_v1";
+    const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
+    const DELETED_IDS_KEY = "deka_recent_deleted_ids_v1";
 
-    const params = new URLSearchParams(window.location.search);
-
-    function isProdukPlnTeks(kodeProduk, providerOpt) {
-      const k = (kodeProduk || '').toString().trim().toUpperCase();
-      const p = (providerOpt || '').toString().trim().toUpperCase();
-      return (k.includes('PLN') || p.includes('PLN'));
+    // ==========================================
+    // NORMALISASI NOMOR HP INDONESIA (LEADING 0)
+    // ==========================================
+    function isProdukPlnTeks(kodeProdukOpt, providerOpt) {
+      const k = (kodeProdukOpt || "").toString().trim().toUpperCase();
+      const p = (providerOpt || "").toString().trim().toUpperCase();
+      return k.includes("PLN") || p.includes("PLN");
     }
 
     function normalisasiNomorTujuan(rawVal, kodeProdukOpt, providerOpt) {
-      if (rawVal === null || rawVal === undefined) return '';
+      if (rawVal === null || rawVal === undefined) return "";
       let s = rawVal.toString().trim();
-      if (!s) return '';
+      if (!s || s === "-") return s;
       if (s.charAt(0) === "'") s = s.substring(1).trim();
-      s = s.replace(/\.0+$/, '').trim();
-      if (!s) return '';
-      if (s.includes('*') || isProdukPlnTeks(kodeProdukOpt, providerOpt)) {
-        return s;
-      }
-      if (/^8[1235789]\d{7,11}$/.test(s)) {
-        return '0' + s;
+      s = s.replace(/\.0+$/, "").trim();
+      if (!s || s === "-") return s;
+      if (isProdukPlnTeks(kodeProdukOpt, providerOpt)) return s;
+      // Pulihkan angka 0 depan untuk nomor HP Indonesia (termasuk format sensor *)
+      if (/^8[1235789][\d*]{7,11}$/.test(s)) {
+        return "0" + s;
       }
       return s;
     }
 
+    function normalisasiGateway(gwRaw, urlFallback) {
+      const s = (gwRaw || "").toString().toUpperCase().trim();
+      if (s.includes("KPAYMENT") || s.includes("K-PAYMENT") || s.includes("KPLAY")) return "KPAYMENT";
+      if (s.includes("INDOAPI") || s.includes("INDO_API")) return "INDOAPI";
+      const u = (urlFallback || "").toString().toLowerCase();
+      if (u.includes("k-play.my.id") || u.includes("kpayment")) return "KPAYMENT";
+      if (u.includes("indoapi")) return "INDOAPI";
+      return "";
+    }
+
+    function normalisasiStatus(stRaw) {
+      const s = (stRaw || "").toString().toUpperCase().trim();
+      if (!s) return "";
+      if (s === "SUCCESS") return "SUKSES";
+      if (s === "FAILED") return "GAGAL";
+      return s;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const idTrx = (params.get("id_trx") || "").trim();
+    let namaProduk = (params.get("produk") || "-").trim();
+    let providerNama = (params.get("provider") || "-").trim();
+    let kodeProduk = (params.get("kode_produk") || "").trim();
+    let nomorTujuan = normalisasiNomorTujuan(params.get("nomor") || "-", kodeProduk, providerNama) || "-";
+    let totalBayarAngka = Math.max(0, Math.round(Number(params.get("total_unik") || params.get("total_bayar") || 0)));
+    let hargaDasarAngka = totalBayarAngka;
+    let kodeUnikAngka = 0;
+    let paymentGatewayAktif = normalisasiGateway(params.get("gateway") || params.get("payment_gateway") || "", "");
+    let paymentUrlAktif = "";
+    const diskonParam = (params.get("diskon") || "").trim().toLowerCase();
+    const isNewOrderFlag = params.get("new_order") === "1";
+    const asalHalaman = (params.get("from") || "").trim().toLowerCase();
+    const statusParamAwal = normalisasiStatus(params.get("status") || "");
+
+    // Hapus parameter &new_order=1 dan &diskon dari URL agar tombol Back tidak memicu order ulang
+    // serta rapikan parameter nomor bila angka 0 di depan sempat hilang
+    const rawNomorParam = params.get("nomor");
+    const needCleanNomor = rawNomorParam !== null && rawNomorParam.trim() !== "" && rawNomorParam.trim() !== "-" && nomorTujuan !== rawNomorParam.trim();
+    if (params.get("new_order") === "1" || params.has("diskon") || needCleanNomor) {
+      const cleanParams = new URLSearchParams(window.location.search);
+      cleanParams.delete("new_order");
+      cleanParams.delete("diskon");
+      if (nomorTujuan && nomorTujuan !== "-") {
+        cleanParams.set("nomor", nomorTujuan);
+      }
+      const cleanQuery = cleanParams.toString();
+      const cleanUrl = cleanQuery ? `${window.location.pathname}?${cleanQuery}` : window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+
+    let statusSaatIni = "MEMUAT";
+    let qrisStringAktif = "";
+    let qrImageAktif = "";
+    let invoiceAktif = "";
+    let expiredTimestamp = Date.now() + (15 * 60 * 1000);
+    let pollingInterval = null;
+    let timerInterval = null;
+    let sedangCreateOrderPromise = null;
+    let snAwalCached = "";
+    let ketAwalCached = "";
+    let waktuAwalCached = "";
+    let detailAdminData = {
+      kode_produk: kodeProduk,
+      produk: namaProduk,
+      nomor: nomorTujuan,
+      harga: totalBayarAngka,
+      modal: 0,
+      laba: null,
+      status: "MEMUAT",
+      keterangan: "",
+      payment_gateway: paymentGatewayAktif
+    };
+
+    function normIdTrx(id) {
+      return (id ?? "").toString().trim().toUpperCase();
+    }
+
+    function isStatusTerminal(st) {
+      return st === "SUKSES" || st === "GAGAL";
+    }
+
     function getAdminToken() {
-      return localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+      return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim();
     }
 
     function isAdminLoggedIn() {
-      return getAdminToken().trim() !== '';
+      return getAdminToken() !== "";
+    }
+
+    function bacaCacheLokal(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function parseAngkaAman(val) {
+      if (typeof val === "number") return isFinite(val) ? val : 0;
+      if (val === null || val === undefined) return 0;
+      const s = val.toString().trim();
+      if (!s) return 0;
+      if (/^-?\d+(\.\d{1,2})?$/.test(s)) return Math.round(Number(s)) || 0;
+      return Number(s.replace(/[^\d-]/g, "")) || 0;
+    }
+
+    function perbaruiLinkWaBantuan() {
+      const el = document.getElementById("link-wa-bantuan");
+      if (!el) return;
+      const waText = encodeURIComponent(`Halo Admin DeKa Reload, saya butuh bantuan untuk transaksi #${idTrx} (${namaProduk} - ${nomorTujuan}).`);
+      el.href = `https://wa.me/628811168230?text=${waText}`;
+    }
+
+    function cariCacheTransaksiLokal(targetId) {
+      const key = normIdTrx(targetId);
+      if (!key) return null;
+
+      const sumber = [];
+      if (isAdminLoggedIn()) {
+        const rAdmin = bacaCacheLokal(RIWAYAT_ADMIN_CACHE_KEY);
+        if (Array.isArray(rAdmin)) {
+          const hit = rAdmin.find(x => x && normIdTrx(x.id ?? x.id_trx) === key);
+          if (hit) sumber.push(hit);
+        }
+        const lap = bacaCacheLokal(LAPORAN_ADMIN_CACHE_KEY);
+        if (lap && lap.hariIni && Array.isArray(lap.hariIni.items)) {
+          const hit = lap.hariIni.items.find(x => x && normIdTrx(x.id ?? x.id_trx) === key);
+          if (hit) sumber.push(hit);
+        }
+      }
+
+      const rPub = bacaCacheLokal(RIWAYAT_PUBLIC_CACHE_KEY);
+      if (Array.isArray(rPub)) {
+        const hit = rPub.find(x => x && normIdTrx(x.id ?? x.id_trx) === key);
+        if (hit) sumber.push(hit);
+      }
+
+      if (sumber.length === 0) return null;
+
+      const hasil = {
+        status: "",
+        produk: "",
+        nomor: "",
+        provider: "",
+        harga: 0,
+        modal: 0,
+        laba: null,
+        sn: "",
+        keterangan: "",
+        tanggal: "",
+        kode_produk: "",
+        payment_gateway: ""
+      };
+
+      sumber.forEach(item => {
+        const stItem = normalisasiStatus(item.status || "");
+        if (stItem) {
+          if (!hasil.status || (!isStatusTerminal(hasil.status) && isStatusTerminal(stItem))) {
+            hasil.status = stItem;
+          }
+        }
+        if (!hasil.produk && item.produk && item.produk !== "-") {
+          hasil.produk = item.produk.toString().trim();
+        }
+        if (!hasil.kode_produk && item.kode_produk) {
+          hasil.kode_produk = item.kode_produk.toString().trim();
+        }
+        if (!hasil.provider && item.provider && item.provider !== "-") {
+          hasil.provider = item.provider.toString().trim();
+        }
+        const noItem = normalisasiNomorTujuan(
+          item.nomor ?? "",
+          item.kode_produk || hasil.kode_produk || kodeProduk,
+          item.provider || hasil.provider || providerNama
+        );
+        if (noItem && noItem !== "-") {
+          if (!hasil.nomor || (hasil.nomor.includes("*") && !noItem.includes("*"))) {
+            hasil.nomor = noItem;
+          }
+        }
+        const hargaItem = parseAngkaAman(item.harga ?? item.jual ?? item.total_unik ?? item.total_bayar ?? 0);
+        if (hasil.harga <= 0 && hargaItem > 0) hasil.harga = hargaItem;
+        const modalItem = parseAngkaAman(item.modal ?? 0);
+        if (hasil.modal <= 0 && modalItem > 0) hasil.modal = modalItem;
+        if (hasil.laba === null && item.laba !== undefined && item.laba !== null && item.laba !== "") {
+          hasil.laba = parseAngkaAman(item.laba);
+        }
+        const snItem = (item.sn ?? "").toString().trim();
+        if (!hasil.sn && snItem && snItem !== "#N/A" && snItem !== "-") hasil.sn = snItem;
+        const ketItem = (item.keterangan ?? "").toString().trim();
+        if (!hasil.keterangan && ketItem) hasil.keterangan = ketItem;
+        if (!hasil.tanggal && item.tanggal) hasil.tanggal = item.tanggal.toString().trim();
+        if (!hasil.payment_gateway && (item.payment_gateway || item.gateway)) {
+          hasil.payment_gateway = normalisasiGateway(item.payment_gateway || item.gateway, "");
+        }
+      });
+
+      if (hasil.nomor && hasil.nomor !== "-") {
+        hasil.nomor = normalisasiNomorTujuan(hasil.nomor, hasil.kode_produk || kodeProduk, hasil.provider || providerNama);
+      }
+      if (hasil.laba === null && hasil.harga > 0 && hasil.modal > 0) {
+        hasil.laba = hasil.harga - hasil.modal;
+      }
+      return hasil;
+    }
+
+    function hapusCacheTrxLokal(targetId) {
+      const key = normIdTrx(targetId);
+      if (!key) return;
+      try {
+        const delMap = bacaCacheLokal(DELETED_IDS_KEY);
+        const clean = (delMap && typeof delMap === "object") ? delMap : {};
+        clean[key] = Date.now();
+        localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(clean));
+
+        [RIWAYAT_ADMIN_CACHE_KEY, RIWAYAT_PUBLIC_CACHE_KEY].forEach(ck => {
+          const arr = bacaCacheLokal(ck);
+          if (Array.isArray(arr)) {
+            localStorage.setItem(ck, JSON.stringify(arr.filter(x => x && normIdTrx(x.id ?? x.id_trx) !== key)));
+          }
+        });
+        localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
+      } catch (e) {}
+    }
+
+    function syncStatusParamInUrl(st) {
+      if (!idTrx || !st || st === "MEMUAT") return;
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.get("status") !== st) {
+          u.searchParams.set("status", st);
+          window.history.replaceState({}, document.title, u.pathname + u.search);
+        }
+      } catch (e) {}
+    }
+
+    function kembaliKeSebelumnya() {
+      const ref = (document.referrer || "").trim();
+      let sameOriginRef = false;
+      if (ref) {
+        try {
+          sameOriginRef = new URL(ref).origin === window.location.origin;
+        } catch (e) {
+          sameOriginRef = false;
+        }
+      }
+
+      if (sameOriginRef && window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+
+      if (asalHalaman === "riwayat") {
+        window.location.href = "index.html?open=riwayat";
+        return;
+      }
+      if (asalHalaman === "laporan") {
+        window.location.href = "index.html?open=laporan";
+        return;
+      }
+      window.location.href = "index.html";
+    }
+
+    function togglePanelAdmin() {
+      const isi = document.getElementById("isi-panel-admin");
+      const btn = document.getElementById("btn-toggle-panel-admin");
+      const chev = document.getElementById("ikon-chevron-admin");
+      if (!isi) return;
+
+      const akanBuka = isi.classList.contains("hidden");
+      isi.classList.toggle("hidden", !akanBuka);
+      if (btn) btn.setAttribute("aria-expanded", akanBuka ? "true" : "false");
+      if (chev) chev.classList.toggle("rotate-180", akanBuka);
     }
 
     function formatRupiah(angka) {
       const num = Math.round(Number(angka) || 0);
+      if (num === 0) return "Gratis";
       const isNeg = num < 0;
-      const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      return (isNeg ? '-Rp ' : 'Rp ') + formatted;
+      const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return (isNeg ? "-Rp " : "Rp ") + formatted;
     }
 
-    function normIdTrx(id) {
-      return (id ?? '').toString().trim().toUpperCase();
+    function formatRupiahNominal(angka) {
+      const num = Math.round(Number(angka) || 0);
+      const isNeg = num < 0;
+      const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return (isNeg ? "-Rp " : "Rp ") + formatted;
     }
 
-    let state = {
-      id_trx: (params.get('id_trx') || '').trim(),
-      produk: (params.get('produk') || '-').trim(),
-      provider: (params.get('provider') || '-').trim(),
-      kode_produk: (params.get('kode_produk') || '').trim(),
-      nomor: normalisasiNomorTujuan(params.get('nomor') || '', params.get('kode_produk') || '', params.get('provider') || ''),
-      total_unik: Number(params.get('total_unik') || params.get('harga') || 0) || 0,
-      modal: 0,
-      laba: 0,
-      status: (params.get('status') || 'MENUNGGU PEMBAYARAN').toUpperCase().trim(),
-      gateway: (params.get('gateway') || '').toUpperCase().trim(),
-      qris_url: (params.get('qris_url') || '').trim(),
-      sn: (params.get('sn') || '').trim(),
-      keterangan: (params.get('keterangan') || '').trim(),
-      from: (params.get('from') || '').trim()
-    };
-
-    let pollTimer = null;
-    let toastTimer = null;
-
-    function tampilkanToast(pesan, tipe) {
-      const el = document.getElementById('toast-bayar');
-      if (!el) return;
-      if (toastTimer) clearTimeout(toastTimer);
-      let cls = 'bg-gray-800/95 text-gray-100 border-gray-600';
-      let ikon = 'fa-info-circle text-blue-400';
-      if (tipe === 'success') {
-        cls = 'bg-emerald-950/95 text-emerald-200 border-emerald-500/50';
-        ikon = 'fa-check-circle text-emerald-400';
-      } else if (tipe === 'error') {
-        cls = 'bg-red-950/95 text-red-200 border-red-500/50';
-        ikon = 'fa-times-circle text-red-400';
-      }
-      el.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] w-[90%] max-w-[360px] rounded-xl px-4 py-2.5 text-xs font-semibold border shadow-2xl flex items-center gap-2 ${cls}`;
-      el.innerHTML = `<i class="fas ${ikon} flex-shrink-0"></i><span>${pesan}</span>`;
-      toastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-      }, 3000);
+    function formatAngka(angka) {
+      return Math.abs(Math.round(Number(angka) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
 
-    function kembaliKeAsal() {
-      if (state.from === 'laporan' && isAdminLoggedIn()) {
-        window.location.href = 'index.html?open=laporan';
-      } else if (state.from === 'riwayat') {
-        window.location.href = 'index.html?open=riwayat';
-      } else if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.href = 'index.html';
+    function formatWaktuStruk(dateVal) {
+      if (!dateVal) return "";
+      let s = dateVal.toString().trim();
+      if (!s) return "";
+      if (/\bWIB\b/i.test(s) || /[A-Za-z]{3}\s+\d{4}/.test(s)) {
+        return s.replace(/\s*WIB$/i, "").trim();
       }
-    }
-
-    function cariCacheTransaksiLokal(idTrx) {
-      const target = normIdTrx(idTrx);
-      if (!target) return null;
-      const keys = isAdminLoggedIn()
-        ? [RIWAYAT_ADMIN_CACHE_KEY, RIWAYAT_PUBLIC_CACHE_KEY]
-        : [RIWAYAT_PUBLIC_CACHE_KEY, RIWAYAT_ADMIN_CACHE_KEY];
-
-      for (const k of keys) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            const found = arr.find(x => normIdTrx(x && (x.id || x.id_trx || x.ID_TRX)) === target);
-            if (found) return found;
-          }
-        } catch (e) {}
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)) {
+        s = s.replace(" ", "T") + "+07:00";
       }
-      return null;
-    }
-
-    function terapkanInfoPembayaran(info) {
-      if (!info || typeof info !== 'object') return;
-      if (info.produk) state.produk = info.produk.toString();
-      if (info.provider) state.provider = info.provider.toString();
-      if (info.kode_produk || info.kode) state.kode_produk = (info.kode_produk || info.kode).toString();
-
-      const rawNomor = info.nomor || info.no_hp || '';
-      if (rawNomor) {
-        state.nomor = normalisasiNomorTujuan(rawNomor, state.kode_produk, state.provider);
-      }
-
-      if (info.total_unik !== undefined && Number(info.total_unik) > 0) state.total_unik = Number(info.total_unik);
-      else if (info.harga !== undefined && Number(info.harga) > 0) state.total_unik = Number(info.harga);
-
-      if (info.modal !== undefined) state.modal = Number(info.modal) || 0;
-      if (info.laba !== undefined) state.laba = Number(info.laba) || (state.total_unik - state.modal);
-      else if (state.modal > 0) state.laba = state.total_unik - state.modal;
-
-      if (info.status) {
-        let st = info.status.toString().toUpperCase().trim();
-        if (st === 'SUCCESS') st = 'SUKSES';
-        if (st === 'FAILED') st = 'GAGAL';
-        state.status = st;
-      }
-      if (info.gateway) state.gateway = info.gateway.toString().toUpperCase().trim();
-      if (info.qris_url || info.qr_url) state.qris_url = (info.qris_url || info.qr_url).toString().trim();
-      if (info.sn !== undefined && info.sn !== null) state.sn = info.sn.toString().trim();
-      if (info.keterangan !== undefined && info.keterangan !== null) state.keterangan = info.keterangan.toString().trim();
-    }
-
-    function renderUIUtamaLangsung() {
-      const noBersih = normalisasiNomorTujuan(state.nomor, state.kode_produk, state.provider) || '-';
-      state.nomor = noBersih === '-' ? '' : noBersih;
-
-      document.getElementById('header-id-trx').innerText = state.id_trx ? ('#' + state.id_trx) : '#-';
-      document.getElementById('det-id').innerText = state.id_trx || '-';
-      document.getElementById('det-produk').innerText = state.produk || '-';
-      document.getElementById('det-provider').innerText = state.provider || '-';
-      document.getElementById('det-nomor').innerText = noBersih;
-      document.getElementById('det-harga').innerText = formatRupiah(state.total_unik);
-
-      // Gateway badge
-      const gwBadge = document.getElementById('badge-gateway');
-      const gwLabel = document.getElementById('label-gw-qris');
-      if (state.gateway) {
-        gwBadge.classList.remove('hidden');
-        if (state.gateway === 'KPAYMENT') {
-          gwBadge.innerText = 'KPAYMENT';
-          gwBadge.className = 'text-[9px] font-bold px-2 py-0.5 rounded uppercase border bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-          if (gwLabel) gwLabel.innerText = 'KPayment QRIS';
-        } else {
-          gwBadge.innerText = 'INDOAPI';
-          gwBadge.className = 'text-[9px] font-bold px-2 py-0.5 rounded uppercase border bg-cyan-500/20 text-cyan-300 border-cyan-500/30';
-          if (gwLabel) gwLabel.innerText = 'IndoApi QRIS';
-        }
-      }
-
-      // Admin UI
-      const adminAktif = isAdminLoggedIn();
-      document.getElementById('badge-admin-mode').classList.toggle('hidden', !adminAktif);
-      document.getElementById('panel-admin-aksi').classList.toggle('hidden', !adminAktif);
-      const rowKeu = document.getElementById('row-admin-keuangan');
-      if (adminAktif && (state.modal > 0 || state.laba !== 0)) {
-        rowKeu.classList.remove('hidden');
-        rowKeu.classList.add('grid');
-        document.getElementById('det-modal').innerText = formatRupiah(state.modal);
-        const labaVal = state.laba || (state.total_unik - state.modal);
-        const labaEl = document.getElementById('det-laba');
-        labaEl.innerText = formatRupiah(labaVal);
-        labaEl.className = 'font-extrabold mt-0.5 ' + (labaVal >= 0 ? 'text-emerald-400' : 'text-red-400');
-      } else {
-        rowKeu.classList.add('hidden');
-        rowKeu.classList.remove('grid');
-      }
-
-      // Status card
-      const iconWrap = document.getElementById('status-icon-wrap');
-      const icon = document.getElementById('status-icon');
-      const judul = document.getElementById('status-judul');
-      const subjudul = document.getElementById('status-subjudul');
-      const secQris = document.getElementById('section-qris');
-
-      if (state.status === 'SUKSES' || state.status === 'SUCCESS') {
-        iconWrap.className = 'w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto mb-3';
-        icon.className = 'fas fa-check text-3xl text-emerald-400';
-        judul.innerText = 'Transaksi Sukses';
-        subjudul.innerText = 'Pesanan Anda telah berhasil diproses.';
-        secQris.classList.add('hidden');
-        hentikanPolling();
-      } else if (state.status === 'GAGAL' || state.status === 'FAILED') {
-        iconWrap.className = 'w-16 h-16 rounded-full bg-red-500/20 border border-red-500/40 flex items-center justify-center mx-auto mb-3';
-        icon.className = 'fas fa-times text-3xl text-red-400';
-        judul.innerText = 'Transaksi Gagal';
-        subjudul.innerText = 'Pesanan tidak dapat diproses. Silakan hubungi admin.';
-        secQris.classList.add('hidden');
-        hentikanPolling();
-      } else if (state.status === 'PROSES') {
-        iconWrap.className = 'w-16 h-16 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center mx-auto mb-3';
-        icon.className = 'fas fa-spinner fa-spin text-3xl text-blue-400';
-        judul.innerText = 'Sedang Diproses';
-        subjudul.innerText = 'Pembayaran diterima, pesanan sedang dikirim ke tujuan.';
-        secQris.classList.add('hidden');
-      } else {
-        iconWrap.className = 'w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center mx-auto mb-3';
-        icon.className = 'fas fa-clock text-3xl text-amber-400';
-        judul.innerText = 'Menunggu Pembayaran';
-        subjudul.innerText = 'Silakan scan QRIS di bawah untuk menyelesaikan pembayaran.';
-        if (state.qris_url) {
-          secQris.classList.remove('hidden');
-          document.getElementById('img-qris').src = state.qris_url;
-          document.getElementById('qris-total-bayar').innerText = formatRupiah(state.total_unik);
-          document.getElementById('qris-catatan-unik').classList.toggle('hidden', state.gateway !== 'KPAYMENT');
-        } else {
-          secQris.classList.add('hidden');
-        }
-      }
-
-      // SN & Keterangan
-      const boxSn = document.getElementById('box-sn');
-      if (state.sn && state.sn !== '#N/A' && state.sn !== '-') {
-        boxSn.classList.remove('hidden');
-        document.getElementById('det-sn').innerText = state.sn;
-      } else {
-        boxSn.classList.add('hidden');
-      }
-
-      const boxKet = document.getElementById('box-keterangan');
-      if (state.keterangan && state.keterangan !== '-') {
-        boxKet.classList.remove('hidden');
-        document.getElementById('det-keterangan').innerText = state.keterangan;
-      } else {
-        boxKet.classList.add('hidden');
-      }
-
-      // Link WA bantuan
-      const pesanWa = `Halo Admin DeKa Reload, saya mau tanya transaksi:\nID: ${state.id_trx}\nProduk: ${state.produk}\nNomor: ${noBersih}\nStatus: ${state.status}`;
-      document.getElementById('link-wa-bantuan').href = `https://wa.me/628811168230?text=${encodeURIComponent(pesanWa)}`;
-    }
-
-    function salinTeksEl(idEl, btnEl) {
-      const txt = (document.getElementById(idEl).innerText || '').trim();
-      if (!txt || txt === '-') return;
-      navigator.clipboard.writeText(txt);
-      tampilkanToast('Berhasil disalin!', 'success');
-      if (btnEl) {
-        const old = btnEl.innerHTML;
-        btnEl.innerHTML = '<i class="fas fa-check text-emerald-400"></i>';
-        setTimeout(() => { btnEl.innerHTML = old; }, 1200);
-      }
-    }
-
-    function salinNominalBayar(btnEl) {
-      navigator.clipboard.writeText(String(Math.round(Number(state.total_unik) || 0)));
-      tampilkanToast('Nominal disalin!', 'success');
-      if (btnEl) {
-        const old = btnEl.innerHTML;
-        btnEl.innerHTML = '<i class="fas fa-check text-emerald-400"></i>';
-        setTimeout(() => { btnEl.innerHTML = old; }, 1200);
-      }
-    }
-
-    async function unduhGambarQris() {
-      if (!state.qris_url) return;
       try {
-        const resp = await fetch(state.qris_url);
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `QRIS_${state.id_trx || 'DEKA'}_${normalisasiNomorTujuan(state.nomor, state.kode_produk, state.provider) || 'BAYAR'}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        tampilkanToast('QRIS disimpan.', 'success');
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return "";
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jakarta",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(d);
+        const get = (t) => (parts.find(p => p.type === t) || {}).value || "";
+        return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
       } catch (e) {
-        window.open(state.qris_url, '_blank');
+        return "";
       }
     }
 
-    function mulaiPolling() {
-      hentikanPolling();
-      if (state.status === 'SUKSES' || state.status === 'GAGAL') return;
-      pollTimer = setInterval(() => {
-        if (state.status === 'SUKSES' || state.status === 'GAGAL') {
+    function sanitasiHttpUrl(urlRaw) {
+      const u = (urlRaw || "").toString().trim();
+      return /^https?:\/\//i.test(u) ? u : "";
+    }
+
+    function sanitasiQrImgUrl(urlRaw) {
+      const u = (urlRaw || "").toString().trim();
+      return (/^https?:\/\//i.test(u) || /^data:image\//i.test(u)) ? u : "";
+    }
+
+    function labelGatewayTampil(gw) {
+      if (gw === "KPAYMENT") return "QRIS KPayment";
+      if (gw === "INDOAPI") return "QRIS IndoApi";
+      return "-";
+    }
+
+    function salinTeks(teks, btnEl) {
+      if (!teks) return;
+      navigator.clipboard.writeText(teks);
+      if (btnEl) {
+        const oldHtml = btnEl.innerHTML;
+        btnEl.innerHTML = '<i class="fas fa-check text-emerald-400"></i> <span>Tersalin</span>';
+        setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1200);
+      }
+    }
+
+    function bacaAngkaValid(val) {
+      if (val === undefined || val === null || val === "") return NaN;
+      const n = Number(val);
+      return isNaN(n) ? NaN : Math.round(n);
+    }
+
+    // Hydrate data awal dari localStorage cache (0ms sebelum fetch selesai)
+    let statusAwalTerdeteksi = "MEMUAT";
+    if (isNewOrderFlag) {
+      statusAwalTerdeteksi = totalBayarAngka === 0 ? "PROSES" : "MENUNGGU PEMBAYARAN";
+    } else {
+      const cacheTrx = cariCacheTransaksiLokal(idTrx);
+      if (cacheTrx) {
+        if (cacheTrx.produk && (namaProduk === "-" || !namaProduk)) {
+          namaProduk = cacheTrx.produk;
+        }
+        if (cacheTrx.kode_produk && !kodeProduk) {
+          kodeProduk = cacheTrx.kode_produk;
+        }
+        if (cacheTrx.provider && (providerNama === "-" || !providerNama)) {
+          providerNama = cacheTrx.provider;
+        }
+        if (cacheTrx.nomor && (nomorTujuan === "-" || !nomorTujuan || (nomorTujuan.includes("*") && !cacheTrx.nomor.includes("*")))) {
+          nomorTujuan = normalisasiNomorTujuan(cacheTrx.nomor, kodeProduk, providerNama);
+        } else if (nomorTujuan && nomorTujuan !== "-") {
+          nomorTujuan = normalisasiNomorTujuan(nomorTujuan, kodeProduk, providerNama);
+        }
+        if (cacheTrx.harga > 0 && totalBayarAngka <= 0) {
+          totalBayarAngka = cacheTrx.harga;
+          hargaDasarAngka = cacheTrx.harga;
+        }
+        if (cacheTrx.payment_gateway && !paymentGatewayAktif) {
+          paymentGatewayAktif = cacheTrx.payment_gateway;
+        }
+        snAwalCached = cacheTrx.sn || "";
+        ketAwalCached = cacheTrx.keterangan || "";
+        waktuAwalCached = cacheTrx.tanggal || "";
+
+        detailAdminData = {
+          kode_produk: cacheTrx.kode_produk || kodeProduk,
+          produk: namaProduk,
+          nomor: nomorTujuan,
+          harga: cacheTrx.harga > 0 ? cacheTrx.harga : hargaDasarAngka,
+          modal: cacheTrx.modal || 0,
+          laba: cacheTrx.laba,
+          status: cacheTrx.status || "",
+          keterangan: ketAwalCached,
+          payment_gateway: paymentGatewayAktif
+        };
+
+        if (cacheTrx.status && statusParamAwal) {
+          if (isStatusTerminal(cacheTrx.status)) {
+            statusAwalTerdeteksi = cacheTrx.status;
+          } else if (isStatusTerminal(statusParamAwal)) {
+            statusAwalTerdeteksi = statusParamAwal;
+          } else {
+            statusAwalTerdeteksi = cacheTrx.status;
+          }
+        } else {
+          statusAwalTerdeteksi = cacheTrx.status || statusParamAwal || "MEMUAT";
+        }
+      } else if (statusParamAwal) {
+        statusAwalTerdeteksi = statusParamAwal;
+      }
+    }
+
+    // TERAPKAN INFO DUAL GATEWAY & NOMINAL UNIK DARI SERVER (addTransaction / cekStatus)
+    function terapkanInfoPembayaran(payload) {
+      if (!payload || typeof payload !== "object") return;
+
+      const urlBaru = sanitasiHttpUrl(payload.payment_url || payload.checkout_url || payload.pay_url || "");
+      if (urlBaru) paymentUrlAktif = urlBaru;
+
+      const gwBaru = normalisasiGateway(payload.payment_gateway || payload.gateway || "", paymentUrlAktif);
+      if (gwBaru) paymentGatewayAktif = gwBaru;
+
+      const rawAmountPayable = bacaAngkaValid(payload.amount_payable);
+      const rawTotalUnik = bacaAngkaValid(payload.total_unik);
+      const rawTotalBayar = bacaAngkaValid(payload.total_bayar);
+      const rawAmount = bacaAngkaValid(payload.amount);
+      const rawBaseExplicit = !isNaN(bacaAngkaValid(payload.base_amount))
+        ? bacaAngkaValid(payload.base_amount)
+        : (!isNaN(bacaAngkaValid(payload.harga_awal))
+          ? bacaAngkaValid(payload.harga_awal)
+          : (!isNaN(bacaAngkaValid(payload.original_amount))
+            ? bacaAngkaValid(payload.original_amount)
+            : bacaAngkaValid(payload.harga_jual)));
+      const rawUnique = !isNaN(bacaAngkaValid(payload.unique_code))
+        ? bacaAngkaValid(payload.unique_code)
+        : bacaAngkaValid(payload.kode_unik);
+
+      if (!isNaN(rawAmountPayable) && rawAmountPayable >= 0) {
+        totalBayarAngka = rawAmountPayable;
+      } else if (!isNaN(rawTotalUnik) && rawTotalUnik >= 0) {
+        totalBayarAngka = rawTotalUnik;
+      } else if (!isNaN(rawTotalBayar) && rawTotalBayar >= 0) {
+        totalBayarAngka = rawTotalBayar;
+      } else if (!isNaN(rawAmount) && rawAmount >= 0) {
+        totalBayarAngka = rawAmount;
+      }
+
+      if (!isNaN(rawBaseExplicit) && rawBaseExplicit > 0) {
+        hargaDasarAngka = rawBaseExplicit;
+      } else if (!isNaN(rawAmountPayable) && !isNaN(rawTotalBayar) && rawTotalBayar > 0 && rawTotalBayar !== rawAmountPayable) {
+        hargaDasarAngka = rawTotalBayar;
+      }
+
+      if (!isNaN(rawUnique) && rawUnique > 0) {
+        kodeUnikAngka = Math.abs(rawUnique);
+      } else if (hargaDasarAngka > 0 && totalBayarAngka > 0 && hargaDasarAngka !== totalBayarAngka) {
+        kodeUnikAngka = Math.abs(hargaDasarAngka - totalBayarAngka);
+      }
+
+      if (payload.invoice || payload.reference || payload.ref_id) {
+        invoiceAktif = (payload.invoice || payload.reference || payload.ref_id || "").toString().trim();
+      }
+
+      if (payload.expired_at || payload.expires_at) {
+        const parsedExp = new Date(payload.expired_at || payload.expires_at).getTime();
+        if (!isNaN(parsedExp) && parsedExp > Date.now()) {
+          expiredTimestamp = parsedExp;
+        }
+      }
+
+      renderInfoPembayaran();
+    }
+
+    function renderInfoPembayaran() {
+      document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
+
+      const badgeGw = document.getElementById("badge-gateway-bayar");
+      const badgeAdminGw = document.getElementById("admin-gateway-badge");
+      const rowDetGw = document.getElementById("row-det-gateway");
+      const detGw = document.getElementById("det-gateway");
+
+      if (paymentGatewayAktif && totalBayarAngka > 0) {
+        const clsGw = paymentGatewayAktif === "KPAYMENT"
+          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/35"
+          : "bg-cyan-500/20 text-cyan-300 border-cyan-500/35";
+
+        badgeGw.innerText = paymentGatewayAktif;
+        badgeGw.className = `text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${clsGw}`;
+
+        if (badgeAdminGw && isAdminLoggedIn()) {
+          badgeAdminGw.innerText = paymentGatewayAktif;
+          badgeAdminGw.className = `text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${clsGw}`;
+        }
+
+        rowDetGw.classList.remove("hidden");
+        detGw.innerText = labelGatewayTampil(paymentGatewayAktif);
+        detGw.className = paymentGatewayAktif === "KPAYMENT"
+          ? "font-semibold text-emerald-300 text-right"
+          : "font-semibold text-cyan-300 text-right";
+      } else {
+        badgeGw.classList.add("hidden");
+        if (badgeAdminGw) badgeAdminGw.classList.add("hidden");
+        rowDetGw.classList.add("hidden");
+      }
+
+      const boxUnik = document.getElementById("box-rincian-unik");
+      const rowHargaAwal = document.getElementById("row-harga-awal");
+      const teksHargaAwal = document.getElementById("teks-harga-awal");
+      const labelKodeUnik = document.getElementById("label-kode-unik");
+      const teksKodeUnik = document.getElementById("teks-kode-unik");
+      const noteTepat = document.getElementById("note-nominal-tepat");
+
+      const selisih = (hargaDasarAngka > 0 && totalBayarAngka > 0)
+        ? (totalBayarAngka - hargaDasarAngka)
+        : 0;
+      const adaUnik = totalBayarAngka > 0 && (kodeUnikAngka > 0 || selisih !== 0);
+
+      if (adaUnik) {
+        boxUnik.classList.remove("hidden");
+
+        if (selisih < 0) {
+          const pot = Math.abs(selisih);
+          rowHargaAwal.classList.remove("hidden");
+          teksHargaAwal.innerText = formatRupiah(hargaDasarAngka);
+          labelKodeUnik.innerText = paymentGatewayAktif === "KPAYMENT" ? "Potongan Kode Unik" : "Kode Unik";
+          teksKodeUnik.innerText = `-Rp ${formatAngka(pot)}`;
+          teksKodeUnik.className = "font-mono font-bold text-emerald-400";
+        } else if (selisih > 0) {
+          rowHargaAwal.classList.remove("hidden");
+          teksHargaAwal.innerText = formatRupiah(hargaDasarAngka);
+          labelKodeUnik.innerText = "Kode Unik";
+          teksKodeUnik.innerText = `+Rp ${formatAngka(selisih)}`;
+          teksKodeUnik.className = "font-mono font-bold text-amber-300";
+        } else {
+          rowHargaAwal.classList.add("hidden");
+          labelKodeUnik.innerText = "Kode Unik Tersemat";
+          teksKodeUnik.innerText = `${kodeUnikAngka}`;
+          teksKodeUnik.className = "font-mono font-bold text-emerald-400";
+        }
+
+        if (statusSaatIni === "MENUNGGU PEMBAYARAN") {
+          noteTepat.classList.remove("hidden");
+        } else {
+          noteTepat.classList.add("hidden");
+        }
+      } else {
+        boxUnik.classList.add("hidden");
+      }
+
+      const btnPayUrl = document.getElementById("btn-buka-payment-url");
+      const linkGwOnly = document.getElementById("qris-gateway-only-link");
+      const linkErrGw = document.getElementById("qris-error-gateway-link");
+
+      if (paymentUrlAktif && statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
+        btnPayUrl.href = paymentUrlAktif;
+        btnPayUrl.classList.remove("hidden");
+        if (linkGwOnly) linkGwOnly.href = paymentUrlAktif;
+        if (linkErrGw) {
+          linkErrGw.href = paymentUrlAktif;
+          linkErrGw.classList.remove("hidden");
+        }
+      } else {
+        btnPayUrl.classList.add("hidden");
+        if (linkErrGw) linkErrGw.classList.add("hidden");
+      }
+
+      if (invoiceAktif) {
+        document.getElementById("info-invoice-qris").classList.remove("hidden");
+        document.getElementById("teks-invoice-qris").innerText = `Invoice: ${invoiceAktif}`;
+      }
+    }
+
+    // EKSTRAK SN BERSIH (MENDUKUNG 1 BARIS MAUPUN MULTILINE SEPERTI CEK KUOTA) TANPA SALDO / LOG SERVER
+    function ekstrakSnBersih(snCol, ketCol, statusTrx) {
+      const snLangsung = (snCol || "").toString().replace(/\r\n/g, "\n").trim();
+      const ketRaw = (ketCol || "").toString().replace(/\r\n/g, "\n").trim();
+
+      if (snLangsung && snLangsung !== "#N/A" && snLangsung !== "-") {
+        return { teks: snLangsung, isSn: true };
+      }
+
+      if (!ketRaw) return { teks: "", isSn: false };
+
+      const matchSn = ketRaw.match(/\bSN\s*[:=]\s*([\s\S]+?)(?=(?:\r?\n|\s)*\.\s*Saldo\b|(?:\r?\n|\s)+Saldo\s*[:=]?\s*[\d.,]+\s*(?:[-+=]|@\d|$)|(?:\r?\n|\s)+@\d{1,2}\/\d{1,2}|$)/i);
+      if (matchSn && matchSn[1]) {
+        const hasilSn = matchSn[1].replace(/[\s.]+$/, "").trim();
+        if (hasilSn && hasilSn !== "#N/A" && hasilSn !== "-") {
+          return { teks: hasilSn, isSn: true };
+        }
+      }
+
+      if (statusTrx === "GAGAL") {
+        let bersihGagal = ketRaw
+          .replace(/T#\d+\s*/gi, "")
+          .replace(/R#[A-Z0-9]+\s*/gi, "")
+          .replace(/\.?\s*Saldo\s*[^@\n\r]*/gi, "")
+          .replace(/@\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*\d{1,2}:\d{2}(?::\d{2})?/g, "")
+          .trim();
+        return { teks: bersihGagal, isSn: false };
+      }
+
+      return { teks: "", isSn: false };
+    }
+
+    function tampilkanKotakSn(snCol, ketCol, st) {
+      const hasilSn = ekstrakSnBersih(snCol, ketCol, st);
+      const boxSn = document.getElementById("box-keterangan-sn");
+      const labelSn = document.getElementById("label-judul-sn");
+      const teksSn = document.getElementById("teks-keterangan-sn");
+
+      if (hasilSn.teks !== "" && (st === "SUKSES" || st === "GAGAL")) {
+        const isMultiline = hasilSn.teks.includes("\n");
+        boxSn.classList.remove("hidden");
+        teksSn.textContent = hasilSn.teks;
+
+        if (hasilSn.isSn) {
+          if (isMultiline) {
+            labelSn.innerText = "** Info / Serial Number **";
+            teksSn.className = "font-mono text-xs font-semibold text-emerald-300 whitespace-pre-wrap break-words select-all leading-relaxed text-left";
+          } else {
+            labelSn.innerText = "** Serial Number **";
+            teksSn.className = "font-mono text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide break-all select-all leading-snug";
+          }
+        } else {
+          labelSn.innerText = "Keterangan";
+          teksSn.className = "font-mono text-xs font-semibold text-red-300 whitespace-pre-wrap break-words select-all leading-relaxed" + (isMultiline ? " text-left" : "");
+        }
+      } else {
+        boxSn.classList.add("hidden");
+      }
+    }
+
+    // 1. RENDER LANGSUNG SEMUA ELEMEN HALAMAN & PANEL ADMIN (0ms)
+    function renderUIUtamaLangsung() {
+      nomorTujuan = normalisasiNomorTujuan(nomorTujuan, detailAdminData.kode_produk || kodeProduk, providerNama) || "-";
+      document.getElementById("header-id-trx").innerText = `#${idTrx || "-"}`;
+      document.getElementById("det-id-trx").innerText = idTrx || "-";
+      document.getElementById("det-produk").innerText = namaProduk;
+      document.getElementById("det-nomor").innerText = nomorTujuan;
+      document.getElementById("det-provider").innerText = providerNama;
+
+      if (waktuAwalCached) {
+        const tglFmt = formatWaktuStruk(waktuAwalCached);
+        if (tglFmt) document.getElementById("det-waktu-trx").innerText = tglFmt + " WIB";
+      }
+
+      perbaruiLinkWaBantuan();
+
+      if (isAdminLoggedIn()) {
+        document.getElementById("badge-admin-bayar").classList.remove("hidden");
+        document.getElementById("panel-kontrol-admin").classList.remove("hidden");
+        document.getElementById("admin-kode-produk-badge").innerText = detailAdminData.kode_produk || kodeProduk || "-";
+        const jualInit = detailAdminData.harga > 0 ? detailAdminData.harga : hargaDasarAngka;
+        const modalInit = detailAdminData.modal || 0;
+        const labaInit = detailAdminData.laba !== null ? detailAdminData.laba : (modalInit > 0 ? jualInit - modalInit : 0);
+        document.getElementById("admin-val-jual").innerText = formatRupiahNominal(jualInit);
+        document.getElementById("admin-val-modal").innerText = formatRupiahNominal(modalInit);
+        document.getElementById("admin-val-laba").innerText = formatRupiahNominal(labaInit);
+      }
+
+      renderInfoPembayaran();
+      updateBannerStatus(statusAwalTerdeteksi, snAwalCached, ketAwalCached);
+    }
+
+    function updateBannerStatus(stRaw, snCol, ketCol) {
+      let st = normalisasiStatus(stRaw) || "MEMUAT";
+      statusSaatIni = st;
+
+      const banner = document.getElementById("banner-status");
+      const ikonWrap = document.getElementById("banner-ikon-wrap");
+      const ikon = document.getElementById("banner-ikon");
+      const badge = document.getElementById("banner-badge");
+      const judul = document.getElementById("banner-judul");
+      const sub = document.getElementById("banner-sub");
+      const sectionQris = document.getElementById("section-qris");
+
+      if (st === "MEMUAT") {
+        banner.className = "bg-gray-800/90 border border-gray-700 rounded-2xl p-3.5 flex items-center gap-3.5";
+        ikonWrap.className = "w-11 h-11 rounded-full bg-gray-700/70 border border-gray-600 flex items-center justify-center flex-shrink-0";
+        ikon.className = "fas fa-spinner fa-spin text-blue-400 text-lg";
+        badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-gray-700 text-gray-300 border border-gray-600";
+        badge.innerText = "MEMUAT";
+        judul.innerText = "Memuat Detail Transaksi...";
+        sub.innerText = "Mengambil status terbaru dari server.";
+        sectionQris.classList.add("hidden");
+        hentikanTimer();
+      } else if (st === "MENUNGGU PEMBAYARAN") {
+        banner.className = "bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
+        ikonWrap.className = "w-11 h-11 rounded-full bg-amber-500/20 border border-amber-500/30 flex items-center justify-center flex-shrink-0";
+        ikon.className = "fas fa-clock text-amber-400 text-lg";
+        badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        badge.innerText = "MENUNGGU PEMBAYARAN";
+        judul.innerText = "Selesaikan Pembayaran QRIS";
+        sub.innerText = "Scan kode QRIS di bawah sebelum batas waktu berakhir.";
+        if (totalBayarAngka > 0) {
+          sectionQris.classList.remove("hidden");
+          mulaiTimerBayar();
+        } else {
+          sectionQris.classList.add("hidden");
+        }
+      } else if (st === "PROSES") {
+        banner.className = "bg-blue-500/10 border border-blue-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
+        ikonWrap.className = "w-11 h-11 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center flex-shrink-0";
+        ikon.className = "fas fa-cog fa-spin text-blue-400 text-lg";
+        badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30";
+        badge.innerText = "PROSES";
+        judul.innerText = "Transaksi Sedang Diproses";
+        sub.innerText = "Pembayaran diterima! Sistem sedang mengisi ke nomor tujuan.";
+        sectionQris.classList.add("hidden");
+        hentikanTimer();
+      } else if (st === "SUKSES") {
+        banner.className = "bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
+        ikonWrap.className = "w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center flex-shrink-0";
+        ikon.className = "fas fa-check-circle text-emerald-400 text-xl";
+        badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        badge.innerText = "SUKSES";
+        judul.innerText = "Transaksi Berhasil!";
+        sub.innerText = "Pengisian ke nomor tujuan telah selesai.";
+        sectionQris.classList.add("hidden");
+        hentikanPolling();
+        hentikanTimer();
+      } else if (st === "GAGAL") {
+        banner.className = "bg-red-500/10 border border-red-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
+        ikonWrap.className = "w-11 h-11 rounded-full bg-red-500/20 border border-red-500/30 flex items-center justify-center flex-shrink-0";
+        ikon.className = "fas fa-times-circle text-red-400 text-xl";
+        badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30";
+        badge.innerText = "GAGAL";
+        judul.innerText = "Transaksi Gagal / Kadaluarsa";
+        sub.innerText = "Silakan buat pesanan baru atau hubungi admin.";
+        sectionQris.classList.add("hidden");
+        hentikanPolling();
+        hentikanTimer();
+      }
+
+      renderInfoPembayaran();
+
+      if (isAdminLoggedIn() && ketCol && ketCol.toString().trim() !== "") {
+        document.getElementById("admin-raw-log-box").classList.remove("hidden");
+        document.getElementById("admin-raw-log-text").textContent = ketCol.toString().trim();
+      }
+
+      tampilkanKotakSn(snCol, ketCol, st);
+    }
+
+    // 2. KONTROL TAMPILAN KOTAK QRIS
+    function setBtnSimpanQrisAktif(aktif) {
+      const btnSimpan = document.getElementById("btn-simpan-qris");
+      if (aktif) {
+        btnSimpan.disabled = false;
+        btnSimpan.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow active:scale-95 cursor-pointer";
+      } else {
+        btnSimpan.disabled = true;
+        btnSimpan.className = "bg-gray-700 text-gray-400 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-not-allowed";
+      }
+    }
+
+    function setQrisBoxLoading() {
+      document.getElementById("qris-loading-state").classList.remove("hidden");
+      document.getElementById("qris-ready-state").classList.add("hidden");
+      document.getElementById("qris-gateway-only-state").classList.add("hidden");
+      document.getElementById("qris-error-state").classList.add("hidden");
+      setBtnSimpanQrisAktif(false);
+    }
+
+    function setQrisBoxGatewayOnly(payUrl) {
+      const validUrl = sanitasiHttpUrl(payUrl);
+      if (!validUrl) {
+        setQrisBoxError("Kode QRIS belum tersedia.");
+        return;
+      }
+      paymentUrlAktif = validUrl;
+      document.getElementById("qris-loading-state").classList.add("hidden");
+      document.getElementById("qris-ready-state").classList.add("hidden");
+      document.getElementById("qris-error-state").classList.add("hidden");
+      document.getElementById("qris-gateway-only-link").href = validUrl;
+      document.getElementById("qris-gateway-only-state").classList.remove("hidden");
+      setBtnSimpanQrisAktif(false);
+      renderInfoPembayaran();
+    }
+
+    function setQrisBoxError(pesan) {
+      document.getElementById("qris-loading-state").classList.add("hidden");
+      document.getElementById("qris-ready-state").classList.add("hidden");
+      document.getElementById("qris-gateway-only-state").classList.add("hidden");
+      document.getElementById("qris-error-state").classList.remove("hidden");
+      document.getElementById("qris-error-msg").innerText = pesan || "Gagal membuat QRIS";
+      const errLink = document.getElementById("qris-error-gateway-link");
+      if (paymentUrlAktif) {
+        errLink.href = paymentUrlAktif;
+        errLink.classList.remove("hidden");
+      } else {
+        errLink.classList.add("hidden");
+      }
+      setBtnSimpanQrisAktif(false);
+    }
+
+    function tampilkanKodeQris(qrisStr, qrImgUrl, invoiceStr, expiredAtStr) {
+      qrisStringAktif = (qrisStr || "").toString().trim();
+      qrImageAktif = sanitasiQrImgUrl(qrImgUrl);
+      if (invoiceStr) invoiceAktif = invoiceStr.toString().trim();
+
+      if (!qrisStringAktif && !qrImageAktif) {
+        if (paymentUrlAktif) {
+          setQrisBoxGatewayOnly(paymentUrlAktif);
+        } else {
+          setQrisBoxError("Kode QRIS belum tersedia.");
+        }
+        return;
+      }
+
+      document.getElementById("qris-loading-state").classList.add("hidden");
+      document.getElementById("qris-error-state").classList.add("hidden");
+      document.getElementById("qris-gateway-only-state").classList.add("hidden");
+      document.getElementById("qris-ready-state").classList.remove("hidden");
+
+      const canvasTarget = document.getElementById("qris-canvas-target");
+      const imgFallback = document.getElementById("qris-img-fallback");
+      canvasTarget.innerHTML = "";
+
+      if (qrisStringAktif && typeof QRCode !== "undefined") {
+        imgFallback.classList.add("hidden");
+        canvasTarget.classList.remove("hidden");
+        new QRCode(canvasTarget, {
+          text: qrisStringAktif,
+          width: 240,
+          height: 240,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else if (qrImageAktif) {
+        canvasTarget.classList.add("hidden");
+        imgFallback.src = qrImageAktif;
+        imgFallback.classList.remove("hidden");
+      }
+
+      if (expiredAtStr) {
+        const parsedExp = new Date(expiredAtStr).getTime();
+        if (!isNaN(parsedExp) && parsedExp > Date.now()) {
+          expiredTimestamp = parsedExp;
+        }
+      }
+
+      renderInfoPembayaran();
+      setBtnSimpanQrisAktif(true);
+    }
+
+    // 3. BUAT TRANSAKSI BARU KE SERVER ATAU AMBIL STATUS
+    async function inisialisasiAlurPembayaran() {
+      if (!idTrx) {
+        updateBannerStatus("GAGAL", "", "ID transaksi tidak ditemukan di URL.");
+        return;
+      }
+
+      const pendingRaw = sessionStorage.getItem(`deka_pending_order_${idTrx}`);
+      if (pendingRaw || isNewOrderFlag) {
+        let pendingData = null;
+        try {
+          pendingData = pendingRaw ? JSON.parse(pendingRaw) : null;
+        } catch (e) {}
+
+        const kProd = pendingData ? pendingData.kode_produk : kodeProduk;
+        const nProd = pendingData ? pendingData.nama_produk : namaProduk;
+        const noHpRaw = pendingData ? pendingData.no_hp : nomorTujuan;
+        const noHp = normalisasiNomorTujuan(noHpRaw, kProd, providerNama);
+        if (noHp && noHp !== "-") {
+          nomorTujuan = noHp;
+          detailAdminData.nomor = noHp;
+          document.getElementById("det-nomor").innerText = nomorTujuan;
+          perbaruiLinkWaBantuan();
+        }
+        const tot = pendingData ? pendingData.total_bayar : totalBayarAngka;
+        const rawDiskon = (pendingData && pendingData.diskon !== undefined)
+          ? pendingData.diskon
+          : diskonParam;
+        const isDiskon = String(rawDiskon || "").trim().toLowerCase() === "ya";
+        const diskonQuery = isDiskon ? "&diskon=ya" : "";
+
+        if (tot > 0) {
+          hargaDasarAngka = Math.round(Number(tot) || 0);
+          updateBannerStatus("MENUNGGU PEMBAYARAN", "", "");
+          setQrisBoxLoading();
+        } else {
+          updateBannerStatus("PROSES", "", "");
+        }
+
+        sedangCreateOrderPromise = (async () => {
+          try {
+            const urlCreate = `${webAppUrl}?action=addTransaction&id_trx=${encodeURIComponent(idTrx)}&kode_produk=${encodeURIComponent(kProd)}&nama_produk=${encodeURIComponent(nProd)}&no_hp=${encodeURIComponent(noHp)}&total_bayar=${tot}${diskonQuery}`;
+            const resp = await fetch(urlCreate);
+            const resJson = await resp.json();
+            sessionStorage.removeItem(`deka_pending_order_${idTrx}`);
+
+            if (resJson && resJson.is_free) {
+              totalBayarAngka = 0;
+              renderInfoPembayaran();
+              updateBannerStatus("PROSES", "", "");
+            } else if (resJson && resJson.status === "success") {
+              terapkanInfoPembayaran(resJson);
+              const qrStr = resJson.qris_string || resJson.qr_string || resJson.qr_content || "";
+              const qrImg = resJson.qr_image || resJson.qr_url || "";
+              const invStr = resJson.invoice || resJson.reference || resJson.ref_id || "";
+              const expStr = resJson.expired_at || resJson.expires_at || "";
+
+              if (qrStr || qrImg) {
+                tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
+              } else if (paymentUrlAktif) {
+                setQrisBoxGatewayOnly(paymentUrlAktif);
+              } else {
+                setQrisBoxError("Kode QRIS belum tersedia.");
+              }
+            } else {
+              if (resJson) terapkanInfoPembayaran(resJson);
+              setQrisBoxError((resJson && resJson.message) ? resJson.message : "Gagal membuat tagihan QRIS.");
+            }
+          } catch (err) {
+            setQrisBoxError("Koneksi terputus saat membuat QRIS.");
+          } finally {
+            sedangCreateOrderPromise = null;
+            if (isAdminLoggedIn()) muatDetailAdmin();
+          }
+        })();
+
+        await sedangCreateOrderPromise;
+        mulaiPollingStatus();
+      } else {
+        // Hanya tampilkan kotak loading QRIS jika memang terdeteksi MENUNGGU PEMBAYARAN
+        if (statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
+          setQrisBoxLoading();
+        }
+
+        // Ambil status & detail admin secara paralel agar lebih cepat
+        const tasks = [cekStatusSekarang(false)];
+        if (isAdminLoggedIn()) tasks.push(muatDetailAdmin());
+        await Promise.allSettled(tasks);
+
+        if (!isStatusTerminal(statusSaatIni)) {
+          mulaiPollingStatus();
+        }
+      }
+    }
+
+    async function muatUlangQris() {
+      setQrisBoxLoading();
+      await cekStatusSekarang(true);
+    }
+
+    async function cekStatusSekarang(isManualClick) {
+      if (!idTrx) return;
+      const ikonRef = document.getElementById("ikon-refresh-bayar");
+      if (isManualClick && ikonRef) {
+        ikonRef.classList.add("fa-spin");
+      }
+
+      try {
+        const resp = await fetch(`${webAppUrl}?action=getProducts&sub_action=cekStatus&id_trx=${encodeURIComponent(idTrx)}`);
+        const data = await resp.json();
+
+        if (data && data.status && data.status !== "NOT_FOUND") {
+          terapkanInfoPembayaran(data);
+
+          if (data.kode_produk && !kodeProduk) {
+            kodeProduk = data.kode_produk.toString().trim();
+          }
+          if (data.provider && (providerNama === "-" || !providerNama)) {
+            providerNama = data.provider.toString().trim();
+            document.getElementById("det-provider").innerText = providerNama;
+          }
+          const noDariServer = data.nomor || data.no_hp || "";
+          if (noDariServer && noDariServer !== "-") {
+            const noNormServer = normalisasiNomorTujuan(noDariServer, kodeProduk, providerNama);
+            const currentMasked = !nomorTujuan || nomorTujuan === "-" || nomorTujuan.includes("*");
+            if (noNormServer && (!noNormServer.includes("*") || currentMasked)) {
+              nomorTujuan = noNormServer;
+              document.getElementById("det-nomor").innerText = nomorTujuan;
+              perbaruiLinkWaBantuan();
+            }
+          }
+
+          if (data.tanggal) {
+            const tglFmt = formatWaktuStruk(data.tanggal);
+            if (tglFmt) document.getElementById("det-waktu-trx").innerText = tglFmt + " WIB";
+          }
+
+          const stBaru = normalisasiStatus(data.status);
+          updateBannerStatus(stBaru, data.sn, data.keterangan);
+          syncStatusParamInUrl(stBaru);
+
+          if (stBaru === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
+            if (!qrisStringAktif && !qrImageAktif) {
+              const qrStr = data.qris_string || data.qr_string || data.qr_content || "";
+              const qrImg = data.qr_image || data.qr_url || "";
+              const invStr = data.invoice || data.reference || data.ref_id || "";
+              const expStr = data.expired_at || data.expires_at || "";
+
+              if (qrStr || qrImg) {
+                tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
+              } else if (paymentUrlAktif) {
+                setQrisBoxGatewayOnly(paymentUrlAktif);
+              } else {
+                setQrisBoxError("QRIS tidak tersedia untuk transaksi ini.");
+              }
+            }
+          }
+        } else if (data && data.status === "NOT_FOUND" && statusSaatIni === "MEMUAT") {
+          updateBannerStatus("GAGAL", "", "Transaksi tidak ditemukan di server.");
+        }
+      } catch (e) {
+        console.error(e);
+        if (statusSaatIni === "MEMUAT") {
+          document.getElementById("banner-sub").innerText = "Gagal terhubung ke server. Ketuk tombol refresh di kanan atas.";
+        }
+      } finally {
+        if (ikonRef) ikonRef.classList.remove("fa-spin");
+      }
+    }
+
+    function mulaiPollingStatus() {
+      if (pollingInterval) clearInterval(pollingInterval);
+      pollingInterval = setInterval(() => {
+        if (isStatusTerminal(statusSaatIni)) {
           hentikanPolling();
           return;
         }
-        cekStatusPembayaran(false);
-      }, 6000);
+        cekStatusSekarang(false);
+      }, 4000);
     }
 
     function hentikanPolling() {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        pollingInterval = null;
       }
     }
 
-    async function cekStatusPembayaran(isManual) {
-      if (!state.id_trx) return;
-      const btn = document.getElementById('btn-cek-status');
-      const oldHtml = btn ? btn.innerHTML : '';
-      if (isManual && btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengecek...';
-      }
+    // 4. TIMER HITUNG MUNDUR 15 MENIT
+    function updateTeksTimer() {
+      const sisaMs = expiredTimestamp - Date.now();
+      const el = document.getElementById("timer-bayar");
+      if (!el) return;
 
-      try {
-        if (isAdminLoggedIn()) {
-          const resp = await fetch(webAppUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'adminGetDetailTrx',
-              token: getAdminToken(),
-              id_trx: state.id_trx
-            })
-          });
-          const resJson = await resp.json();
-          if (resJson && resJson.success && resJson.data) {
-            terapkanInfoPembayaran(resJson.data);
-            renderUIUtamaLangsung();
-            if (isManual) tampilkanToast('Status diperbarui: ' + state.status, 'success');
-          }
-        } else {
-          const resp = await fetch(`${webAppUrl}?action=checkStatus&id_trx=${encodeURIComponent(state.id_trx)}`);
-          const resJson = await resp.json();
-          if (resJson && (resJson.status || resJson.data)) {
-            terapkanInfoPembayaran(resJson.data || resJson);
-            renderUIUtamaLangsung();
-            if (isManual) tampilkanToast('Status diperbarui: ' + state.status, 'success');
-          }
-        }
-      } catch (e) {
-        if (isManual) tampilkanToast('Gagal mengecek status ke server.', 'error');
-      } finally {
-        if (isManual && btn) {
-          btn.disabled = false;
-          btn.innerHTML = oldHtml;
-        }
+      if (sisaMs <= 0) {
+        el.innerText = "00:00";
+        hentikanTimer();
+        return;
+      }
+      const totalDetik = Math.floor(sisaMs / 1000);
+      const menit = Math.floor(totalDetik / 60).toString().padStart(2, "0");
+      const detik = (totalDetik % 60).toString().padStart(2, "0");
+      el.innerText = `${menit}:${detik}`;
+    }
+
+    function mulaiTimerBayar() {
+      if (timerInterval) return;
+      updateTeksTimer();
+      timerInterval = setInterval(updateTeksTimer, 1000);
+    }
+
+    function hentikanTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
       }
     }
 
-    async function cekManualAdmin() {
-      if (!isAdminLoggedIn() || !state.id_trx) return;
-      const btn = document.getElementById('btn-admin-cek-bayar');
-      const oldHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Cek...</span>';
+    // 5. SIMPAN GAMBAR QRIS KE GALERI (DENGAN NOMINAL TEPAT & GUARD CORS)
+    function simpanGambarQris() {
+      const canvas = document.querySelector("#qris-canvas-target canvas");
+      const img = document.querySelector("#qris-canvas-target img") || document.getElementById("qris-img-fallback");
 
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = 420;
+      exportCanvas.height = 520;
+      const ctx = exportCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("QRIS DeKa Reload", 210, 42);
+
+      ctx.fillStyle = "#2563eb";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(formatRupiah(totalBayarAngka), 210, 74);
+
+      const noQris = normalisasiNomorTujuan(nomorTujuan, detailAdminData.kode_produk || kodeProduk, providerNama);
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "13px monospace";
+      ctx.fillText(`ID: #${idTrx} • ${noQris}`, 210, 98);
+
+      const drawAndDownload = (sourceEl) => {
+        try {
+          ctx.drawImage(sourceEl, 60, 118, 300, 300);
+          ctx.fillStyle = "#374151";
+          ctx.font = "12px sans-serif";
+          ctx.fillText("Scan menggunakan DANA, GoPay, OVO, ShopeePay, M-Banking", 210, 452);
+          if (kodeUnikAngka > 0 || (hargaDasarAngka > 0 && hargaDasarAngka !== totalBayarAngka)) {
+            ctx.fillStyle = "#b45309";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText("Pastikan bayar tepat sesuai nominal tertera", 210, 476);
+          }
+
+          const link = document.createElement("a");
+          link.download = `QRIS-DeKaReload-${idTrx}.png`;
+          link.href = exportCanvas.toDataURL("image/png");
+          link.click();
+        } catch (err) {
+          const fallbackUrl = qrImageAktif || paymentUrlAktif;
+          if (fallbackUrl) {
+            window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+          } else {
+            alert("Gambar QRIS tidak bisa diekspor langsung. Silakan screenshot layar ini.");
+          }
+        }
+      };
+
+      if (canvas) {
+        drawAndDownload(canvas);
+      } else if (img && img.src) {
+        drawAndDownload(img);
+      }
+    }
+
+    // 6. FITUR PANEL KONTROL ADMIN DI HALAMAN BAYAR
+    async function muatDetailAdmin() {
+      if (!isAdminLoggedIn() || !idTrx) return;
       try {
         const resp = await fetch(webAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: 'adminCekManual',
+            action: "adminGetDetailTrx",
             token: getAdminToken(),
-            id_trx: state.id_trx
+            id_trx: idTrx
           })
         });
         const resJson = await resp.json();
-        if (resJson && resJson.fallback_browser && resJson.check_url) {
-          window.open(resJson.check_url, '_blank');
+        if (resJson && resJson.auth_error) {
+          localStorage.removeItem(ADMIN_TOKEN_KEY);
           return;
         }
-        tampilkanToast((resJson && resJson.message) ? resJson.message : 'Cek manual selesai.', resJson && resJson.success ? 'success' : 'error');
-        cekStatusPembayaran(false);
+        if (resJson && resJson.success && resJson.data) {
+          detailAdminData = resJson.data;
+          if (detailAdminData.kode_produk && !kodeProduk) {
+            kodeProduk = detailAdminData.kode_produk;
+          }
+          const gwAdmin = normalisasiGateway(detailAdminData.payment_gateway || detailAdminData.gateway || "", paymentUrlAktif);
+          if (gwAdmin) paymentGatewayAktif = gwAdmin;
+
+          if (detailAdminData.harga !== undefined && Number(detailAdminData.harga) > 0) {
+            hargaDasarAngka = Math.round(Number(detailAdminData.harga));
+          }
+
+          document.getElementById("admin-kode-produk-badge").innerText = detailAdminData.kode_produk || kodeProduk || "-";
+          document.getElementById("admin-val-jual").innerText = formatRupiahNominal(detailAdminData.harga);
+          document.getElementById("admin-val-modal").innerText = formatRupiahNominal(detailAdminData.modal);
+          document.getElementById("admin-val-laba").innerText = formatRupiahNominal(detailAdminData.laba);
+
+          if (detailAdminData.produk && detailAdminData.produk !== "-") {
+            namaProduk = detailAdminData.produk;
+            document.getElementById("det-produk").innerText = namaProduk;
+          }
+          if (detailAdminData.nomor) {
+            const noNormAdmin = normalisasiNomorTujuan(
+              detailAdminData.nomor,
+              detailAdminData.kode_produk || kodeProduk,
+              detailAdminData.provider || providerNama
+            );
+            detailAdminData.nomor = noNormAdmin;
+            nomorTujuan = noNormAdmin;
+            document.getElementById("det-nomor").innerText = nomorTujuan;
+          }
+          perbaruiLinkWaBantuan();
+          if (detailAdminData.keterangan) {
+            document.getElementById("admin-raw-log-box").classList.remove("hidden");
+            document.getElementById("admin-raw-log-text").textContent = detailAdminData.keterangan;
+
+            // Fallback: tampilkan kotak SN bila cekStatus tidak menyertakan keterangan/SN
+            const stAdmin = normalisasiStatus(detailAdminData.status || statusSaatIni);
+            const boxSn = document.getElementById("box-keterangan-sn");
+            if (isStatusTerminal(stAdmin) && boxSn && boxSn.classList.contains("hidden")) {
+              tampilkanKotakSn(detailAdminData.sn || "", detailAdminData.keterangan, stAdmin);
+            }
+          }
+          renderInfoPembayaran();
+        }
+      } catch (e) {}
+    }
+
+    async function adminTembakProsesLangsung() {
+      if (!isAdminLoggedIn()) return;
+      const btn = document.getElementById("btn-admin-tembak-proses");
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Menembak ke Server...</span>';
+
+      try {
+        if (sedangCreateOrderPromise) {
+          await sedangCreateOrderPromise;
+        }
+
+        const resp = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminUpdateTrx",
+            token: getAdminToken(),
+            id_trx: idTrx,
+            status: "PROSES"
+          })
+        });
+        const resJson = await resp.json();
+        if (resJson && resJson.auth_error) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
+        }
+        if (resJson && resJson.success) {
+          updateBannerStatus("PROSES", "", "");
+          syncStatusParamInUrl("PROSES");
+          mulaiPollingStatus();
+          alert(resJson.message || "Berhasil ditembak ke server (PROSES)!");
+          muatDetailAdmin();
+        } else {
+          alert("Gagal: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
+        }
       } catch (e) {
-        tampilkanToast('Gagal menjalankan cek manual.', 'error');
+        alert("Gagal terhubung ke server.");
       } finally {
         btn.disabled = false;
         btn.innerHTML = oldHtml;
@@ -623,105 +1608,243 @@
     }
 
     function bukaModalEditBayar() {
-      document.getElementById('edit-bayar-id-label').innerText = '#' + state.id_trx;
-      document.getElementById('edit-bayar-nomor').value = normalisasiNomorTujuan(state.nomor, state.kode_produk, state.provider);
-      document.getElementById('edit-bayar-modal').value = Number(state.modal) || 0;
-      document.getElementById('edit-bayar-jual').value = Number(state.total_unik) || 0;
-      document.getElementById('edit-bayar-status').value = state.status || 'MENUNGGU PEMBAYARAN';
-      document.getElementById('edit-bayar-ket').value = state.keterangan || '';
-      document.getElementById('modal-edit-bayar').classList.remove('hidden');
-      document.getElementById('modal-edit-bayar').classList.add('flex');
+      document.getElementById("modal-edit-id-label").innerText = idTrx;
+      document.getElementById("edit-bayar-nomor").value = normalisasiNomorTujuan(
+        detailAdminData.nomor || nomorTujuan,
+        detailAdminData.kode_produk || kodeProduk,
+        providerNama
+      );
+      document.getElementById("edit-bayar-modal").value = Number(detailAdminData.modal) || 0;
+      document.getElementById("edit-bayar-jual").value = Number(detailAdminData.harga) || hargaDasarAngka || totalBayarAngka;
+      const stSelect = (statusSaatIni && statusSaatIni !== "MEMUAT") ? statusSaatIni : "MENUNGGU PEMBAYARAN";
+      document.getElementById("edit-bayar-status").value = stSelect;
+      document.getElementById("edit-bayar-keterangan").value = detailAdminData.keterangan || "";
+
+      document.getElementById("modal-edit-bayar").classList.remove("hidden");
+      document.getElementById("modal-edit-bayar").classList.add("flex");
     }
 
     function tutupModalEditBayar() {
-      document.getElementById('modal-edit-bayar').classList.add('hidden');
-      document.getElementById('modal-edit-bayar').classList.remove('flex');
+      document.getElementById("modal-edit-bayar").classList.add("hidden");
+      document.getElementById("modal-edit-bayar").classList.remove("flex");
     }
 
     async function simpanEditBayar(e) {
       e.preventDefault();
-      const btn = document.getElementById('btn-simpan-edit-bayar');
+      const btn = document.getElementById("btn-simpan-edit-bayar");
       btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-
-      const nomorNorm = normalisasiNomorTujuan(
-        document.getElementById('edit-bayar-nomor').value.trim(),
-        state.kode_produk,
-        state.provider
-      );
+      btn.innerText = "Menyimpan...";
 
       try {
+        if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
+
+        const nomorBaru = normalisasiNomorTujuan(
+          document.getElementById("edit-bayar-nomor").value.trim(),
+          detailAdminData.kode_produk || kodeProduk,
+          providerNama
+        );
+        const modalBaru = Number(document.getElementById("edit-bayar-modal").value) || 0;
+        const jualBaru = Number(document.getElementById("edit-bayar-jual").value) || 0;
+        const statusBaru = document.getElementById("edit-bayar-status").value;
+        const ketBaru = document.getElementById("edit-bayar-keterangan").value;
+
         const resp = await fetch(webAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: 'adminUpdateTrx',
+            action: "adminUpdateTrx",
             token: getAdminToken(),
-            id_trx: state.id_trx,
-            nomor: nomorNorm,
-            modal: Number(document.getElementById('edit-bayar-modal').value) || 0,
-            harga_jual: Number(document.getElementById('edit-bayar-jual').value) || 0,
-            status: document.getElementById('edit-bayar-status').value,
-            keterangan: document.getElementById('edit-bayar-ket').value
+            id_trx: idTrx,
+            nomor: nomorBaru,
+            modal: modalBaru,
+            harga_jual: jualBaru,
+            status: statusBaru,
+            keterangan: ketBaru
           })
         });
         const resJson = await resp.json();
-        if (resJson && resJson.success) {
-          state.nomor = nomorNorm;
-          state.modal = Number(document.getElementById('edit-bayar-modal').value) || 0;
-          state.total_unik = Number(document.getElementById('edit-bayar-jual').value) || 0;
-          state.laba = state.total_unik - state.modal;
-          state.status = document.getElementById('edit-bayar-status').value;
-          state.keterangan = document.getElementById('edit-bayar-ket').value;
-          renderUIUtamaLangsung();
-          tutupModalEditBayar();
-          tampilkanToast('Perubahan disimpan!', 'success');
-        } else {
-          tampilkanToast((resJson && resJson.message) ? resJson.message : 'Gagal menyimpan.', 'error');
+        if (resJson && resJson.auth_error) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
         }
-      } catch (err) {
-        tampilkanToast('Gagal terhubung ke server.', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = 'Simpan';
-      }
-    }
-
-    async function duplikatDariBayar() {
-      if (!isAdminLoggedIn() || !state.id_trx) return;
-      if (!confirm(`Duplikat transaksi #${state.id_trx} (${normalisasiNomorTujuan(state.nomor, state.kode_produk, state.provider)})?`)) return;
-      try {
-        const resp = await fetch(webAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'adminDuplikatTrx',
-            token: getAdminToken(),
-            id_trx: state.id_trx,
-            langsung_proses: false
-          })
-        });
-        const resJson = await resp.json();
         if (resJson && resJson.success) {
-          tampilkanToast(resJson.message || 'Transaksi berhasil diduplikat!', 'success');
+          nomorTujuan = nomorBaru;
+          detailAdminData.nomor = nomorBaru;
+          detailAdminData.harga = jualBaru;
+          detailAdminData.modal = modalBaru;
+          detailAdminData.laba = jualBaru - modalBaru;
+          detailAdminData.keterangan = ketBaru;
+          hargaDasarAngka = jualBaru;
+          totalBayarAngka = jualBaru;
+          kodeUnikAngka = 0;
+          document.getElementById("det-nomor").innerText = nomorTujuan;
+          perbaruiLinkWaBantuan();
+          renderInfoPembayaran();
+          updateBannerStatus(statusBaru, "", ketBaru);
+          syncStatusParamInUrl(statusBaru);
+          if (!isStatusTerminal(statusBaru)) mulaiPollingStatus();
+          localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
+          tutupModalEditBayar();
+          muatDetailAdmin();
+          alert(resJson.message || "Perubahan disimpan!");
         } else {
-          tampilkanToast((resJson && resJson.message) ? resJson.message : 'Gagal duplikat.', 'error');
+          alert("Gagal: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
         }
       } catch (e) {
-        tampilkanToast('Gagal terhubung ke server.', 'error');
+        alert("Gagal terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan";
       }
     }
 
-    function inisialisasiAlurPembayaran() {
-      const cached = cariCacheTransaksiLokal(state.id_trx);
-      if (cached) terapkanInfoPembayaran(cached);
-      renderUIUtamaLangsung();
-      cekStatusPembayaran(false);
-      mulaiPolling();
+    async function adminCekManualBayar() {
+      const btn = document.getElementById("btn-admin-cek-h2h");
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Cek...</span>';
+
+      try {
+        const resp = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminCekManual",
+            token: getAdminToken(),
+            id_trx: idTrx
+          })
+        });
+        const resJson = await resp.json();
+        if (resJson && resJson.auth_error) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
+        }
+        if (resJson && resJson.fallback_browser && resJson.check_url) {
+          window.open(resJson.check_url, "_blank");
+        } else {
+          alert((resJson && resJson.message) || "Cek H2H selesai.");
+        }
+        cekStatusSekarang(false);
+        muatDetailAdmin();
+      } catch (e) {
+        alert("Gagal menjalankan cek manual.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
     }
 
+    async function adminDuplikatBayar() {
+      if (!confirm(`Duplikat transaksi #${idTrx} dan langsung jalankan PROSES?`)) return;
+      const btn = document.getElementById("btn-admin-duplikat");
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Proses...</span>';
+
+      try {
+        const resp = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminDuplikatTrx",
+            token: getAdminToken(),
+            id_trx: idTrx,
+            langsung_proses: true
+          })
+        });
+        const resJson = await resp.json();
+        if (resJson && resJson.auth_error) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
+        }
+        if (resJson && resJson.success) {
+          alert(resJson.message);
+          if (resJson.new_id) {
+            const noDup = normalisasiNomorTujuan(nomorTujuan, detailAdminData.kode_produk || kodeProduk, providerNama);
+            const fromQuery = asalHalaman ? `&from=${encodeURIComponent(asalHalaman)}` : "";
+            window.location.href = `bayar.html?id_trx=${encodeURIComponent(resJson.new_id)}&produk=${encodeURIComponent(namaProduk)}&nomor=${encodeURIComponent(noDup)}&total_unik=${hargaDasarAngka || totalBayarAngka}&provider=${encodeURIComponent(providerNama)}&kode_produk=${encodeURIComponent(kodeProduk)}&status=PROSES${fromQuery}`;
+          }
+        } else {
+          alert("Gagal duplikat: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
+        }
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    async function adminHapusBayar() {
+      if (!confirm(`Hapus transaksi #${idTrx} secara permanen dari Google Sheets dan MySQL?`)) return;
+      const btn = document.getElementById("btn-admin-hapus");
+      const oldHtml = btn.innerHTML;
+      const token = getAdminToken();
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Hapus...</span>';
+
+      try {
+        const [gasSettled, phpSettled] = await Promise.allSettled([
+          fetch(webAppUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "adminHapusTrx",
+              token: token,
+              id_trx: idTrx
+            })
+          }).then(r => r.json()),
+          fetch(LAPORAN_PHP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "delete_trx",
+              token: token,
+              id_trx: idTrx
+            })
+          }).then(r => r.json())
+        ]);
+
+        const gasJson = gasSettled.status === "fulfilled" ? gasSettled.value : null;
+        const phpJson = phpSettled.status === "fulfilled" ? phpSettled.value : null;
+
+        if ((gasJson && gasJson.auth_error) || (phpJson && phpJson.auth_error)) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
+        }
+
+        const gasOk = Boolean(gasJson && gasJson.success);
+        const phpOk = Boolean(phpJson && phpJson.success);
+        const phpDeleted = Boolean(phpOk && Number(phpJson.deleted || 0) > 0);
+
+        if (gasOk || phpDeleted) {
+          hapusCacheTrxLokal(idTrx);
+          if (gasOk && !phpOk) {
+            alert(`Transaksi #${idTrx} dihapus di Sheets, tetapi gagal sinkron hapus ke MySQL.`);
+          } else if (!gasOk && phpDeleted) {
+            alert(`Transaksi #${idTrx} dihapus di MySQL (tidak ditemukan di Sheets).`);
+          } else {
+            alert((gasJson && gasJson.message) || "Transaksi berhasil dihapus!");
+          }
+          window.location.href = asalHalaman === "laporan"
+            ? "index.html?open=laporan"
+            : "index.html?open=riwayat";
+        } else {
+          const pesanGas = gasJson && gasJson.message ? gasJson.message : "";
+          const pesanPhp = phpJson && phpJson.message ? phpJson.message : "";
+          alert("Gagal menghapus: " + (pesanGas || pesanPhp || "Terjadi kesalahan."));
+        }
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    // Jalankan seketika
+    renderUIUtamaLangsung();
     inisialisasiAlurPembayaran();
   </script>
 </body>
 </html>
-
