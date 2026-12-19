@@ -1928,7 +1928,7 @@
                 ketBox.classList.add('hidden');
             }
 
-            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(it.id)}&produk=${encodeURIComponent(it.produk || '')}&nomor=${encodeURIComponent(it.nomor || '')}&total_unik=${it.jual}&provider=${encodeURIComponent(it.provider || 'Lainnya')}`;
+            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(it.id)}&produk=${encodeURIComponent(it.produk || '')}&nomor=${encodeURIComponent(it.nomor || '')}&total_unik=${it.jual}&provider=${encodeURIComponent(it.provider || 'Lainnya')}&status=${encodeURIComponent(it.status || 'SUKSES')}&from=laporan`;
             document.getElementById('lap-struk-link-bayar').href = targetUrl;
 
             const btnHapus = document.getElementById('lap-struk-btn-hapus');
@@ -2253,7 +2253,7 @@
                 let namaProd = item.produk || '-';
                 let prov = item.provider || '-';
                 let tglCantik = formatTanggalIndo(item.tanggal);
-                let targetUrl = `bayar.html?id_trx=${encodeURIComponent(item.id)}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(item.nomor)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}`;
+                let targetUrl = `bayar.html?id_trx=${encodeURIComponent(item.id)}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(item.nomor)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}&status=${encodeURIComponent(st)}&from=riwayat`;
 
                 let card = document.createElement('div');
                 card.className = "bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block active:scale-[0.99]";
@@ -2329,7 +2329,7 @@
                 ketBox.classList.add('hidden');
             }
 
-            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(trx.id)}&produk=${encodeURIComponent(trx.produk || '')}&nomor=${encodeURIComponent(trx.nomor || '')}&total_unik=${jualTrx}&provider=${encodeURIComponent(trx.provider || '-')}`;
+            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(trx.id)}&produk=${encodeURIComponent(trx.produk || '')}&nomor=${encodeURIComponent(trx.nomor || '')}&total_unik=${jualTrx}&provider=${encodeURIComponent(trx.provider || '-')}&status=${encodeURIComponent(st)}&from=riwayat`;
             document.getElementById('det-btn-struk').href = targetUrl;
 
             document.getElementById('det-btn-edit').onclick = function() {
@@ -2721,6 +2721,24 @@
             currentSlide = (currentSlide + 1) % totalSlides;
             updateCarousel();
         }, 3500);
+
+        // ==========================================
+        // AUTO-OPEN RIWAYAT / LAPORAN DARI PARAMETER ?open=
+        // ==========================================
+        (function cekAutoOpenDariUrl() {
+            const p = new URLSearchParams(window.location.search);
+            const openTab = (p.get('open') || '').trim().toLowerCase();
+            if (openTab === 'riwayat') {
+                bukaRiwayat();
+            } else if (openTab === 'laporan' && isAdminLoggedIn()) {
+                bukaModalLaporan();
+            }
+            if (openTab) {
+                p.delete('open');
+                const q = p.toString();
+                window.history.replaceState({}, document.title, q ? `${window.location.pathname}?${q}` : window.location.pathname);
+            }
+        })();
     </script>
 </body>
 </html>
