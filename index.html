@@ -20,6 +20,7 @@
   </style>
 </head>
 <body class="bg-gray-900 text-white flex justify-center">
+
   <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-20">
 
     <!-- Header -->
@@ -87,10 +88,10 @@
 
               <button id="menu-item-telegram" onclick="bukaModalTelegramAdmin()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-sky-400 font-semibold transition">
                 <span class="flex items-center gap-3">
-                  <i class="fab fa-telegram-plane w-4 text-center text-sm"></i>
+                  <i class="fab fa-telegram-plane w-4 text-center"></i>
                   <span>Notifikasi Telegram</span>
                 </span>
-                <span id="badge-menu-tg" class="text-[9px] bg-sky-500/20 text-sky-300 border border-sky-500/30 px-1.5 py-0.5 rounded">Atur</span>
+                <span id="badge-menu-telegram" class="text-[9px] bg-sky-500/20 text-sky-300 border border-sky-500/30 px-1.5 py-0.5 rounded uppercase">Atur</span>
               </button>
 
               <button onclick="tutupMenuUtama(); bukaRiwayat();" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
@@ -152,6 +153,8 @@
       <h3 class="font-bold text-sm text-gray-400 mb-3 uppercase tracking-wider">PILIH PRODUK</h3>
 
       <div class="grid grid-cols-4 gap-4">
+
+        <!-- Telkomsel -->
         <a href="transaksi.html?provider=Telkomsel" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-red-500/50">
             <img src="https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t" alt="Telkomsel" class="w-full h-full object-cover">
@@ -159,6 +162,7 @@
           <span class="text-[11px] text-gray-300 font-medium">Telkomsel</span>
         </a>
 
+        <!-- Indosat -->
         <a href="transaksi.html?provider=KUOTA INI Indosat" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-yellow-500/50">
             <img src="https://lh3.googleusercontent.com/d/1WJ7ZccDWmHxvHV5ZFxxdLXEqITYYR3zf" alt="Indosat" class="w-full h-full object-cover">
@@ -166,6 +170,7 @@
           <span class="text-[11px] text-gray-300 font-medium">Indosat</span>
         </a>
 
+        <!-- BY.U -->
         <a href="transaksi.html?provider=KUOTA BY By.U" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-cyan-500/50">
             <img src="https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd" alt="By.U" class="w-full h-full object-cover">
@@ -173,6 +178,7 @@
           <span class="text-[11px] text-gray-300 font-medium">By.U</span>
         </a>
 
+        <!-- XL -->
         <a href="transaksi.html?provider=XL" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-blue-500/50">
             <img src="https://lh3.googleusercontent.com/d/1CWc5DlujKGcijDWRzNKRsgdByemL6JuO" alt="XL" class="w-full h-full object-cover">
@@ -180,6 +186,7 @@
           <span class="text-[11px] text-gray-300 font-medium">XL</span>
         </a>
 
+        <!-- Axis -->
         <a href="transaksi.html?provider=AXIS" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-purple-500/50">
             <img src="https://lh3.googleusercontent.com/d/1IrFIrT35QEJx6NPsHdsSnbDkjFHS5R83" alt="Axis" class="w-full h-full object-cover">
@@ -187,6 +194,7 @@
           <span class="text-[11px] text-gray-300 font-medium">Axis</span>
         </a>
 
+        <!-- Tri -->
         <a href="transaksi.html?provider=TRI" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-orange-500/50">
             <img src="https://lh3.googleusercontent.com/d/1xLOcIFwS-E5cpw7TxRGlouV7cOZqUHC8" alt="Tri" class="w-full h-full object-cover">
@@ -194,6 +202,7 @@
           <span class="text-[11px] text-gray-300 font-medium">Tri</span>
         </a>
 
+        <!-- Smartfren -->
         <a href="transaksi.html?provider=SMARTFREN" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-pink-500/50">
             <img src="https://lh3.googleusercontent.com/d/1cWa6gihDQaBJYNfjFdnOujiIweoeZp2l" alt="Smartfren" class="w-full h-full object-cover">
@@ -201,6 +210,7 @@
           <span class="text-[11px] text-gray-300 font-medium">Smartfren</span>
         </a>
 
+        <!-- PLN Token -->
         <a href="transaksi.html?provider=TOKEN PLN" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-yellow-400/50">
             <img src="https://lh3.googleusercontent.com/d/1tyTu0mvaYjKG1ZgPF750mOBAKM6qpHzS" alt="PLN Token" class="w-full h-full object-cover">
@@ -208,12 +218,14 @@
           <span class="text-[11px] text-gray-300 font-medium">PLN Token</span>
         </a>
 
+        <!-- Top Up E-Wallet -->
         <a href="transaksi.html?provider=TOP UP E-WALLET" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-emerald-500/50">
             <img src="https://lh3.googleusercontent.com/d/15ja1tqi18l__WEiSYn8VB-D8SDeWeauo" alt="E-Wallet" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium text-center">E-Wallet</span>
         </a>
+
       </div>
     </section>
 
@@ -256,16 +268,20 @@
     <div id="modal-login-admin" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl relative animate-struk">
         <button onclick="tutupModalLogin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
         <div class="w-14 h-14 bg-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-blue-500/30">
           <i class="fas fa-user-shield text-2xl text-blue-400"></i>
         </div>
+
         <h3 class="font-bold text-lg text-white text-center mb-1">Login Administrator</h3>
         <p class="text-[11px] text-gray-400 text-center mb-5">Masuk menggunakan Email, Nomor WA, atau Username Admin.</p>
+
         <form onsubmit="submitLoginAdmin(event)" class="space-y-3.5">
           <div>
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Email / No. WA / Username</label>
             <input type="text" id="login-identifier" required placeholder="Contoh: atoheboy / 0881..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-blue-500">
           </div>
+
           <div>
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Password</label>
             <div class="relative">
@@ -275,7 +291,9 @@
               </button>
             </div>
           </div>
+
           <p id="error-login-admin" class="text-[11px] text-red-400 font-semibold min-h-[16px]"></p>
+
           <button type="submit" id="btn-submit-login" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg active:scale-95 flex items-center justify-center gap-2">
             <i class="fas fa-sign-in-alt"></i> Masuk Sekarang
           </button>
@@ -352,62 +370,63 @@
     </div>
 
     <!-- MODAL PENGATURAN NOTIFIKASI TELEGRAM (KHUSUS ADMIN) -->
-    <div id="modal-telegram-admin" class="fixed inset-0 bg-gray-900 z-[72] hidden flex-col">
+    <div id="modal-telegram-admin" class="fixed inset-0 bg-gray-900 z-[75] hidden flex-col">
       <header class="flex items-center justify-between p-4 sticky top-0 bg-gray-900 border-b border-gray-800 shadow-md z-10 gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <button type="button" onclick="tutupModalTelegramAdmin()" class="text-gray-400 hover:text-white active:scale-90 transition flex-shrink-0">
             <i class="fas fa-arrow-left text-xl"></i>
           </button>
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="font-bold text-base leading-tight truncate">Notifikasi Telegram</h1>
-              <span id="tg-status-bot" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 flex-shrink-0">Cek...</span>
-            </div>
-            <p id="tg-subjudul-status" class="text-[10px] text-gray-400 mt-0.5 truncate">Memuat template dari server...</p>
+            <h1 class="font-bold text-base leading-tight truncate flex items-center gap-1.5">
+              <i class="fab fa-telegram-plane text-sky-400"></i>
+              <span>Notifikasi Telegram</span>
+            </h1>
+            <p id="tg-status-label" class="text-[10px] text-sky-400 truncate">Memuat pengaturan...</p>
           </div>
         </div>
-        <button type="button" onclick="muatConfigTgAdmin(true)" title="Muat Ulang dari Server" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90 flex-shrink-0">
+        <button type="button" onclick="muatConfigTelegramAdmin(true)" title="Muat Ulang dari Server" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90 flex-shrink-0">
           <i id="ikon-refresh-tg" class="fas fa-sync-alt text-sm"></i>
         </button>
       </header>
 
-      <!-- Baris Status Ukuran & Filter Grup -->
-      <div class="px-3 pt-3 pb-2 bg-gray-900 border-b border-gray-800 space-y-2.5">
-        <div class="flex items-center justify-between gap-2 bg-gray-800/90 border border-gray-700 rounded-xl px-3 py-2 text-[10px]">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <i id="tg-dirty-icon" class="fas fa-check-circle text-emerald-400 flex-shrink-0"></i>
-            <span id="tg-dirty-label" class="font-semibold text-gray-200 truncate">Semua perubahan tersimpan</span>
+      <div class="flex-1 overflow-y-auto p-3 space-y-3 pb-28">
+        <!-- Info / Feedback -->
+        <div id="tg-feedback-box" class="hidden rounded-xl p-3 text-[11px] font-semibold border leading-relaxed"></div>
+
+        <!-- Sakelar Global Laporan Otomatis -->
+        <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white leading-tight">Kirim 3 Laporan Otomatis</p>
+            <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Otomatis kirim laporan Hari Ini, 30 Hari, & Bulanan setelah transaksi SUKSES / GAGAL.</p>
           </div>
-          <span id="tg-byte-meter" class="font-mono font-bold text-emerald-400 flex-shrink-0">0 / 8.800 byte</span>
+          <button type="button" id="tg-toggle-laporan-otomatis" onclick="toggleLaporanOtomatisTg()" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-sky-500 p-0.5 transition flex-shrink-0 flex items-center">
+            <span id="tg-toggle-laporan-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition"></span>
+          </button>
         </div>
 
-        <div id="tg-group-tabs" class="flex gap-1.5 overflow-x-auto pb-0.5">
-          <button type="button" data-group="Semua" onclick="pilihGrupTelegram('Semua')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600 text-white flex-shrink-0 transition">Semua</button>
-          <button type="button" data-group="Transaksi" onclick="pilihGrupTelegram('Transaksi')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-gray-800 text-gray-400 border border-gray-700 flex-shrink-0 transition">Transaksi</button>
-          <button type="button" data-group="Status" onclick="pilihGrupTelegram('Status')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-gray-800 text-gray-400 border border-gray-700 flex-shrink-0 transition">Status</button>
-          <button type="button" data-group="Sistem" onclick="pilihGrupTelegram('Sistem')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-gray-800 text-gray-400 border border-gray-700 flex-shrink-0 transition">Sistem</button>
-          <button type="button" data-group="Laporan" onclick="pilihGrupTelegram('Laporan')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-gray-800 text-gray-400 border border-gray-700 flex-shrink-0 transition">Laporan</button>
-        </div>
+        <!-- Filter Grup -->
+        <div id="tg-filter-tabs" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
+
+        <!-- Daftar Template Accordion -->
+        <div id="tg-list-templates" class="space-y-2.5"></div>
       </div>
 
-      <!-- Konten Daftar Template -->
-      <div id="konten-telegram-admin" class="flex-1 overflow-y-auto p-3 space-y-3 pb-28">
-        <div class="text-center text-gray-400 py-12">
-          <i class="fas fa-spinner fa-spin text-2xl mb-2 text-sky-400"></i>
-          <p class="text-xs">Memuat template Telegram...</p>
+      <!-- Bottom Sticky Bar -->
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 p-3 z-20 space-y-2">
+        <div class="flex items-center justify-between text-[10px] px-0.5">
+          <span id="tg-byte-counter" class="font-mono text-gray-400">0 / 8.800 byte</span>
+          <span id="tg-dirty-badge" class="hidden font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded">Belum disimpan</span>
         </div>
-      </div>
-
-      <!-- Bar Aksi Bawah Sticky -->
-      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 p-3 flex gap-2 z-20">
-        <button type="button" id="btn-tg-reset-all" onclick="resetSemuaTemplateTg()" class="bg-gray-800 hover:bg-red-600/20 text-gray-300 hover:text-red-300 border border-gray-700 hover:border-red-500/40 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
-          <i class="fas fa-undo text-[11px]"></i>
-          <span>Reset Semua</span>
-        </button>
-        <button type="button" id="btn-tg-save-all" onclick="simpanConfigTgAdmin()" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2 active:scale-95">
-          <i class="fas fa-save"></i>
-          <span>Simpan Perubahan</span>
-        </button>
+        <div class="flex gap-2">
+          <button type="button" id="btn-tg-reset-all" onclick="resetSemuaTelegramAdmin()" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 hover:text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
+            <i class="fas fa-undo text-[11px]"></i>
+            <span>Reset Bawaan</span>
+          </button>
+          <button type="button" id="btn-tg-save-all" onclick="simpanConfigTelegramAdmin()" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2 active:scale-95">
+            <i class="fas fa-save"></i>
+            <span>Simpan Semua</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -441,6 +460,7 @@
     <div id="modal-detail-struk-lap" class="fixed inset-0 bg-gray-900/95 z-[80] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
         <button onclick="tutupDetailStrukLaporan()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
         <div class="text-center border-b border-dashed border-gray-700 pb-4 mb-4">
           <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto mb-2">
             <i class="fas fa-receipt text-xl text-emerald-400"></i>
@@ -449,6 +469,7 @@
           <p id="lap-struk-id" class="text-[11px] font-mono text-blue-300 mt-0.5">#-</p>
           <span id="lap-struk-status" class="inline-block mt-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">SUKSES</span>
         </div>
+
         <div class="space-y-2.5 text-xs">
           <div class="flex justify-between gap-2">
             <span class="text-gray-400">Waktu</span>
@@ -462,6 +483,7 @@
             <span class="text-gray-400">Nomor / Tujuan</span>
             <span id="lap-struk-nomor" class="font-mono font-bold text-blue-300 text-right select-all">-</span>
           </div>
+
           <div class="border-t border-gray-700/80 my-2 pt-2 space-y-2">
             <div class="flex justify-between">
               <span class="text-gray-400">Harga Jual</span>
@@ -476,11 +498,13 @@
               <span id="lap-struk-laba" class="font-extrabold text-sm text-emerald-400">Rp 0</span>
             </div>
           </div>
+
           <div id="lap-struk-ket-box" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl p-2.5">
             <p class="text-[10px] text-gray-400 uppercase font-semibold mb-1">Keterangan / SN</p>
             <p id="lap-struk-ket" class="text-[11px] font-mono text-gray-200 break-all select-all">-</p>
           </div>
         </div>
+
         <div class="mt-5 space-y-2">
           <a id="lap-struk-link-bayar" href="#" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow">
             <i class="fas fa-external-link-alt"></i> Buka Halaman Struk
@@ -492,7 +516,7 @@
       </div>
     </div>
 
-    <!-- MODAL RIWAYAT TRANSAKSI -->
+    <!-- MODAL RIWAYAT TRANSAKSI (UMUM + KELOLA ADMIN RINGKAS) -->
     <div id="modal-riwayat" class="fixed inset-0 bg-gray-900 z-[60] flex-col hidden transition-opacity duration-300">
       <header class="flex items-center justify-between p-4 sticky top-0 bg-gray-900 border-b border-gray-800 shadow-md">
         <div class="flex items-center gap-3">
@@ -512,7 +536,7 @@
       <div id="box-cari-riwayat-admin" class="hidden px-3 pt-3 bg-gray-900">
         <div class="relative">
           <i class="fas fa-search absolute left-3.5 top-3 text-gray-500 text-xs"></i>
-          <input type="text" id="input-cari-trx" oninput="filterRiwayatAdmin()" placeholder="Cari nomor HP, produk, kode, ID TRX, atau status..." class="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+          <input type="text" id="input-cari-trx" oninput="filterRiwayatAdmin()" placeholder="Cari nomor HP, produk, ID TRX, atau status..." class="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
         </div>
         <p class="text-[10px] text-gray-500 mt-1.5 px-1"><i class="fas fa-hand-pointer mr-1 text-blue-400"></i>Klik salah satu transaksi untuk melihat detail & menu kelola.</p>
       </div>
@@ -520,10 +544,11 @@
       <div id="list-riwayat" class="flex-1 overflow-y-auto p-3 space-y-2.5 pb-12 bg-gray-900"></div>
     </div>
 
-    <!-- MODAL DETAIL & MENU AKSI TRANSAKSI (ADMIN) -->
+    <!-- MODAL DETAIL & MENU AKSI TRANSAKSI (SAAT ITEM DIKLIK ADMIN) -->
     <div id="modal-detail-trx-admin" class="fixed inset-0 bg-gray-900/95 z-[70] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
         <button onclick="tutupDetailTrxAdmin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
         <div class="flex items-center gap-2 mb-1">
           <span id="det-trx-id" class="text-[11px] font-mono bg-gray-900 text-blue-300 px-2 py-0.5 rounded border border-gray-700">#-</span>
           <span id="det-trx-status" class="text-[10px] font-bold px-2 py-0.5 rounded border">PROSES</span>
@@ -541,6 +566,7 @@
               <i class="fas fa-copy"></i>
             </button>
           </div>
+
           <div class="bg-gray-900/90 border border-gray-700 rounded-xl p-3 grid grid-cols-3 gap-1 text-[11px]">
             <div>
               <p class="text-[9px] text-gray-400 uppercase">Harga Jual</p>
@@ -555,6 +581,7 @@
               <p id="det-trx-laba" class="font-extrabold text-emerald-400 mt-0.5">Rp 0</p>
             </div>
           </div>
+
           <div id="det-trx-ket-box" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl p-2.5">
             <p class="text-[9px] text-gray-400 uppercase font-semibold mb-1">Keterangan / SN</p>
             <p id="det-trx-ket" class="text-[11px] font-mono text-gray-200 break-all select-all">-</p>
@@ -565,39 +592,48 @@
           <p class="text-[10px] text-gray-400 uppercase font-semibold mb-2">Menu Kelola Transaksi</p>
           <div class="grid grid-cols-5 gap-1.5">
             <button id="det-btn-edit" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-              <i class="fas fa-edit text-xs"></i><span>Edit</span>
+              <i class="fas fa-edit text-xs"></i>
+              <span>Edit</span>
             </button>
             <button id="det-btn-cek" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-gray-900 border border-amber-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-              <i class="fas fa-sync-alt text-xs"></i><span>Cek</span>
+              <i class="fas fa-sync-alt text-xs"></i>
+              <span>Cek</span>
             </button>
             <button id="det-btn-duplikat" class="bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-              <i class="fas fa-copy text-xs"></i><span>Duplikat</span>
+              <i class="fas fa-copy text-xs"></i>
+              <span>Duplikat</span>
             </button>
             <a id="det-btn-struk" href="#" class="bg-emerald-500/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-              <i class="fas fa-receipt text-xs"></i><span>Struk</span>
+              <i class="fas fa-receipt text-xs"></i>
+              <span>Struk</span>
             </a>
             <button id="det-btn-hapus" class="bg-red-500/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 py-2 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-1">
-              <i class="fas fa-trash-alt text-xs"></i><span>Hapus</span>
+              <i class="fas fa-trash-alt text-xs"></i>
+              <span>Hapus</span>
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MODAL EDIT TRANSAKSI (ADMIN) -->
+    <!-- MODAL EDIT TRANSAKSI (KHUSUS ADMIN) -->
     <div id="modal-edit-trx" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
         <button onclick="tutupModalEditTrx()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
         <div class="mb-4 pr-6">
           <span class="text-[10px] font-mono bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded" id="edit-trx-id-badge">ID: -</span>
           <h3 class="font-bold text-base text-white mt-1.5 leading-snug" id="edit-trx-nama-produk">-</h3>
         </div>
+
         <form onsubmit="simpanEditTrx(event)" class="space-y-3 text-xs">
           <input type="hidden" id="edit-trx-id">
+
           <div>
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Nomor / ID Tujuan</label>
             <input type="text" id="edit-trx-nomor" required class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-500">
           </div>
+
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="text-[11px] text-gray-300 font-semibold block mb-1">Harga Modal (Rp)</label>
@@ -608,10 +644,12 @@
               <input type="number" id="edit-trx-jual" required oninput="hitungPreviewLabaEdit()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-blue-300 focus:outline-none focus:border-blue-500">
             </div>
           </div>
+
           <div class="bg-gray-900/90 border border-gray-700 rounded-xl px-3 py-2 flex justify-between items-center">
             <span class="text-[11px] text-gray-400">Estimasi Laba Bersih:</span>
             <span id="edit-trx-preview-laba" class="font-extrabold text-sm text-emerald-400">Rp 0</span>
           </div>
+
           <div>
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Status Transaksi</label>
             <select id="edit-trx-status" onchange="cekPeringatanStatusProses()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-white focus:outline-none focus:border-blue-500">
@@ -624,10 +662,12 @@
               <i class="fas fa-bolt mr-1"></i> Memilih <b>PROSES</b> akan langsung menembak pengisian ke server OKEConnect via tembak.php!
             </p>
           </div>
+
           <div>
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Keterangan / SN (Opsional)</label>
             <input type="text" id="edit-trx-keterangan" placeholder="Catatan atau Serial Number..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500">
           </div>
+
           <div class="pt-2 flex gap-2">
             <button type="button" onclick="tutupModalEditTrx()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl transition">Batal</button>
             <button type="submit" id="btn-simpan-edit-trx" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition shadow-lg">Simpan</button>
@@ -636,20 +676,24 @@
       </div>
     </div>
 
-    <!-- MODAL DUPLIKAT TRANSAKSI (ADMIN) -->
+    <!-- MODAL DUPLIKAT TRANSAKSI (KHUSUS ADMIN) -->
     <div id="modal-duplikat-trx" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative animate-struk">
         <button onclick="tutupModalDuplikat()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
         <div class="w-14 h-14 bg-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-indigo-500/30">
           <i class="fas fa-copy text-2xl text-indigo-400"></i>
         </div>
+
         <h3 class="font-bold text-base text-white mb-1">Duplikat Transaksi</h3>
         <p class="text-xs text-gray-400 mb-3 leading-relaxed">Membuat transaksi baru dengan produk & nomor tujuan yang sama namun dengan <b>ID_TRX baru</b>.</p>
+
         <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
           <p class="text-gray-400">Produk: <b id="dup-info-produk" class="text-white">-</b></p>
           <p class="text-gray-400">Nomor: <b id="dup-info-nomor" class="text-blue-300 font-mono">-</b></p>
           <p class="text-gray-400">Harga: <b id="dup-info-harga" class="text-emerald-400">-</b></p>
         </div>
+
         <div class="space-y-2">
           <button id="btn-dup-proses" onclick="eksekusiDuplikatTrx(true)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
             <i class="fas fa-bolt"></i> Duplikat & Langsung Tembak (PROSES)
@@ -661,21 +705,25 @@
       </div>
     </div>
 
-    <!-- MODAL KONFIRMASI HAPUS TRANSAKSI (ADMIN) -->
+    <!-- MODAL KONFIRMASI HAPUS TRANSAKSI (KHUSUS ADMIN) -->
     <div id="modal-hapus-trx" class="fixed inset-0 bg-gray-900/95 z-[85] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
       <div class="bg-gray-800 border border-red-500/40 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative animate-struk">
         <button onclick="tutupModalHapusTrx()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
         <div class="w-14 h-14 bg-red-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-red-500/30">
           <i class="fas fa-trash-alt text-2xl text-red-400"></i>
         </div>
+
         <h3 class="font-bold text-base text-white mb-1">Hapus Transaksi?</h3>
         <p class="text-xs text-gray-400 mb-3 leading-relaxed">Data transaksi ini akan dihapus permanen dari Google Sheets, MySQL, dan perhitungan laba.</p>
+
         <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
           <p class="text-gray-400">ID TRX: <b id="hapus-info-id" class="text-blue-300 font-mono">-</b></p>
           <p class="text-gray-400">Produk: <b id="hapus-info-produk" class="text-white">-</b></p>
           <p class="text-gray-400">Nomor: <b id="hapus-info-nomor" class="text-gray-200 font-mono">-</b></p>
           <p class="text-gray-400">Nominal: <b id="hapus-info-harga" class="text-amber-300">-</b></p>
         </div>
+
         <div class="flex gap-2">
           <button type="button" onclick="tutupModalHapusTrx()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl text-xs transition">Batal</button>
           <button type="button" id="btn-konfirmasi-hapus-trx" onclick="eksekusiHapusTrx()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-1.5">
@@ -710,19 +758,25 @@
       </div>
     </div>
 
-    <!-- MODAL PASSWORD VERIFIKASI (PELANGGAN NON-ADMIN) -->
+    <!-- MODAL PASSWORD VERIFIKASI (UNTUK PELANGGAN NON-ADMIN) -->
     <div id="modal-password" class="fixed inset-0 bg-gray-900/95 z-[70] hidden flex-col items-center justify-center p-4 backdrop-blur-sm transition-opacity">
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative animate-struk">
-        <button type="button" onclick="tutupPassword()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+        <button onclick="tutupPassword()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+
         <div class="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-500/30">
           <i class="fas fa-lock text-2xl text-blue-400"></i>
         </div>
+
         <h3 class="font-bold text-lg text-white mb-1">Verifikasi Keamanan</h3>
         <p class="text-[11px] text-gray-400 mb-4 leading-relaxed">Demi privasi, masukkan <b class="text-blue-400">4 Angka yang disensor</b> dari nomor tujuan untuk membuka halaman ini.</p>
+
         <div class="bg-gray-900 p-3 rounded-xl border border-gray-700 mb-5 font-mono text-sm text-gray-300 flex items-center justify-center gap-2" id="teks-petunjuk-password"></div>
-        <input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" id="input-password" class="w-full bg-gray-900 border border-gray-600 text-center text-2xl font-bold text-white rounded-xl p-3 mb-2 focus:outline-none focus:border-blue-500 tracking-[0.35em]" placeholder="••••" maxlength="4" onkeydown="if (event.key === 'Enter') { event.preventDefault(); cekPassword(); }">
+
+        <input type="number" inputmode="numeric" id="input-password" class="w-full bg-gray-900 border border-gray-600 text-center text-2xl font-bold text-white rounded-xl p-3 mb-2 focus:outline-none focus:border-blue-500 tracking-[0.35em]" placeholder="••••" maxlength="4" oninput="if(this.value.length > 4) this.value = this.value.slice(0,4);">
+
         <p id="error-password" class="text-[11px] text-red-400 font-bold min-h-[16px] mb-3"></p>
-        <button type="button" id="btn-cek-password" onclick="cekPassword()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg active:scale-95">Buka Transaksi</button>
+
+        <button onclick="cekPassword()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg active:scale-95">Buka Transaksi</button>
       </div>
     </div>
 
@@ -745,19 +799,22 @@
     const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
     const PG_CONFIG_CACHE_KEY = "deka_admin_pg_config_v1";
     const TG_CONFIG_CACHE_KEY = "deka_admin_tg_config_v1";
+    const TG_MAX_BYTES = 8800;
     const DELETED_IDS_KEY = "deka_recent_deleted_ids_v1";
     const DELETED_ID_TTL_MS = 120000;
-    const TG_MAX_BYTES = 8800;
 
     let daftarRiwayatCache = [];
     let dataLaporanCache = null;
     let pgConfigCache = null;
     let tgConfigCache = null;
     let tgDraft = null;
-    let tgActiveGroup = "Semua";
+    let tgActiveKey = "";
+    let tgFilterGroup = "Semua";
+    let tgDirty = false;
     let tgPreviewOpenMap = {};
     let sedangGantiPg = false;
     let sedangSimpanTg = false;
+    let sedangTestTgKey = "";
     let tabLaporanAktif = "hariIni";
     let idTrxDetailAktif = "";
     let idTrxDuplikatTarget = "";
@@ -780,36 +837,51 @@
       return (id ?? '').toString().trim().toUpperCase();
     }
 
+    // ==========================================
+    // NORMALISASI NOMOR HP INDONESIA (LEADING 0)
+    // ==========================================
     function isProdukPlnTeks(kodeProduk, providerOpt) {
       const k = (kodeProduk || '').toString().trim().toUpperCase();
       const p = (providerOpt || '').toString().trim().toUpperCase();
-      return (k.includes('PLN') || p.includes('PLN'));
+      return k.includes('PLN') || p.includes('PLN');
     }
 
     function normalisasiNomorTujuan(rawVal, kodeProdukOpt, providerOpt) {
       if (rawVal === null || rawVal === undefined) return '';
       let s = rawVal.toString().trim();
-      if (!s) return '';
+      if (!s || s === '-') return s;
       if (s.charAt(0) === "'") s = s.substring(1).trim();
       s = s.replace(/\.0+$/, '').trim();
-      if (!s) return '';
-      if (s.includes('*') || isProdukPlnTeks(kodeProdukOpt, providerOpt)) {
-        return s;
-      }
-      if (/^8[1235789]\d{7,11}$/.test(s)) {
+      if (!s || s === '-') return s;
+      if (isProdukPlnTeks(kodeProdukOpt, providerOpt)) return s;
+      // Pulihkan angka 0 depan untuk nomor HP Indonesia (termasuk format sensor *)
+      if (/^8[1235789][\d*]{7,11}$/.test(s)) {
         return '0' + s;
       }
       return s;
     }
 
+    function normalisasiArrayRiwayat(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(it => {
+        if (!it || typeof it !== 'object') return it;
+        const kode = (it.kode_produk ?? it.KODE_PRODUK ?? '').toString();
+        const prov = (it.provider ?? it.PROVIDER ?? '').toString();
+        const noRaw = (it.nomor ?? it.no_hp ?? it.NO_HP ?? it.tujuan ?? '-').toString();
+        const noNorm = (noRaw && noRaw !== '-') ? normalisasiNomorTujuan(noRaw, kode, prov) : '-';
+        return Object.assign({}, it, { nomor: noNorm });
+      });
+    }
+
     function normalisasiDataLaporan(lap) {
       if (!lap || typeof lap !== 'object') return lap;
       if (lap.hariIni && Array.isArray(lap.hariIni.items)) {
-        lap.hariIni.items = lap.hariIni.items.map(it => {
-          if (!it || typeof it !== 'object') return it;
-          const noRaw = (it.nomor ?? it.no_hp ?? '').toString().trim();
-          const noNorm = (noRaw && noRaw !== '-') ? normalisasiNomorTujuan(noRaw, it.kode_produk || it.kode || '', it.provider || '') : (noRaw || '-');
-          return Object.assign({}, it, { nomor: noNorm });
+        lap.hariIni.items.forEach(it => {
+          if (!it || typeof it !== 'object') return;
+          const noRaw = (it.nomor ?? '').toString();
+          if (noRaw && noRaw !== '-') {
+            it.nomor = normalisasiNomorTujuan(noRaw, it.kode_produk || '', it.provider || '');
+          }
         });
       }
       return lap;
@@ -858,7 +930,9 @@
           }
         });
       }
-      if (changed) simpanCacheLokal(DELETED_IDS_KEY, clean);
+      if (changed) {
+        simpanCacheLokal(DELETED_IDS_KEY, clean);
+      }
       return clean;
     }
 
@@ -887,7 +961,9 @@
         }).formatToParts(new Date());
         const get = (t) => (parts.find(p => p.type === t) || {}).value || '';
         const y = get('year'), m = get('month'), d = get('day');
-        if (y && m && d) return { ymd: `${y}-${m}-${d}`, ym: `${y}-${m}` };
+        if (y && m && d) {
+          return { ymd: `${y}-${m}-${d}`, ym: `${y}-${m}` };
+        }
       } catch (e) {}
       const iso = new Date(Date.now() + 7 * 3600 * 1000).toISOString();
       return { ymd: iso.slice(0, 10), ym: iso.slice(0, 7) };
@@ -902,13 +978,6 @@
       return Number(s.replace(/[^\d-]/g, '')) || 0;
     }
 
-    function ambilLabaEksplisit(val, fallback) {
-      if (val !== undefined && val !== null && val.toString().trim() !== '' && Number.isFinite(Number(val))) {
-        return Number(val);
-      }
-      return fallback;
-    }
-
     function ambilArrayRiwayat(jsonResp) {
       if (Array.isArray(jsonResp)) return jsonResp;
       if (!jsonResp || typeof jsonResp !== 'object' || jsonResp.ok === false) return null;
@@ -921,60 +990,25 @@
 
     function normalisasiItemRiwayat(it) {
       if (!it || typeof it !== 'object') return null;
-      const rawHargaPos = [it.harga, it.total_unik, it.TOTAL_UNIK, it.total_bayar, it.TOTAL_BAYAR]
+      const rawHarga = [it.harga, it.total_unik, it.TOTAL_UNIK, it.total_bayar, it.TOTAL_BAYAR]
         .find(v => v !== undefined && v !== null && v.toString().trim() !== '' && parseAngkaAman(v) > 0);
-      const rawHargaAny = [it.harga, it.total_unik, it.TOTAL_UNIK, it.total_bayar, it.TOTAL_BAYAR]
-        .find(v => v !== undefined && v !== null && v.toString().trim() !== '');
-      const rawHarga = rawHargaPos !== undefined ? rawHargaPos : rawHargaAny;
-
-      const rawLaba = [it.laba, it.LABA, it.laba_bersih, it.LABA_BERSIH, it.untung, it.profit]
-        .find(v => v !== undefined && v !== null && v.toString().trim() !== '');
-
-      const kodeProd = (it.kode_produk ?? it.KODE_PRODUK ?? it.product_code ?? it.kode ?? it.sku ?? '').toString();
       const provStr = (it.provider || it.PROVIDER || '-').toString();
+      const kodeStr = (it.kode_produk || it.KODE_PRODUK || '').toString();
       const rawNomor = (it.nomor || it.no_hp || it.NO_HP || it.tujuan || '-').toString();
-      const nomorFinal = (rawNomor && rawNomor !== '-') ? normalisasiNomorTujuan(rawNomor, kodeProd, provStr) : '-';
-
+      const normNomor = (rawNomor && rawNomor !== '-') ? normalisasiNomorTujuan(rawNomor, kodeStr, provStr) : '-';
       return {
         id: (it.id ?? it.id_trx ?? it.ID_TRX ?? '').toString(),
         tanggal: (it.tanggal ?? it.TANGGAL ?? it.waktu ?? it.created_at ?? '').toString(),
-        tgl_sort: (it.tgl_sort ?? it.TGL_SORT ?? it.tanggal_sort ?? '').toString(),
-        kode_produk: kodeProd,
+        kode_produk: kodeStr,
         produk: (it.produk || it.PRODUK || it.nama_produk || '-').toString(),
-        nomor: nomorFinal,
+        nomor: normNomor,
         status: (it.status || it.STATUS || 'PROSES').toString(),
         harga: rawHarga !== undefined ? parseAngkaAman(rawHarga) : 0,
         provider: provStr,
-        gateway: (it.gateway ?? it.GATEWAY ?? it.payment_gateway ?? '').toString(),
-        modal: parseAngkaAman(it.modal ?? it.harga_modal ?? it.HARGA_MODAL ?? it.modalnya ?? it.MODALNYA ?? 0),
-        laba: rawLaba !== undefined ? parseAngkaAman(rawLaba) : undefined,
+        modal: parseAngkaAman(it.modal ?? it.modalnya ?? it.MODALNYA ?? 0),
         sn: (it.sn ?? it.SN ?? '').toString(),
-        invoice: (it.invoice ?? it.INVOICE ?? '').toString(),
-        keterangan: (it.keterangan ?? it.KETERANGAN ?? it.catatan ?? it.CATATAN ?? '').toString()
+        keterangan: (it.keterangan ?? it.KETERANGAN ?? '').toString()
       };
-    }
-
-    function pilihTglSumberItem(item) {
-      const tglSort = (item && item.tgl_sort ? item.tgl_sort : '').toString().trim();
-      if (tglSort && !/^(1970-01-01|0000-00-00)/.test(tglSort)) return tglSort;
-      return (item && item.tanggal ? item.tanggal : '').toString().trim();
-    }
-
-    function buatUrlBayar(opts) {
-      const nomorRaw = (opts.nomor || '').toString().trim();
-      const nomorKirim = (nomorRaw && nomorRaw !== '-')
-        ? normalisasiNomorTujuan(nomorRaw, opts.kode_produk || '', opts.provider || '')
-        : nomorRaw;
-      let url = `bayar.html?id_trx=${encodeURIComponent(opts.id || '')}`
-        + `&produk=${encodeURIComponent(opts.produk || '')}`
-        + `&nomor=${encodeURIComponent(nomorKirim)}`
-        + `&total_unik=${opts.harga ?? 0}`
-        + `&provider=${encodeURIComponent(opts.provider || '-')}`
-        + `&status=${encodeURIComponent(opts.status || 'PROSES')}`
-        + `&from=${encodeURIComponent(opts.from || 'riwayat')}`;
-      if (opts.kode_produk) url += `&kode_produk=${encodeURIComponent(opts.kode_produk)}`;
-      if (opts.gateway) url += `&gateway=${encodeURIComponent(opts.gateway)}`;
-      return url;
     }
 
     async function fetchRiwayatPublik() {
@@ -1022,7 +1056,9 @@
     }
 
     function simpanCacheLokal(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
     }
 
     function bacaCacheLokal(key) {
@@ -1063,7 +1099,7 @@
           const item = dataLaporanCache.hariIni.items[idx];
           const jual = Number(item.jual) || 0;
           const modal = Number(item.modal) || 0;
-          const laba = ambilLabaEksplisit(item.laba, jual - modal);
+          const laba = Number(item.laba) || (jual - modal);
 
           dataLaporanCache.hariIni.items.splice(idx, 1);
           dataLaporanCache.hariIni.trx = Math.max(0, (Number(dataLaporanCache.hariIni.trx) || 0) - 1);
@@ -1080,7 +1116,7 @@
             dataLaporanCache.tigaPuluhHari.laba = (Number(dataLaporanCache.tigaPuluhHari.laba) || 0) - laba;
 
             if (Array.isArray(dataLaporanCache.tigaPuluhHari.harian)) {
-              const hRow = dataLaporanCache.tigaPuluhHari.harian.find(h => (h.tgl || h.key) === ymd);
+              const hRow = dataLaporanCache.tigaPuluhHari.harian.find(h => h.tgl === ymd);
               if (hRow) {
                 hRow.trx = Math.max(0, (Number(hRow.trx) || 0) - 1);
                 hRow.omzet = Math.max(0, (Number(hRow.omzet) || 0) - jual);
@@ -1091,7 +1127,7 @@
           }
 
           if (Array.isArray(dataLaporanCache.bulanan)) {
-            const bRow = dataLaporanCache.bulanan.find(b => (b.bulan || b.key) === ym);
+            const bRow = dataLaporanCache.bulanan.find(b => b.bulan === ym);
             if (bRow) {
               bRow.trx = Math.max(0, (Number(bRow.trx) || 0) - 1);
               bRow.omzet = Math.max(0, (Number(bRow.omzet) || 0) - jual);
@@ -1141,8 +1177,11 @@
           });
           const jsonResp = await res.json();
           if (mySeq !== riwayatFetchSeq) return;
-          if (jsonResp && jsonResp.auth_error) { logoutAdmin(); return; }
-          data = Array.isArray(jsonResp) ? filterDataBaruDihapus(jsonResp.map(normalisasiItemRiwayat).filter(Boolean)) : [];
+          if (jsonResp && jsonResp.auth_error) {
+            logoutAdmin();
+            return;
+          }
+          data = Array.isArray(jsonResp) ? normalisasiArrayRiwayat(filterDataBaruDihapus(jsonResp)) : [];
         } else {
           data = await fetchRiwayatPublik();
           if (mySeq !== riwayatFetchSeq) return;
@@ -1152,7 +1191,9 @@
         simpanCacheLokal(getRiwayatCacheKey(), data);
 
         const mRiwayat = document.getElementById('modal-riwayat');
-        if (mRiwayat && !mRiwayat.classList.contains('hidden')) terapkanTampilanRiwayat();
+        if (mRiwayat && !mRiwayat.classList.contains('hidden')) {
+          terapkanTampilanRiwayat();
+        }
       } catch (e) {}
     }
 
@@ -1162,17 +1203,21 @@
       try {
         const resJson = await fetchLaporanPhp(false);
         if (mySeq !== laporanFetchSeq) return;
-        if (resJson && resJson.auth_error) { logoutAdmin(); return; }
+        if (resJson && resJson.auth_error) {
+          logoutAdmin();
+          return;
+        }
         if (resJson && resJson.success && resJson.data) {
-          dataLaporanCache = normalisasiDataLaporan(resJson.data);
-          simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, dataLaporanCache);
-          if (dataLaporanCache.sisaSaldo && dataLaporanCache.sisaSaldo !== '-') {
-            setTampilanSaldoHeader(dataLaporanCache.sisaSaldo);
+          const lapNorm = normalisasiDataLaporan(resJson.data);
+          dataLaporanCache = lapNorm;
+          simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, lapNorm);
+          if (lapNorm.sisaSaldo && lapNorm.sisaSaldo !== '-') {
+            setTampilanSaldoHeader(lapNorm.sisaSaldo);
           }
           const mLap = document.getElementById('modal-laporan-admin');
           if (mLap && !mLap.classList.contains('hidden')) {
-            const labelSumber = dataLaporanCache.sumber === 'mysql' ? ' • MySQL' : '';
-            document.getElementById('lap-subjudul-tgl').innerText = 'Update: ' + dataLaporanCache.tglIndo + labelSumber;
+            const labelSumber = lapNorm.sumber === 'mysql' ? ' • MySQL' : '';
+            document.getElementById('lap-subjudul-tgl').innerText = "Update: " + lapNorm.tglIndo + labelSumber;
             renderKontenLaporan();
           }
         }
@@ -1188,18 +1233,23 @@
           body: JSON.stringify({ action: 'adminGetPgConfig', token: getAdminToken() })
         });
         const resJson = await resp.json();
-        if (resJson && resJson.auth_error) { logoutAdmin(); return; }
+        if (resJson && resJson.auth_error) {
+          logoutAdmin();
+          return;
+        }
         if (resJson && resJson.success && resJson.data) {
           pgConfigCache = resJson.data;
           simpanCacheLokal(PG_CONFIG_CACHE_KEY, resJson.data);
           setTampilanBadgePg(resJson.data.active_gateway);
           const modalPg = document.getElementById('modal-pg-admin');
-          if (modalPg && !modalPg.classList.contains('hidden')) renderModalPgAdmin();
+          if (modalPg && !modalPg.classList.contains('hidden')) {
+            renderModalPgAdmin();
+          }
         }
       } catch (e) {}
     }
 
-    async function prefetchTgConfigBackground() {
+    async function prefetchTelegramConfigBackground() {
       if (!isAdminLoggedIn()) return;
       try {
         const resp = await fetch(webAppUrl, {
@@ -1208,14 +1258,17 @@
           body: JSON.stringify({ action: 'adminGetTelegramConfig', token: getAdminToken() })
         });
         const resJson = await resp.json();
-        if (resJson && resJson.auth_error) { logoutAdmin(); return; }
+        if (resJson && resJson.auth_error) {
+          logoutAdmin();
+          return;
+        }
         if (resJson && resJson.success && resJson.data) {
           tgConfigCache = resJson.data;
           simpanCacheLokal(TG_CONFIG_CACHE_KEY, resJson.data);
-          setBadgeMenuTelegram(resJson.data);
+          updateBadgeStatusTelegram(resJson.data);
           const modalTg = document.getElementById('modal-telegram-admin');
-          if (modalTg && !modalTg.classList.contains('hidden') && !tgDraft) {
-            tgDraft = cloneTgConfig(resJson.data.config);
+          if (modalTg && !modalTg.classList.contains('hidden') && !tgDirty) {
+            setDraftDariCacheTelegram();
             renderModalTelegramAdmin();
           }
         }
@@ -1228,30 +1281,30 @@
       if (isAdminLoggedIn()) {
         prefetchLaporanBackground();
         prefetchPgConfigBackground();
-        prefetchTgConfigBackground();
+        prefetchTelegramConfigBackground();
       }
     }, 120);
 
     function getAdminToken() {
-      return localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+      return localStorage.getItem(ADMIN_TOKEN_KEY) || "";
     }
 
     function isAdminLoggedIn() {
-      return getAdminToken().trim() !== '';
+      return getAdminToken().trim() !== "";
     }
 
     function formatRupiah(angka) {
       if (Number(angka) === 0) return 'Gratis';
       const num = Math.round(Number(angka) || 0);
       const isNeg = num < 0;
-      const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
       return (isNeg ? '-Rp ' : 'Rp ') + formatted;
     }
 
     function formatSaldoTampil(saldoRaw) {
-      const s = (saldoRaw || '').toString().trim();
-      if (!s || s === '-') return 'Rp -';
-      return s.toLowerCase().startsWith('rp') ? s : ('Rp ' + s);
+      const s = (saldoRaw || "").toString().trim();
+      if (!s || s === "-") return "Rp -";
+      return s.toLowerCase().startsWith("rp") ? s : ("Rp " + s);
     }
 
     function setTampilanSaldoHeader(saldoRaw) {
@@ -1262,11 +1315,11 @@
     }
 
     function getLabelRingkasPg(gwRaw) {
-      return (gwRaw || '').toString().toUpperCase().trim() === 'KPAYMENT' ? 'KPAYMENT' : 'INDOAPI';
+      return (gwRaw || "").toString().toUpperCase().trim() === "KPAYMENT" ? "KPAYMENT" : "INDOAPI";
     }
 
     function getNamaTampilPg(gwRaw) {
-      return getLabelRingkasPg(gwRaw) === 'KPAYMENT' ? 'KPayment (pay.k-play.my.id)' : 'IndoApi QRIS';
+      return getLabelRingkasPg(gwRaw) === "KPAYMENT" ? "KPayment (pay.k-play.my.id)" : "IndoApi QRIS";
     }
 
     function setTampilanBadgePg(gwRaw) {
@@ -1274,34 +1327,32 @@
       const badgeEl = document.getElementById('badge-menu-pg');
       if (!badgeEl) return;
       badgeEl.innerText = gw;
-      badgeEl.className = gw === 'KPAYMENT'
-        ? 'text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded uppercase'
-        : 'text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded uppercase';
-    }
-
-    function setBadgeMenuTelegram(data) {
-      const badgeEl = document.getElementById('badge-menu-tg');
-      if (!badgeEl) return;
-      if (!data) {
-        badgeEl.innerText = 'Atur';
-        badgeEl.className = 'text-[9px] bg-sky-500/20 text-sky-300 border border-sky-500/30 px-1.5 py-0.5 rounded';
-        return;
-      }
-      if (data.telegram_ready) {
-        badgeEl.innerText = 'Aktif';
-        badgeEl.className = 'text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded';
+      if (gw === "KPAYMENT") {
+        badgeEl.className = "text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded uppercase";
       } else {
-        badgeEl.innerText = 'Cek Key';
-        badgeEl.className = 'text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded';
+        badgeEl.className = "text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded uppercase";
       }
     }
 
-    function maskNomor(n) {
+    function updateBadgeStatusTelegram(payload) {
+      const badgeEl = document.getElementById('badge-menu-telegram');
+      if (!badgeEl || !payload) return;
+      if (payload.telegram_ready) {
+        badgeEl.innerText = "Siap";
+        badgeEl.className = "text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded uppercase";
+      } else {
+        badgeEl.innerText = "Cek";
+        badgeEl.className = "text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded uppercase";
+      }
+    }
+
+    function maskNomor(n, kodeProdukOpt, providerOpt) {
       if (!n) return '-';
-      const strN = n.toString();
+      const strN = normalisasiNomorTujuan(n, kodeProdukOpt, providerOpt);
+      if (!strN || strN === '-') return '-';
       if (strN.includes('*')) return strN;
       if (strN.length < 7) return strN;
-      return strN.substring(0, strN.length - 5) + '***' + strN.substring(strN.length - 2);
+      return strN.substring(0, strN.length - 5) + "***" + strN.substring(strN.length - 2);
     }
 
     function perbaruiTampilanStatusAdmin() {
@@ -1329,7 +1380,7 @@
         const cachedPg = pgConfigCache || bacaCacheLokal(PG_CONFIG_CACHE_KEY);
         if (cachedPg && cachedPg.active_gateway) setTampilanBadgePg(cachedPg.active_gateway);
         const cachedTg = tgConfigCache || bacaCacheLokal(TG_CONFIG_CACHE_KEY);
-        if (cachedTg) setBadgeMenuTelegram(cachedTg);
+        if (cachedTg) updateBadgeStatusTelegram(cachedTg);
       } else {
         badgeSaldo.classList.add('hidden');
         badgeSaldo.classList.remove('flex');
@@ -1350,8 +1401,13 @@
           body: JSON.stringify({ action: 'adminGetSaldo', token: getAdminToken() })
         });
         const resJson = await resp.json();
-        if (resJson && resJson.auth_error) { logoutAdmin(); return; }
-        if (resJson && resJson.success) setTampilanSaldoHeader(resJson.sisa_saldo);
+        if (resJson && resJson.auth_error) {
+          logoutAdmin();
+          return;
+        }
+        if (resJson && resJson.success) {
+          setTampilanSaldoHeader(resJson.sisa_saldo);
+        }
       } catch (e) {
         console.error(e);
       } finally {
@@ -1376,7 +1432,7 @@
       const cachedTgAwal = bacaCacheLokal(TG_CONFIG_CACHE_KEY);
       if (cachedTgAwal && cachedTgAwal.config) {
         tgConfigCache = cachedTgAwal;
-        setBadgeMenuTelegram(cachedTgAwal);
+        updateBadgeStatusTelegram(cachedTgAwal);
       }
     }
 
@@ -1461,7 +1517,7 @@
         const resp = await fetch(webAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'adminLogin', identifier, password })
+          body: JSON.stringify({ action: 'adminLogin', identifier: identifier, password: password })
         });
         const resJson = await resp.json();
 
@@ -1476,7 +1532,7 @@
           prefetchRiwayatBackground();
           prefetchLaporanBackground();
           prefetchPgConfigBackground();
-          prefetchTgConfigBackground();
+          prefetchTelegramConfigBackground();
         } else {
           errEl.innerText = (resJson && resJson.message) ? resJson.message : 'Login gagal.';
         }
@@ -1503,9 +1559,9 @@
       pgConfigCache = null;
       tgConfigCache = null;
       tgDraft = null;
+      tgDirty = false;
       daftarRiwayatCache = [];
       setTampilanBadgePg('INDOAPI');
-      setBadgeMenuTelegram(null);
       perbaruiTampilanStatusAdmin();
       prefetchRiwayatBackground();
 
@@ -1514,12 +1570,12 @@
           fetch(webAppUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'adminLogout', token })
+            body: JSON.stringify({ action: 'adminLogout', token: token })
           }),
           fetch(LAPORAN_PHP_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'logout', token })
+            body: JSON.stringify({ action: 'logout', token: token })
           })
         ]);
       }
@@ -1599,10 +1655,13 @@
         const isReady = statusReady[id];
 
         if (readyEl) {
-          readyEl.innerText = isReady ? 'API Siap' : 'Key Belum Diisi';
-          readyEl.className = isReady
-            ? 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-            : 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          if (isReady) {
+            readyEl.innerText = 'API Siap';
+            readyEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          } else {
+            readyEl.innerText = 'Key Belum Diisi';
+            readyEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          }
         }
 
         if (btn) {
@@ -1646,7 +1705,7 @@
         if (resJson && resJson.auth_error) {
           logoutAdmin();
           tutupModalPgAdmin();
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
@@ -1659,7 +1718,9 @@
           tampilkanFeedbackPg((resJson && resJson.message) ? resJson.message : 'Gagal memuat konfigurasi gateway. Pastikan Code.gs sudah diperbarui & di-deploy.', 'error');
         }
       } catch (err) {
-        if (isManual || !pgConfigCache) tampilkanFeedbackPg('Gagal terhubung ke server saat mengecek status payment gateway.', 'error');
+        if (isManual || !pgConfigCache) {
+          tampilkanFeedbackPg('Gagal terhubung ke server saat mengecek status payment gateway.', 'error');
+        }
       } finally {
         if (ikonRef) ikonRef.classList.remove('fa-spin');
       }
@@ -1710,7 +1771,7 @@
         if (resJson && resJson.auth_error) {
           logoutAdmin();
           tutupModalPgAdmin();
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
@@ -1735,23 +1796,85 @@
     // ==========================================
     // PENGATURAN TEMPLATE NOTIFIKASI TELEGRAM (ADMIN)
     // ==========================================
-    function cloneTgConfig(cfg) {
-      return {
-        templates: Object.assign({}, (cfg && cfg.templates) ? cfg.templates : {}),
-        enabled: Object.assign({}, (cfg && cfg.enabled) ? cfg.enabled : {})
-      };
+    function tampilkanFeedbackTg(teks, tipe) {
+      const box = document.getElementById('tg-feedback-box');
+      if (!box) return;
+      if (!teks || tipe === 'hide') {
+        box.className = 'hidden rounded-xl p-3 text-[11px] font-semibold border leading-relaxed';
+        box.innerText = '';
+        return;
+      }
+      let cls = 'bg-sky-500/10 text-sky-300 border-sky-500/30';
+      if (tipe === 'success') cls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+      if (tipe === 'warning') cls = 'bg-amber-500/15 text-amber-200 border-amber-500/40';
+      if (tipe === 'error') cls = 'bg-red-500/15 text-red-300 border-red-500/40';
+      box.className = 'rounded-xl p-3 text-[11px] font-semibold border leading-relaxed ' + cls;
+      box.innerText = teks;
     }
 
-    function getTgPayloadBytes(draftObj) {
-      try {
-        return new Blob([JSON.stringify(draftObj || { templates: {}, enabled: {} })]).size;
-      } catch (e) {
-        return JSON.stringify(draftObj || {}).length;
+    function setDraftDariCacheTelegram() {
+      if (!tgConfigCache || !tgConfigCache.config) {
+        tgDraft = null;
+        return;
+      }
+      tgDraft = {
+        templates: Object.assign({}, tgConfigCache.config.templates || {}),
+        enabled: Object.assign({}, tgConfigCache.config.enabled || {})
+      };
+      tgDirty = false;
+    }
+
+    function hitungByteTelegramDraft() {
+      if (!tgDraft) return 0;
+      const jsonStr = JSON.stringify(tgDraft);
+      if (typeof TextEncoder !== 'undefined') {
+        return new TextEncoder().encode(jsonStr).length;
+      }
+      return unescape(encodeURIComponent(jsonStr)).length;
+    }
+
+    function updateIndikatorFooterTelegram() {
+      const byteEl = document.getElementById('tg-byte-counter');
+      const dirtyEl = document.getElementById('tg-dirty-badge');
+      const saveBtn = document.getElementById('btn-tg-save-all');
+      const bytes = hitungByteTelegramDraft();
+      const over = bytes > TG_MAX_BYTES;
+
+      if (byteEl) {
+        byteEl.innerText = `${bytes.toLocaleString('id-ID')} / ${TG_MAX_BYTES.toLocaleString('id-ID')} byte`;
+        if (over) {
+          byteEl.className = 'font-mono font-bold text-red-400';
+        } else if (bytes > 7500) {
+          byteEl.className = 'font-mono font-semibold text-amber-300';
+        } else {
+          byteEl.className = 'font-mono text-gray-400';
+        }
+      }
+      if (dirtyEl) {
+        dirtyEl.classList.toggle('hidden', !tgDirty);
+      }
+      if (saveBtn && !sedangSimpanTg) {
+        saveBtn.disabled = over || !tgDraft;
+        saveBtn.className = (over || !tgDraft)
+          ? 'flex-1 bg-gray-700 text-gray-400 font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-not-allowed'
+          : 'flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2 active:scale-95';
       }
     }
 
-    function getTgSampleVars(key) {
-      const nowStr = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).replace('T', ' ');
+    function renderTemplateTelegramLokal(templateStr, varsObj) {
+      const teks = (templateStr || '').toString();
+      if (!teks) return '';
+      const vars = varsObj || {};
+      return teks.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) => {
+        if (Object.prototype.hasOwnProperty.call(vars, key) && vars[key] !== undefined && vars[key] !== null) {
+          return vars[key].toString();
+        }
+        return match;
+      });
+    }
+
+    function getSampleVarsTelegram(key) {
+      const tglNow = new Date(Date.now() + 7 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19);
       if (key === 'laporan_hari_ini' || key === 'laporan_30_hari' || key === 'laporan_bulanan') {
         return {
           tanggal: '19 Desember 2026',
@@ -1759,39 +1882,21 @@
             ? '• 19 Desember: 3 TRX | Laba: Rp 11.482\n• 18 Desember: 5 TRX | Laba: Rp 18.200'
             : (key === 'laporan_bulanan'
               ? '• Desember 2026: 42 Trx | Laba: Rp 195.000\n• November 2026: 38 Trx | Laba: Rp 170.500'
-              : '1. 7gb 28hr - TRI\n   └ (Jual: 34500 - Modal: 29408) = Laba: 5092'),
-          trx: '3',
-          omzet: '92500',
-          omzet_rp: '92.500',
-          modal: '81018',
-          modal_rp: '81.018',
-          laba: '11482',
-          laba_rp: '11.482',
-          saldo: '61.796'
+              : '1. 7gb 28hr - TRI\n   └ (Jual: 34500 - Modal: 29408) = Laba: 5092\n'),
+          trx: '3', omzet: '92500', omzet_rp: '92.500',
+          modal: '81018', modal_rp: '81.018',
+          laba: '11482', laba_rp: '11.482', saldo: '61.796'
         };
       }
       return {
-        id_trx: 'TEST1234',
-        produk: '7gb 28hr - TRI',
-        kode_produk: 'T7G28',
-        nomor: '089660884444',
-        nominal: '34500',
-        nominal_rp: '34.500',
-        modal: '29408',
-        modal_rp: '29.408',
-        laba: '5092',
-        laba_rp: '5.092',
-        gateway: 'IndoApi',
-        gateway_label: 'IndoApi QRIS',
-        gateway_lama: 'IndoApi QRIS',
-        gateway_baru: 'KPayment (pay.k-play.my.id)',
-        gateway_lama_id: 'INDOAPI',
-        gateway_baru_id: 'KPAYMENT',
-        invoice: 'INV-TEST-001',
-        kode_unik: '0',
-        via: 'GoPay Merchant QRIS',
-        ref_id: 'REF-TEST-001',
-        waktu: nowStr,
+        id_trx: 'TEST1234', produk: '7gb 28hr - TRI', kode_produk: 'T7G28',
+        nomor: '089660884444', nominal: '34500', nominal_rp: '34.500',
+        modal: '29408', modal_rp: '29.408', laba: '5092', laba_rp: '5.092',
+        gateway: 'IndoApi', gateway_label: 'IndoApi QRIS',
+        gateway_lama: 'IndoApi QRIS', gateway_baru: 'KPayment (pay.k-play.my.id)',
+        gateway_lama_id: 'INDOAPI', gateway_baru_id: 'KPAYMENT',
+        invoice: 'INV-TEST-001', kode_unik: '0',
+        via: 'GoPay Merchant QRIS', ref_id: 'REF-TEST-001', waktu: tglNow,
         status: key === 'status_gagal' ? 'GAGAL' : 'SUKSES',
         sn: '0123456789ABCDEF',
         keterangan: key === 'tembak_gagal' ? 'Timeout koneksi ke server' : 'Sukses SN: 0123456789ABCDEF. Saldo=61.796',
@@ -1799,293 +1904,326 @@
       };
     }
 
-    function renderTgSamplePreview(tpl, key) {
-      const vars = getTgSampleVars(key);
-      return (tpl || '').toString().replace(/\{([a-zA-Z0-9_]+)\}/g, (match, k) => {
-        if (Object.prototype.hasOwnProperty.call(vars, k) && vars[k] !== undefined && vars[k] !== null) {
-          return vars[k].toString();
-        }
-        return match;
-      });
+    function updateSwitchVisual(btnEl, knobEl, isOn) {
+      if (!btnEl || !knobEl) return;
+      btnEl.setAttribute('aria-checked', isOn ? 'true' : 'false');
+      btnEl.className = isOn
+        ? 'w-11 h-6 rounded-full bg-sky-500 p-0.5 transition flex-shrink-0 flex items-center'
+        : 'w-11 h-6 rounded-full bg-gray-700 p-0.5 transition flex-shrink-0 flex items-center';
+      knobEl.className = isOn
+        ? 'w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition'
+        : 'w-5 h-5 rounded-full bg-gray-300 shadow transform translate-x-0 transition';
     }
 
-    function isTgDirty() {
-      if (!tgConfigCache || !tgConfigCache.config || !tgDraft) return false;
-      const base = tgConfigCache.config;
-      const tKeys = Object.keys(base.templates || {});
-      for (const k of tKeys) {
-        if ((tgDraft.templates[k] ?? '') !== (base.templates[k] ?? '')) return true;
-      }
-      const eKeys = Object.keys(base.enabled || {});
-      for (const k of eKeys) {
-        if (Boolean(tgDraft.enabled[k]) !== Boolean(base.enabled[k])) return true;
-      }
-      return false;
-    }
-
-    function updateTgMetaBar() {
-      const meterEl = document.getElementById('tg-byte-meter');
-      const dirtyEl = document.getElementById('tg-dirty-label');
-      const dirtyIcon = document.getElementById('tg-dirty-icon');
-      const btnSave = document.getElementById('btn-tg-save-all');
-
-      const bytes = getTgPayloadBytes(tgDraft);
-      const over = bytes > TG_MAX_BYTES;
-      const warn = !over && bytes > Math.floor(TG_MAX_BYTES * 0.85);
-
-      if (meterEl) {
-        meterEl.innerText = `${bytes.toLocaleString('id-ID')} / 8.800 byte`;
-        meterEl.className = over
-          ? 'font-mono font-bold text-red-400 flex-shrink-0'
-          : (warn ? 'font-mono font-bold text-amber-300 flex-shrink-0' : 'font-mono font-bold text-emerald-400 flex-shrink-0');
-      }
-
-      const dirty = isTgDirty();
-      if (dirtyEl && dirtyIcon) {
-        if (over) {
-          dirtyEl.innerText = 'Ukuran melebihi batas 8.800 byte!';
-          dirtyEl.className = 'font-semibold text-red-300 truncate';
-          dirtyIcon.className = 'fas fa-exclamation-circle text-red-400 flex-shrink-0';
-        } else if (dirty) {
-          dirtyEl.innerText = 'Ada perubahan belum disimpan';
-          dirtyEl.className = 'font-semibold text-amber-300 truncate';
-          dirtyIcon.className = 'fas fa-pen text-amber-400 flex-shrink-0';
-        } else {
-          dirtyEl.innerText = 'Semua perubahan tersimpan';
-          dirtyEl.className = 'font-semibold text-gray-200 truncate';
-          dirtyIcon.className = 'fas fa-check-circle text-emerald-400 flex-shrink-0';
-        }
-      }
-
-      if (btnSave && !sedangSimpanTg) {
-        btnSave.disabled = over || !tgDraft;
-        btnSave.className = (over || !tgDraft)
-          ? 'flex-1 bg-gray-700 text-gray-400 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-not-allowed'
-          : 'flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2 active:scale-95';
-      }
+    function toggleLaporanOtomatisTg() {
+      if (!tgDraft) return;
+      const cur = tgDraft.enabled.laporan_otomatis !== false;
+      tgDraft.enabled.laporan_otomatis = !cur;
+      tgDirty = true;
+      updateSwitchVisual(
+        document.getElementById('tg-toggle-laporan-otomatis'),
+        document.getElementById('tg-toggle-laporan-knob'),
+        tgDraft.enabled.laporan_otomatis
+      );
+      updateIndikatorFooterTelegram();
     }
 
     function bukaModalTelegramAdmin() {
       tutupMenuUtama();
       if (!isAdminLoggedIn()) { bukaModalLogin(); return; }
-
+      tampilkanFeedbackTg('', 'hide');
       if (!tgConfigCache) {
         const cached = bacaCacheLokal(TG_CONFIG_CACHE_KEY);
         if (cached && cached.config) tgConfigCache = cached;
       }
-      if (tgConfigCache && tgConfigCache.config) {
-        tgDraft = cloneTgConfig(tgConfigCache.config);
-      } else {
-        tgDraft = null;
+      if (tgConfigCache && (!tgDraft || !tgDirty)) {
+        setDraftDariCacheTelegram();
       }
-      tgActiveGroup = 'Semua';
-
       document.getElementById('modal-telegram-admin').classList.remove('hidden');
       document.getElementById('modal-telegram-admin').classList.add('flex');
-      syncTabGrupTelegramUI();
       renderModalTelegramAdmin();
-      muatConfigTgAdmin(!tgConfigCache);
+      muatConfigTelegramAdmin(false);
     }
 
     function tutupModalTelegramAdmin() {
-      if (isTgDirty() && !confirm('Ada perubahan template yang belum disimpan. Tetap tutup?')) {
+      if (tgDirty && !confirm('Ada perubahan template Telegram yang belum disimpan. Tutup tanpa menyimpan?')) {
         return;
       }
-      tgDraft = null;
+      tampilkanFeedbackTg('', 'hide');
       document.getElementById('modal-telegram-admin').classList.add('hidden');
       document.getElementById('modal-telegram-admin').classList.remove('flex');
     }
 
-    function syncTabGrupTelegramUI() {
-      const wrap = document.getElementById('tg-group-tabs');
-      if (!wrap) return;
-      wrap.querySelectorAll('button[data-group]').forEach(btn => {
-        const g = btn.getAttribute('data-group');
-        btn.className = (g === tgActiveGroup)
-          ? 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600 text-white flex-shrink-0 transition'
-          : 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-gray-800 text-gray-400 border border-gray-700 flex-shrink-0 transition';
-      });
-    }
+    function sisipkanPlaceholderKeTextarea(textareaEl, key, tokenStr) {
+      if (!textareaEl || !tgDraft) return;
+      const start = textareaEl.selectionStart ?? textareaEl.value.length;
+      const end = textareaEl.selectionEnd ?? textareaEl.value.length;
+      const before = textareaEl.value.slice(0, start);
+      const after = textareaEl.value.slice(end);
+      textareaEl.value = before + tokenStr + after;
+      const pos = start + tokenStr.length;
+      textareaEl.focus();
+      textareaEl.setSelectionRange(pos, pos);
 
-    function pilihGrupTelegram(grup) {
-      tgActiveGroup = grup || 'Semua';
-      syncTabGrupTelegramUI();
-      renderModalTelegramAdmin();
-    }
-
-    function buildSwitchHtml(checked, keyAttr, onChangeExpr) {
-      const trackCls = checked ? 'bg-sky-500 border-sky-400' : 'bg-gray-700 border-gray-600';
-      const knobCls = checked ? 'translate-x-4 bg-white' : 'translate-x-0.5 bg-gray-300';
-      return `
-        <button type="button" role="switch" aria-checked="${checked ? 'true' : 'false'}" data-toggle-key="${escapeHtml(keyAttr)}" onclick="${onChangeExpr}" class="relative inline-flex h-5 w-9 items-center rounded-full border transition-colors flex-shrink-0 ${trackCls}">
-          <span class="inline-block h-3.5 w-3.5 transform rounded-full transition-transform ${knobCls}"></span>
-        </button>
-      `;
+      tgDraft.templates[key] = textareaEl.value;
+      tgDirty = true;
+      const prevEl = document.getElementById('tg-preview-text-' + key);
+      if (prevEl) prevEl.textContent = renderTemplateTelegramLokal(textareaEl.value, getSampleVarsTelegram(key));
+      updateIndikatorFooterTelegram();
     }
 
     function renderModalTelegramAdmin() {
-      const container = document.getElementById('konten-telegram-admin');
-      const statusBot = document.getElementById('tg-status-bot');
-      const subjudul = document.getElementById('tg-subjudul-status');
+      const statusLabel = document.getElementById('tg-status-label');
+      const filterWrap = document.getElementById('tg-filter-tabs');
+      const listWrap = document.getElementById('tg-list-templates');
 
-      if (!tgConfigCache || !tgDraft) {
-        if (statusBot) {
-          statusBot.innerText = 'Cek...';
-          statusBot.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 flex-shrink-0';
+      if (!tgConfigCache || !tgDraft || !Array.isArray(tgConfigCache.meta)) {
+        if (statusLabel) {
+          statusLabel.innerText = 'Memuat pengaturan...';
+          statusLabel.className = 'text-[10px] text-sky-400 truncate';
         }
-        if (subjudul) subjudul.innerText = 'Memuat template dari server...';
-        container.innerHTML = '<div class="text-center text-gray-400 py-12"><i class="fas fa-spinner fa-spin text-2xl mb-2 text-sky-400"></i><p class="text-xs">Memuat template Telegram...</p></div>';
-        updateTgMetaBar();
+        if (filterWrap) filterWrap.innerHTML = '';
+        if (listWrap) {
+          listWrap.innerHTML = '<div class="text-center text-gray-400 py-10"><i class="fas fa-spinner fa-spin text-2xl mb-2 text-sky-400"></i><p class="text-xs">Mengambil template Telegram...</p></div>';
+        }
+        updateIndikatorFooterTelegram();
         return;
       }
 
-      setBadgeMenuTelegram(tgConfigCache);
-      if (statusBot) {
-        statusBot.innerText = tgConfigCache.telegram_ready ? 'Bot Siap' : 'Token Kosong';
-        statusBot.className = tgConfigCache.telegram_ready
-          ? 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex-shrink-0'
-          : 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 flex-shrink-0';
-      }
-      const metaList = Array.isArray(tgConfigCache.meta) ? tgConfigCache.meta : [];
-      if (subjudul) subjudul.innerText = `${metaList.length} template aktif di Code.gs`;
-
-      const filtered = metaList.filter(m => tgActiveGroup === 'Semua' || m.group === tgActiveGroup);
-      let html = '';
-
-      if (tgActiveGroup === 'Semua' || tgActiveGroup === 'Laporan') {
-        const lapOn = tgDraft.enabled.laporan_otomatis !== false;
-        html += `
-          <div class="bg-gray-800 border border-sky-500/35 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <i class="fas fa-chart-pie text-sky-400 text-xs"></i>
-                <h4 class="font-bold text-xs text-white">Kirim 3 Laporan Otomatis</h4>
-              </div>
-              <p class="text-[10px] text-gray-400 mt-0.5 leading-relaxed">Otomatis mengirim Laporan Hari Ini, 30 Hari, dan Bulanan setiap status transaksi menjadi SUKSES / GAGAL.</p>
-            </div>
-            ${buildSwitchHtml(lapOn, 'laporan_otomatis', "toggleEnabledTg('laporan_otomatis')")}
-          </div>
-        `;
+      updateBadgeStatusTelegram(tgConfigCache);
+      if (statusLabel) {
+        if (tgConfigCache.telegram_ready) {
+          statusLabel.innerText = 'Bot Telegram siap digunakan';
+          statusLabel.className = 'text-[10px] text-emerald-400 truncate';
+        } else {
+          statusLabel.innerText = 'Token / Chat ID Telegram belum diisi di Code.gs';
+          statusLabel.className = 'text-[10px] text-amber-300 truncate';
+        }
       }
 
-      if (filtered.length === 0) {
-        html += '<div class="text-center text-gray-500 py-8 text-xs">Tidak ada template pada kategori ini.</div>';
-      } else {
-        filtered.forEach(item => {
-          const key = item.key;
-          const val = (tgDraft.templates[key] !== undefined) ? tgDraft.templates[key] : '';
-          const isOn = item.toggle ? (tgDraft.enabled[key] !== false) : true;
-          const showPrev = Boolean(tgPreviewOpenMap[key]);
-          const groupBadgeCls = item.group === 'Status'
-            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-            : (item.group === 'Sistem'
-              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-              : (item.group === 'Laporan'
-                ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-                : 'bg-sky-500/15 text-sky-300 border-sky-500/30'));
-          const rowsCount = (key.startsWith('laporan_')) ? 5 : 4;
-          const chipsHtml = (Array.isArray(item.placeholders) ? item.placeholders : []).map(ph => `
-            <button type="button" data-ph-key="${escapeHtml(key)}" data-ph-val="${escapeHtml(ph)}" onclick="sisipPlaceholderTg(this)" class="text-[10px] font-mono bg-gray-900 hover:bg-sky-600/30 text-sky-300 border border-gray-700 hover:border-sky-500/50 px-2 py-0.5 rounded-md transition active:scale-95">${escapeHtml(ph)}</button>
-          `).join('');
+      updateSwitchVisual(
+        document.getElementById('tg-toggle-laporan-otomatis'),
+        document.getElementById('tg-toggle-laporan-knob'),
+        tgDraft.enabled.laporan_otomatis !== false
+      );
 
-          html += `
-            <div class="bg-gray-800 border ${isOn ? 'border-gray-700' : 'border-gray-700/60 opacity-75'} rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <h4 class="font-bold text-xs text-white leading-snug">${escapeHtml(item.label)}</h4>
-                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${groupBadgeCls}">${escapeHtml(item.group)}</span>
-                  </div>
-                  <p class="text-[9px] font-mono text-gray-500 mt-0.5">${escapeHtml(key)}</p>
-                </div>
-                ${item.toggle ? buildSwitchHtml(isOn, key, `toggleEnabledTg('${escapeHtml(key)}')`) : '<span class="text-[9px] text-gray-500 bg-gray-900 border border-gray-700 px-1.5 py-0.5 rounded flex-shrink-0">Format</span>'}
-              </div>
+      const metaList = tgConfigCache.meta;
+      const groups = ['Semua'];
+      metaList.forEach(it => {
+        if (it.group && !groups.includes(it.group)) groups.push(it.group);
+      });
 
-              <textarea id="tg-tpl-${escapeHtml(key)}" data-tpl-key="${escapeHtml(key)}" rows="${rowsCount}" oninput="ubahTemplateTg(this)" placeholder="Tulis pesan notifikasi..." class="w-full bg-gray-900 border border-gray-700 focus:border-sky-500 rounded-xl p-2.5 text-[11px] font-mono text-gray-100 leading-relaxed focus:outline-none resize-y">${escapeHtml(val)}</textarea>
-
-              ${chipsHtml ? `
-                <div>
-                  <p class="text-[9px] text-gray-500 mb-1">Tap variabel untuk menyisipkan di posisi kursor:</p>
-                  <div class="flex flex-wrap gap-1">${chipsHtml}</div>
-                </div>
-              ` : ''}
-
-              <div id="tg-prev-box-${escapeHtml(key)}" class="${showPrev ? '' : 'hidden'} bg-gray-950/80 border border-sky-500/25 rounded-xl p-2.5">
-                <p class="text-[9px] uppercase font-bold text-sky-400 mb-1">Pratinjau Sampel</p>
-                <pre id="tg-prev-text-${escapeHtml(key)}" class="text-[11px] font-mono text-gray-200 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(showPrev ? renderTgSamplePreview(val, key) : '')}</pre>
-              </div>
-
-              <div class="grid grid-cols-3 gap-1.5 pt-1">
-                <button type="button" onclick="resetSatuTemplateTg('${escapeHtml(key)}')" class="bg-gray-900 hover:bg-gray-700 text-gray-300 border border-gray-700 py-1.5 rounded-lg text-[10px] font-bold transition flex items-center justify-center gap-1 active:scale-95">
-                  <i class="fas fa-undo text-[9px]"></i><span>Bawaan</span>
-                </button>
-                <button type="button" onclick="togglePreviewTg('${escapeHtml(key)}')" class="bg-gray-900 hover:bg-sky-600/20 text-sky-300 border border-gray-700 hover:border-sky-500/40 py-1.5 rounded-lg text-[10px] font-bold transition flex items-center justify-center gap-1 active:scale-95">
-                  <i class="fas fa-eye text-[9px]"></i><span>${showPrev ? 'Tutup' : 'Pratinjau'}</span>
-                </button>
-                <button type="button" data-test-key="${escapeHtml(key)}" onclick="tesKirimTemplateTg(this)" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/35 py-1.5 rounded-lg text-[10px] font-bold transition flex items-center justify-center gap-1 active:scale-95">
-                  <i class="fab fa-telegram-plane text-[10px]"></i><span>Tes Kirim</span>
-                </button>
-              </div>
-            </div>
-          `;
+      if (filterWrap) {
+        filterWrap.innerHTML = '';
+        groups.forEach(g => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = g;
+          btn.className = (tgFilterGroup === g)
+            ? 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-sky-600 text-white whitespace-nowrap flex-shrink-0 transition'
+            : 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-gray-800 text-gray-400 border border-gray-700 hover:text-white whitespace-nowrap flex-shrink-0 transition';
+          btn.addEventListener('click', () => {
+            tgFilterGroup = g;
+            renderModalTelegramAdmin();
+          });
+          filterWrap.appendChild(btn);
         });
       }
 
-      container.innerHTML = html;
-      updateTgMetaBar();
-    }
+      const filtered = tgFilterGroup === 'Semua'
+        ? metaList
+        : metaList.filter(it => it.group === tgFilterGroup);
 
-    function ubahTemplateTg(textareaEl) {
-      if (!tgDraft || !textareaEl) return;
-      const key = textareaEl.getAttribute('data-tpl-key');
-      if (!key) return;
-      tgDraft.templates[key] = textareaEl.value;
-      const prevEl = document.getElementById('tg-prev-text-' + key);
-      if (prevEl && tgPreviewOpenMap[key]) {
-        prevEl.textContent = renderTgSamplePreview(textareaEl.value, key);
+      if (!tgActiveKey && filtered.length > 0) {
+        tgActiveKey = filtered[0].key;
       }
-      updateTgMetaBar();
+
+      listWrap.innerHTML = '';
+      filtered.forEach(meta => {
+        const key = meta.key;
+        const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '');
+        const isOpen = (tgActiveKey === key);
+        const hasToggle = Boolean(meta.toggle);
+        const isOn = !hasToggle || (tgDraft.enabled[key] !== false);
+        const tplVal = (tgDraft.templates[key] !== undefined) ? tgDraft.templates[key] : '';
+        const previewOpen = Boolean(tgPreviewOpenMap[key]);
+
+        const card = document.createElement('div');
+        card.className = isOpen
+          ? 'bg-gray-800 border border-sky-500/60 rounded-2xl overflow-hidden shadow-lg'
+          : 'bg-gray-800 border border-gray-700 rounded-2xl overflow-hidden';
+
+        // Header card
+        const header = document.createElement('div');
+        header.className = 'px-3.5 py-3 flex items-center justify-between gap-2';
+
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'flex-1 text-left min-w-0 flex items-center gap-2';
+        titleBtn.innerHTML = `
+          <i class="fas fa-chevron-${isOpen ? 'up text-sky-400' : 'down text-gray-500'} text-[11px] flex-shrink-0"></i>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${escapeHtml(meta.label)}</p>
+            <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-gray-900 border border-gray-700 text-gray-400 mt-0.5">${escapeHtml(meta.group || 'Umum')}</span>
+          </div>
+        `;
+        titleBtn.addEventListener('click', () => {
+          tgActiveKey = isOpen ? '' : key;
+          renderModalTelegramAdmin();
+        });
+        header.appendChild(titleBtn);
+
+        if (hasToggle) {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.setAttribute('role', 'switch');
+          const knob = document.createElement('span');
+          sw.appendChild(knob);
+          updateSwitchVisual(sw, knob, isOn);
+          sw.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const cur = tgDraft.enabled[key] !== false;
+            tgDraft.enabled[key] = !cur;
+            tgDirty = true;
+            updateSwitchVisual(sw, knob, tgDraft.enabled[key]);
+            updateIndikatorFooterTelegram();
+          });
+          header.appendChild(sw);
+        } else {
+          const tag = document.createElement('span');
+          tag.className = 'text-[9px] font-semibold text-gray-400 bg-gray-900 border border-gray-700 px-2 py-0.5 rounded flex-shrink-0';
+          tag.textContent = 'Template';
+          header.appendChild(tag);
+        }
+
+        card.appendChild(header);
+
+        // Editor body
+        if (isOpen) {
+          const body = document.createElement('div');
+          body.className = 'px-3.5 pb-3.5 pt-2.5 border-t border-gray-700/80 space-y-2.5 bg-gray-900/40';
+
+          const taLabel = document.createElement('label');
+          taLabel.className = 'block text-[10px] font-bold text-gray-400 uppercase tracking-wider';
+          taLabel.textContent = 'Isi Pesan Telegram';
+          body.appendChild(taLabel);
+
+          const ta = document.createElement('textarea');
+          ta.rows = (meta.group === 'Laporan' || key === 'tembak_gagal') ? 6 : 4;
+          ta.value = tplVal;
+          ta.placeholder = 'Tulis template pesan notifikasi...';
+          ta.className = 'w-full bg-gray-900 border border-gray-600 focus:border-sky-500 rounded-xl p-2.5 text-xs font-mono text-white leading-relaxed focus:outline-none resize-y';
+          ta.addEventListener('input', () => {
+            tgDraft.templates[key] = ta.value;
+            tgDirty = true;
+            const prevEl = document.getElementById('tg-preview-text-' + safeKey);
+            if (prevEl) prevEl.textContent = renderTemplateTelegramLokal(ta.value, getSampleVarsTelegram(key));
+            updateIndikatorFooterTelegram();
+          });
+          body.appendChild(ta);
+
+          // Placeholder chips
+          if (Array.isArray(meta.placeholders) && meta.placeholders.length > 0) {
+            const phWrap = document.createElement('div');
+            phWrap.className = 'space-y-1';
+            const phHint = document.createElement('p');
+            phHint.className = 'text-[10px] text-gray-400';
+            phHint.textContent = 'Ketuk variabel untuk menyisipkan ke posisi kursor:';
+            phWrap.appendChild(phHint);
+
+            const chipBox = document.createElement('div');
+            chipBox.className = 'flex flex-wrap gap-1.5';
+            meta.placeholders.forEach(ph => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.textContent = ph;
+              chip.className = 'text-[10px] font-mono bg-gray-800 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30 px-2 py-0.5 rounded-lg transition active:scale-95';
+              chip.addEventListener('click', () => sisipkanPlaceholderKeTextarea(ta, key, ph));
+              chipBox.appendChild(chip);
+            });
+            phWrap.appendChild(chipBox);
+            body.appendChild(phWrap);
+          }
+
+          // Preview box
+          const prevWrap = document.createElement('div');
+          prevWrap.id = 'tg-preview-wrap-' + safeKey;
+          prevWrap.className = previewOpen
+            ? 'bg-gray-900 border border-gray-700 rounded-xl p-2.5'
+            : 'hidden bg-gray-900 border border-gray-700 rounded-xl p-2.5';
+          const prevTitle = document.createElement('p');
+          prevTitle.className = 'text-[9px] uppercase tracking-wider font-bold text-emerald-400 mb-1';
+          prevTitle.textContent = 'Pratinjau Pesan (Data Contoh)';
+          const prevText = document.createElement('pre');
+          prevText.id = 'tg-preview-text-' + safeKey;
+          prevText.className = 'text-[11px] font-mono text-gray-200 whitespace-pre-wrap break-words leading-relaxed';
+          prevText.textContent = renderTemplateTelegramLokal(tplVal, getSampleVarsTelegram(key));
+          prevWrap.appendChild(prevTitle);
+          prevWrap.appendChild(prevText);
+          body.appendChild(prevWrap);
+
+          // Action buttons
+          const actRow = document.createElement('div');
+          actRow.className = 'grid grid-cols-3 gap-1.5 pt-1';
+
+          const btnPrev = document.createElement('button');
+          btnPrev.type = 'button';
+          btnPrev.className = 'bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 font-bold py-2 px-2 rounded-xl text-[10px] transition flex items-center justify-center gap-1';
+          btnPrev.innerHTML = `<i class="fas fa-eye"></i><span>${previewOpen ? 'Tutup' : 'Preview'}</span>`;
+          btnPrev.addEventListener('click', () => {
+            tgPreviewOpenMap[key] = !tgPreviewOpenMap[key];
+            const pw = document.getElementById('tg-preview-wrap-' + safeKey);
+            const pt = document.getElementById('tg-preview-text-' + safeKey);
+            if (pw) pw.classList.toggle('hidden', !tgPreviewOpenMap[key]);
+            if (pt) pt.textContent = renderTemplateTelegramLokal(ta.value, getSampleVarsTelegram(key));
+            btnPrev.innerHTML = `<i class="fas fa-eye"></i><span>${tgPreviewOpenMap[key] ? 'Tutup' : 'Preview'}</span>`;
+          });
+
+          const btnTest = document.createElement('button');
+          btnTest.type = 'button';
+          const isTesting = (sedangTestTgKey === key);
+          btnTest.disabled = isTesting;
+          btnTest.className = 'bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-300 hover:text-white font-bold py-2 px-2 rounded-xl text-[10px] transition flex items-center justify-center gap-1';
+          btnTest.innerHTML = isTesting
+            ? '<i class="fas fa-spinner fa-spin"></i><span>Kirim...</span>'
+            : '<i class="fas fa-paper-plane"></i><span>Tes Kirim</span>';
+          btnTest.addEventListener('click', () => tesKirimTelegramAdmin(key, ta.value, btnTest));
+
+          const btnResetOne = document.createElement('button');
+          btnResetOne.type = 'button';
+          btnResetOne.className = 'bg-amber-500/15 hover:bg-amber-500 border border-amber-500/35 text-amber-300 hover:text-gray-900 font-bold py-2 px-2 rounded-xl text-[10px] transition flex items-center justify-center gap-1';
+          btnResetOne.innerHTML = '<i class="fas fa-undo"></i><span>Reset Ini</span>';
+          btnResetOne.addEventListener('click', () => {
+            const defTpl = (tgConfigCache.defaults && tgConfigCache.defaults.templates && tgConfigCache.defaults.templates[key] !== undefined)
+              ? tgConfigCache.defaults.templates[key]
+              : '';
+            ta.value = defTpl;
+            tgDraft.templates[key] = defTpl;
+            tgDirty = true;
+            const pt = document.getElementById('tg-preview-text-' + safeKey);
+            if (pt) pt.textContent = renderTemplateTelegramLokal(defTpl, getSampleVarsTelegram(key));
+            updateIndikatorFooterTelegram();
+            tampilkanToast('Template direset di draft. Klik Simpan Semua untuk menerapkan.', 'info');
+          });
+
+          actRow.appendChild(btnPrev);
+          actRow.appendChild(btnTest);
+          actRow.appendChild(btnResetOne);
+          body.appendChild(actRow);
+
+          card.appendChild(body);
+        }
+
+        listWrap.appendChild(card);
+      });
+
+      updateIndikatorFooterTelegram();
     }
 
-    function toggleEnabledTg(key) {
-      if (!tgDraft || !key) return;
-      const cur = tgDraft.enabled[key] !== false;
-      tgDraft.enabled[key] = !cur;
-      renderModalTelegramAdmin();
-    }
-
-    function sisipPlaceholderTg(btnEl) {
-      if (!tgDraft || !btnEl) return;
-      const key = btnEl.getAttribute('data-ph-key');
-      const ph = btnEl.getAttribute('data-ph-val') || '';
-      const ta = document.getElementById('tg-tpl-' + key);
-      if (!ta || !ph) return;
-
-      const start = (typeof ta.selectionStart === 'number') ? ta.selectionStart : ta.value.length;
-      const end = (typeof ta.selectionEnd === 'number') ? ta.selectionEnd : ta.value.length;
-      ta.value = ta.value.slice(0, start) + ph + ta.value.slice(end);
-      ta.focus();
-      const pos = start + ph.length;
-      ta.setSelectionRange(pos, pos);
-      ubahTemplateTg(ta);
-    }
-
-    function togglePreviewTg(key) {
-      tgPreviewOpenMap[key] = !tgPreviewOpenMap[key];
-      renderModalTelegramAdmin();
-    }
-
-    function resetSatuTemplateTg(key) {
-      if (!tgConfigCache || !tgConfigCache.defaults || !tgDraft) return;
-      const defVal = (tgConfigCache.defaults.templates && Object.prototype.hasOwnProperty.call(tgConfigCache.defaults.templates, key))
-        ? tgConfigCache.defaults.templates[key]
-        : '';
-      tgDraft.templates[key] = defVal;
-      renderModalTelegramAdmin();
-      tampilkanToast('Template dikembalikan ke bawaan (klik Simpan untuk menerapkan).', 'info');
-    }
-
-    async function muatConfigTgAdmin(isManual) {
+    async function muatConfigTelegramAdmin(isManual) {
+      if (isManual && tgDirty) {
+        if (!confirm('Ada perubahan belum disimpan. Muat ulang dari server dan buang draft saat ini?')) return;
+      }
       const ikonRef = document.getElementById('ikon-refresh-tg');
       if (ikonRef) ikonRef.classList.add('fa-spin');
 
@@ -2099,48 +2237,98 @@
 
         if (resJson && resJson.auth_error) {
           logoutAdmin();
-          tgDraft = null;
-          document.getElementById('modal-telegram-admin').classList.add('hidden');
-          document.getElementById('modal-telegram-admin').classList.remove('flex');
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          tgDirty = false;
+          tutupModalTelegramAdmin();
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
         if (resJson && resJson.success && resJson.data) {
-          const hadDirty = isTgDirty();
           tgConfigCache = resJson.data;
           simpanCacheLokal(TG_CONFIG_CACHE_KEY, resJson.data);
-          setBadgeMenuTelegram(resJson.data);
-          if (!tgDraft || isManual || !hadDirty) {
-            tgDraft = cloneTgConfig(resJson.data.config);
-            renderModalTelegramAdmin();
-          } else {
-            updateTgMetaBar();
+          if (isManual || !tgDirty || !tgDraft) {
+            setDraftDariCacheTelegram();
           }
-          if (isManual) tampilkanToast('Template Telegram dimuat dari server.', 'success');
-        } else if (isManual || !tgConfigCache) {
-          tampilkanToast((resJson && resJson.message) ? resJson.message : 'Gagal memuat template Telegram.', 'error');
+          renderModalTelegramAdmin();
+          if (isManual) tampilkanFeedbackTg('Template Telegram berhasil dimuat ulang dari server.', 'info');
+        } else {
+          const msg = (resJson && resJson.message) ? resJson.message : 'Gagal memuat template Telegram. Pastikan Code.gs terbaru sudah di-deploy.';
+          tampilkanFeedbackTg(msg, 'error');
         }
       } catch (err) {
-        if (isManual || !tgConfigCache) tampilkanToast('Gagal terhubung ke server saat memuat template Telegram.', 'error');
+        tampilkanFeedbackTg('Gagal terhubung ke server saat memuat pengaturan Telegram.', 'error');
       } finally {
         if (ikonRef) ikonRef.classList.remove('fa-spin');
       }
     }
 
-    async function simpanConfigTgAdmin() {
+    async function tesKirimTelegramAdmin(key, templateText, btnEl) {
+      if (sedangTestTgKey) return;
+      if (!templateText || !templateText.trim()) {
+        tampilkanFeedbackTg('Isi pesan template masih kosong.', 'warning');
+        return;
+      }
+
+      sedangTestTgKey = key;
+      const oldHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Kirim...</span>';
+      }
+
+      try {
+        const resp = await fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'adminTestTelegram',
+            token: getAdminToken(),
+            key: key,
+            template: templateText
+          })
+        });
+        const resJson = await resp.json();
+
+        if (resJson && resJson.auth_error) {
+          logoutAdmin();
+          tgDirty = false;
+          tutupModalTelegramAdmin();
+          alert("Sesi admin berakhir. Silakan login kembali.");
+          return;
+        }
+
+        if (resJson && resJson.success) {
+          tampilkanFeedbackTg(resJson.message || 'Notifikasi tes berhasil dikirim ke Telegram!', 'success');
+          tampilkanToast('Tes notifikasi terkirim ke Telegram.', 'success');
+        } else {
+          tampilkanFeedbackTg((resJson && resJson.message) ? resJson.message : 'Gagal mengirim tes ke Telegram.', 'error');
+        }
+      } catch (err) {
+        tampilkanFeedbackTg('Gagal terhubung ke server saat mengirim tes Telegram.', 'error');
+      } finally {
+        sedangTestTgKey = '';
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = oldHtml;
+        }
+      }
+    }
+
+    async function simpanConfigTelegramAdmin() {
       if (sedangSimpanTg || !tgDraft) return;
-      const bytes = getTgPayloadBytes(tgDraft);
+      const bytes = hitungByteTelegramDraft();
       if (bytes > TG_MAX_BYTES) {
-        tampilkanToast(`Total ukuran template terlalu besar (${bytes} byte, maks. 8.800 byte).`, 'error');
+        tampilkanFeedbackTg(`Ukuran template (${bytes} byte) melebihi batas ${TG_MAX_BYTES} byte. Ringkas beberapa kalimat terlebih dahulu.`, 'error');
         return;
       }
 
       sedangSimpanTg = true;
-      const btn = document.getElementById('btn-tg-save-all');
-      const oldHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Menyimpan...</span>';
+      const btnSave = document.getElementById('btn-tg-save-all');
+      const oldHtml = btnSave ? btnSave.innerHTML : '';
+      if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Menyimpan...</span>';
+      }
 
       try {
         const resp = await fetch(webAppUrl, {
@@ -2157,37 +2345,39 @@
 
         if (resJson && resJson.auth_error) {
           logoutAdmin();
-          tgDraft = null;
-          document.getElementById('modal-telegram-admin').classList.add('hidden');
-          document.getElementById('modal-telegram-admin').classList.remove('flex');
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          tgDirty = false;
+          tutupModalTelegramAdmin();
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
         if (resJson && resJson.success && resJson.data) {
           tgConfigCache = resJson.data;
-          tgDraft = cloneTgConfig(resJson.data.config);
           simpanCacheLokal(TG_CONFIG_CACHE_KEY, resJson.data);
+          setDraftDariCacheTelegram();
+          tampilkanFeedbackTg(resJson.message || 'Template notifikasi Telegram berhasil disimpan!', 'success');
+          tampilkanToast('Pengaturan Telegram disimpan.', 'success');
           renderModalTelegramAdmin();
-          tampilkanToast(resJson.message || 'Template Telegram berhasil disimpan!', 'success');
         } else {
-          tampilkanToast((resJson && resJson.message) ? resJson.message : 'Gagal menyimpan template Telegram.', 'error');
+          tampilkanFeedbackTg((resJson && resJson.message) ? resJson.message : 'Gagal menyimpan pengaturan Telegram.', 'error');
         }
       } catch (err) {
-        tampilkanToast('Gagal terhubung ke server saat menyimpan template.', 'error');
+        tampilkanFeedbackTg('Gagal terhubung ke server saat menyimpan template.', 'error');
       } finally {
         sedangSimpanTg = false;
-        btn.innerHTML = oldHtml;
-        updateTgMetaBar();
+        if (btnSave) btnSave.innerHTML = oldHtml;
+        updateIndikatorFooterTelegram();
       }
     }
 
-    async function resetSemuaTemplateTg() {
-      if (!confirm('Reset SEMUA template & toggle Telegram ke pengaturan bawaan?')) return;
-      const btn = document.getElementById('btn-tg-reset-all');
-      const oldHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin text-[11px]"></i><span>Reset...</span>';
+    async function resetSemuaTelegramAdmin() {
+      if (!confirm('Kembalikan SEMUA template dan pengaturan notifikasi Telegram ke bawaan?')) return;
+      const btnReset = document.getElementById('btn-tg-reset-all');
+      const oldHtml = btnReset ? btnReset.innerHTML : '';
+      if (btnReset) {
+        btnReset.disabled = true;
+        btnReset.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Reset...</span>';
+      }
 
       try {
         const resp = await fetch(webAppUrl, {
@@ -2199,77 +2389,29 @@
 
         if (resJson && resJson.auth_error) {
           logoutAdmin();
-          tgDraft = null;
-          document.getElementById('modal-telegram-admin').classList.add('hidden');
-          document.getElementById('modal-telegram-admin').classList.remove('flex');
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          tgDirty = false;
+          tutupModalTelegramAdmin();
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
         if (resJson && resJson.success && resJson.data) {
           tgConfigCache = resJson.data;
-          tgDraft = cloneTgConfig(resJson.data.config);
           simpanCacheLokal(TG_CONFIG_CACHE_KEY, resJson.data);
+          setDraftDariCacheTelegram();
+          tampilkanFeedbackTg(resJson.message || 'Semua template berhasil dikembalikan ke bawaan!', 'success');
+          tampilkanToast('Template dikembalikan ke bawaan.', 'success');
           renderModalTelegramAdmin();
-          tampilkanToast(resJson.message || 'Semua template direset ke bawaan!', 'success');
         } else {
-          tampilkanToast((resJson && resJson.message) ? resJson.message : 'Gagal reset template.', 'error');
+          tampilkanFeedbackTg((resJson && resJson.message) ? resJson.message : 'Gagal mereset pengaturan Telegram.', 'error');
         }
       } catch (err) {
-        tampilkanToast('Gagal terhubung ke server saat reset template.', 'error');
+        tampilkanFeedbackTg('Gagal terhubung ke server saat mereset template.', 'error');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = oldHtml;
-      }
-    }
-
-    async function tesKirimTemplateTg(btnEl) {
-      if (!tgDraft || !btnEl) return;
-      const key = btnEl.getAttribute('data-test-key');
-      const tpl = (tgDraft.templates && Object.prototype.hasOwnProperty.call(tgDraft.templates, key))
-        ? tgDraft.templates[key]
-        : '';
-      if (!tpl.trim()) {
-        tampilkanToast('Teks template masih kosong.', 'warning');
-        return;
-      }
-
-      const oldHtml = btnEl.innerHTML;
-      btnEl.disabled = true;
-      btnEl.innerHTML = '<i class="fas fa-spinner fa-spin text-[9px]"></i><span>Kirim...</span>';
-
-      try {
-        const resp = await fetch(webAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'adminTestTelegram',
-            token: getAdminToken(),
-            key,
-            template: tpl
-          })
-        });
-        const resJson = await resp.json();
-
-        if (resJson && resJson.auth_error) {
-          logoutAdmin();
-          tgDraft = null;
-          document.getElementById('modal-telegram-admin').classList.add('hidden');
-          document.getElementById('modal-telegram-admin').classList.remove('flex');
-          alert('Sesi admin berakhir. Silakan login kembali.');
-          return;
+        if (btnReset) {
+          btnReset.disabled = false;
+          btnReset.innerHTML = oldHtml;
         }
-
-        if (resJson && resJson.success) {
-          tampilkanToast(resJson.message || 'Notifikasi tes terkirim ke Telegram!', 'success');
-        } else {
-          tampilkanToast((resJson && resJson.message) ? resJson.message : 'Gagal mengirim tes Telegram.', 'error');
-        }
-      } catch (err) {
-        tampilkanToast('Gagal terhubung ke server saat tes kirim.', 'error');
-      } finally {
-        btnEl.disabled = false;
-        btnEl.innerHTML = oldHtml;
       }
     }
 
@@ -2289,7 +2431,7 @@
 
       if (dataLaporanCache) {
         const labelSumber = dataLaporanCache.sumber === 'mysql' ? ' • MySQL' : '';
-        document.getElementById('lap-subjudul-tgl').innerText = 'Update: ' + dataLaporanCache.tglIndo + labelSumber;
+        document.getElementById('lap-subjudul-tgl').innerText = "Update: " + dataLaporanCache.tglIndo + labelSumber;
         renderKontenLaporan();
         muatDataLaporan(false, false);
       } else {
@@ -2330,24 +2472,26 @@
         if (resJson && resJson.auth_error) {
           logoutAdmin();
           tutupModalLaporan();
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
         if (resJson && resJson.success && resJson.data) {
-          const normData = normalisasiDataLaporan(resJson.data);
-          const prevSig = dataLaporanCache ? JSON.stringify(dataLaporanCache) : '';
-          const newSig = JSON.stringify(normData);
+          const lapNorm = normalisasiDataLaporan(resJson.data);
+          const prevSig = dataLaporanCache ? JSON.stringify(dataLaporanCache) : "";
+          const newSig = JSON.stringify(lapNorm);
 
-          dataLaporanCache = normData;
-          simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, normData);
-          if (normData.sisaSaldo && normData.sisaSaldo !== '-') {
-            setTampilanSaldoHeader(normData.sisaSaldo);
+          dataLaporanCache = lapNorm;
+          simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, lapNorm);
+          if (lapNorm.sisaSaldo && lapNorm.sisaSaldo !== '-') {
+            setTampilanSaldoHeader(lapNorm.sisaSaldo);
           }
-          const labelSumber = normData.sumber === 'mysql' ? ' • MySQL' : '';
-          document.getElementById('lap-subjudul-tgl').innerText = 'Update: ' + normData.tglIndo + labelSumber;
+          const labelSumber = lapNorm.sumber === 'mysql' ? ' • MySQL' : '';
+          document.getElementById('lap-subjudul-tgl').innerText = "Update: " + lapNorm.tglIndo + labelSumber;
 
-          if (prevSig !== newSig || container.innerHTML.includes('fa-spinner')) renderKontenLaporan();
+          if (prevSig !== newSig || container.innerHTML.includes('fa-spinner')) {
+            renderKontenLaporan();
+          }
           if (refreshSaldo) tampilkanToast('Laporan & saldo diperbarui.', 'success');
         } else {
           const msg = (resJson && resJson.message) ? resJson.message : 'Gagal memuat laporan dari laporan.php.';
@@ -2377,18 +2521,29 @@
       let trxCount = 0, omzetVal = 0, modalVal = 0, labaVal = 0;
 
       if (tabLaporanAktif === 'hariIni') {
-        trxCount = lap.hariIni.trx; omzetVal = lap.hariIni.omzet; modalVal = lap.hariIni.modal; labaVal = lap.hariIni.laba;
+        trxCount = lap.hariIni.trx;
+        omzetVal = lap.hariIni.omzet;
+        modalVal = lap.hariIni.modal;
+        labaVal = lap.hariIni.laba;
       } else if (tabLaporanAktif === 'tigaPuluhHari') {
-        trxCount = lap.tigaPuluhHari.trx; omzetVal = lap.tigaPuluhHari.omzet; modalVal = lap.tigaPuluhHari.modal; labaVal = lap.tigaPuluhHari.laba;
+        trxCount = lap.tigaPuluhHari.trx;
+        omzetVal = lap.tigaPuluhHari.omzet;
+        modalVal = lap.tigaPuluhHari.modal;
+        labaVal = lap.tigaPuluhHari.laba;
       } else {
-        lap.bulanan.forEach(b => { trxCount += b.trx; omzetVal += b.omzet; modalVal += b.modal; labaVal += b.laba; });
+        lap.bulanan.forEach(b => {
+          trxCount += b.trx;
+          omzetVal += b.omzet;
+          modalVal += b.modal;
+          labaVal += b.laba;
+        });
       }
 
       const saldoTampil = (lap.sisaSaldo && lap.sisaSaldo !== '-')
         ? formatSaldoTampil(lap.sisaSaldo)
         : (localStorage.getItem(ADMIN_SALDO_CACHE_KEY) || 'Rp -');
 
-      const htmlCards = `
+      let htmlCards = `
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5">
             <p class="text-[10px] text-gray-400 uppercase font-semibold">Transaksi Sukses</p>
@@ -2437,18 +2592,18 @@
           </div>
         `;
         if (!Array.isArray(lap.hariIni.items) || lap.hariIni.items.length === 0) {
-          htmlRincian += '<div class="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center text-xs text-gray-400">Belum ada transaksi sukses hari ini.</div>';
+          htmlRincian += `<div class="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center text-xs text-gray-400">Belum ada transaksi sukses hari ini.</div>`;
         } else {
-          htmlRincian += '<div class="space-y-2">';
+          htmlRincian += `<div class="space-y-2">`;
           const reversedItems = lap.hariIni.items.slice().reverse();
           reversedItems.forEach((it, idx) => {
-            const noTampil = normalisasiNomorTujuan(it.nomor, it.kode_produk || '', it.provider || '');
+            const noNorm = normalisasiNomorTujuan(it.nomor, it.kode_produk || '', it.provider || '');
             htmlRincian += `
               <div onclick="bukaDetailStrukLaporan(${idx})" class="bg-gray-800 hover:bg-gray-750 border border-gray-700 hover:border-blue-500/60 rounded-xl p-3 text-xs cursor-pointer transition active:scale-[0.99]">
                 <div class="flex justify-between items-start gap-2">
                   <div class="flex-1 min-w-0">
                     <p class="font-bold text-gray-200 truncate">${escapeHtml(it.produk)}</p>
-                    <p class="text-[11px] font-mono text-gray-400 mt-0.5">${escapeHtml(noTampil)} • <span class="text-gray-500">${escapeHtml(it.jam)} WIB</span></p>
+                    <p class="text-[11px] font-mono text-gray-400 mt-0.5">${escapeHtml(noNorm)} • <span class="text-gray-500">${escapeHtml(it.jam)} WIB</span></p>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <span class="text-[11px] font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">+${formatRupiah(it.laba)}</span>
@@ -2462,10 +2617,10 @@
               </div>
             `;
           });
-          htmlRincian += '</div>';
+          htmlRincian += `</div>`;
         }
       } else if (tabLaporanAktif === 'tigaPuluhHari') {
-        htmlRincian += '<h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">Rekap Harian (30 Hari Terakhir)</h3><div class="space-y-1.5">';
+        htmlRincian += `<h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">Rekap Harian (30 Hari Terakhir)</h3><div class="space-y-1.5">`;
         lap.tigaPuluhHari.harian.slice().reverse().forEach(h => {
           htmlRincian += `
             <div class="bg-gray-800 border border-gray-700 rounded-xl px-3.5 py-2.5 flex justify-between items-center text-xs">
@@ -2477,9 +2632,9 @@
             </div>
           `;
         });
-        htmlRincian += '</div>';
+        htmlRincian += `</div>`;
       } else {
-        htmlRincian += '<h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">Rekap Bulanan</h3><div class="space-y-2">';
+        htmlRincian += `<h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">Rekap Bulanan</h3><div class="space-y-2">`;
         lap.bulanan.slice().reverse().forEach(b => {
           htmlRincian += `
             <div class="bg-gray-800 border border-gray-700 rounded-xl p-3.5 flex justify-between items-center text-xs">
@@ -2494,7 +2649,7 @@
             </div>
           `;
         });
-        htmlRincian += '</div>';
+        htmlRincian += `</div>`;
       }
 
       container.innerHTML = htmlCards + htmlExcluded + htmlRincian;
@@ -2507,7 +2662,6 @@
       if (!it) return;
 
       const noNorm = normalisasiNomorTujuan(it.nomor, it.kode_produk || '', it.provider || '') || '-';
-
       document.getElementById('lap-struk-id').innerText = '#' + it.id;
       document.getElementById('lap-struk-status').innerText = it.status || 'SUKSES';
       document.getElementById('lap-struk-waktu').innerText = it.tanggal || (it.jam + ' WIB');
@@ -2526,17 +2680,8 @@
         ketBox.classList.add('hidden');
       }
 
-      document.getElementById('lap-struk-link-bayar').href = buatUrlBayar({
-        id: it.id,
-        produk: it.produk || '',
-        nomor: noNorm,
-        harga: it.jual,
-        provider: it.provider || 'Lainnya',
-        status: it.status || 'SUKSES',
-        kode_produk: it.kode_produk || '',
-        gateway: it.gateway || '',
-        from: 'laporan'
-      });
+      const targetUrl = `bayar.html?id_trx=${encodeURIComponent(it.id)}&produk=${encodeURIComponent(it.produk || '')}&nomor=${encodeURIComponent(noNorm)}&total_unik=${it.jual}&provider=${encodeURIComponent(it.provider || 'Lainnya')}&status=${encodeURIComponent(it.status || 'SUKSES')}&from=laporan`;
+      document.getElementById('lap-struk-link-bayar').href = targetUrl;
 
       document.getElementById('lap-struk-btn-hapus').onclick = function() {
         bukaModalHapusTrxCustom(it.id, it.produk, noNorm, it.jual, 'laporan');
@@ -2551,56 +2696,37 @@
       document.getElementById('modal-detail-struk-lap').classList.remove('flex');
     }
 
-    // ==========================================
-    // VERIFIKASI PIN RIWAYAT PELANGGAN
-    // ==========================================
-    let targetUrlPass = '';
-    let correctPass = '';
-    let targetIdTrxPass = '';
-    let targetKodeProdukPass = '';
-    let targetProviderPass = '';
+    let targetUrlPass = "";
+    let correctPass = "";
+    let targetIdTrxPass = "";
     let targetNomorMaskedPass = false;
     let targetMaskLenPass = 3;
     let targetSuffixLenPass = 2;
-    let targetPinIsAlphaPass = false;
 
-    function isPinAlfanumerik(prefix, suffix, kodeProduk, namaProduk, provider) {
-      if (/[a-zA-Z]/.test((prefix || '') + (suffix || ''))) return true;
-      const ketProduk = `${kodeProduk || ''} ${namaProduk || ''} ${provider || ''}`.toUpperCase();
-      return /(MOBILE\s*LEGENDS|FREE\s*FIRE|MLBB|PUBG|GENSHIN|VALORANT|STEAM|ROBLOX|GOOGLE\s*PLAY|HAGO|HIGGS|CODM|VOUCHER)|(^|[^A-Z])(FF|ML)([^A-Z]|$)/.test(ketProduk);
-    }
-
-    function aturPanjangInputPin(len, isAlpha) {
+    function aturPanjangInputPin(len) {
       const inputEl = document.getElementById('input-password');
       const boldLabel = document.querySelector('#modal-password b.text-blue-400');
       if (inputEl) {
         inputEl.setAttribute('maxlength', len);
-        inputEl.setAttribute('inputmode', isAlpha ? 'text' : 'numeric');
         inputEl.placeholder = '•'.repeat(len);
         inputEl.oninput = function() {
-          this.value = isAlpha
-            ? this.value.replace(/\s+/g, '').toUpperCase().slice(0, len)
-            : this.value.replace(/\D/g, '').slice(0, len);
+          if (this.value.length > len) this.value = this.value.slice(0, len);
         };
-        inputEl.classList.remove('tracking-[0.5em]', 'tracking-[0.35em]', 'tracking-[0.25em]');
-        if (len >= 5) inputEl.classList.add('tracking-[0.25em]');
-        else if (len === 4) inputEl.classList.add('tracking-[0.35em]');
-        else inputEl.classList.add('tracking-[0.5em]');
+        inputEl.classList.remove('tracking-[0.5em]', 'tracking-[0.35em]');
+        inputEl.classList.add(len >= 4 ? 'tracking-[0.35em]' : 'tracking-[0.5em]');
       }
-      if (boldLabel) boldLabel.innerText = `${len} ${isAlpha ? 'Karakter' : 'Angka'} yang disensor`;
+      if (boldLabel) boldLabel.innerText = `${len} Angka yang disensor`;
     }
 
-    function bukaPassword(fullNomor, targetUrl, idTrx, kodeProduk, namaProduk, provider) {
+    function bukaPassword(fullNomor, targetUrl, idTrx, kodeProdukOpt, providerOpt) {
       if (isAdminLoggedIn()) {
         window.location.href = targetUrl;
         return;
       }
 
       targetUrlPass = targetUrl;
-      targetIdTrxPass = (idTrx || '').toString();
-      targetKodeProdukPass = (kodeProduk || '').toString();
-      targetProviderPass = (provider || '').toString();
-      const strN = normalisasiNomorTujuan((fullNomor || '').toString().trim(), targetKodeProdukPass, targetProviderPass);
+      targetIdTrxPass = (idTrx || "").toString();
+      const strN = normalisasiNomorTujuan(fullNomor, kodeProdukOpt, providerOpt);
 
       if (!strN || strN === '-' || strN.length < 7) {
         window.location.href = targetUrl;
@@ -2617,10 +2743,9 @@
 
         targetMaskLenPass = stars.length;
         targetSuffixLenPass = suffix.length;
-        targetPinIsAlphaPass = isPinAlfanumerik(prefix, suffix, kodeProduk, namaProduk, provider);
-        correctPass = '';
+        correctPass = "";
 
-        aturPanjangInputPin(targetMaskLenPass, targetPinIsAlphaPass);
+        aturPanjangInputPin(targetMaskLenPass);
         document.getElementById('teks-petunjuk-password').innerHTML = `
           <span>${escapeHtml(prefix)}</span>
           <span class="text-blue-400 font-bold tracking-[0.2em] px-1">${escapeHtml(stars)}</span>
@@ -2632,9 +2757,8 @@
         correctPass = strN.substring(strN.length - 5, strN.length - 2);
         targetMaskLenPass = 3;
         targetSuffixLenPass = 2;
-        targetPinIsAlphaPass = /[a-zA-Z]/.test(strN);
 
-        aturPanjangInputPin(3, targetPinIsAlphaPass);
+        aturPanjangInputPin(3);
         document.getElementById('teks-petunjuk-password').innerHTML = `
           <span>${escapeHtml(prefix)}</span>
           <span class="text-blue-400 font-bold tracking-[0.2em] px-1">***</span>
@@ -2655,23 +2779,20 @@
     }
 
     async function cekPassword() {
-      const rawVal = (document.getElementById('input-password').value || '').toString();
-      const val = targetPinIsAlphaPass ? rawVal.replace(/\s+/g, '').toUpperCase() : rawVal.replace(/\D/g, '');
-      const jenisKarakter = targetPinIsAlphaPass ? 'karakter' : 'angka';
+      const val = document.getElementById('input-password').value.trim();
       const errEl = document.getElementById('error-password');
 
       if (!targetNomorMaskedPass) {
-        const expected = targetPinIsAlphaPass ? correctPass.toUpperCase() : correctPass;
-        if (val === expected) {
+        if (val === correctPass) {
           window.location.href = targetUrlPass;
         } else {
-          errEl.innerText = `Kode Salah! Masukkan 3 ${jenisKarakter} tengah yang disensor.`;
+          errEl.innerText = 'Kode Salah! Masukkan 3 angka tengah yang disensor.';
         }
         return;
       }
 
       if (val.length !== targetMaskLenPass) {
-        errEl.innerText = `Masukkan ${targetMaskLenPass} ${jenisKarakter} tengah yang disensor.`;
+        errEl.innerText = `Masukkan ${targetMaskLenPass} angka tengah yang disensor.`;
         return;
       }
 
@@ -2681,7 +2802,7 @@
         return;
       }
 
-      const btn = document.getElementById('btn-cek-password');
+      const btn = document.querySelector('#modal-password button[onclick="cekPassword()"]');
       const oldText = btn ? btn.innerText : 'Buka Transaksi';
       if (btn) {
         btn.disabled = true;
@@ -2699,11 +2820,15 @@
 
         if (jsonResp && jsonResp.success && jsonResp.nomor) {
           const urlObj = new URL(targetUrlPass, window.location.href);
-          const noClean = normalisasiNomorTujuan(jsonResp.nomor, targetKodeProdukPass, targetProviderPass);
-          urlObj.searchParams.set('nomor', noClean);
+          const noFinal = normalisasiNomorTujuan(
+            jsonResp.nomor,
+            urlObj.searchParams.get('kode_produk') || '',
+            urlObj.searchParams.get('provider') || ''
+          );
+          urlObj.searchParams.set('nomor', noFinal);
           window.location.href = urlObj.toString();
         } else {
-          errEl.innerText = (jsonResp && jsonResp.message) ? jsonResp.message : `Kode Salah! Masukkan ${targetMaskLenPass} ${jenisKarakter} tengah yang disensor.`;
+          errEl.innerText = (jsonResp && jsonResp.message) ? jsonResp.message : `Kode Salah! Masukkan ${targetMaskLenPass} angka tengah yang disensor.`;
         }
       } catch (e) {
         errEl.innerText = 'Gagal memverifikasi. Periksa koneksi internet.';
@@ -2715,56 +2840,19 @@
       }
     }
 
-    function parseTanggalWib(dateStr) {
-      const s = (dateStr || '').toString().trim();
-      if (!s || /^0000-00-00/.test(s)) return null;
-
-      const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
-      if (mIso) {
-        const [, y, mo, d, h = '00', mi = '00', se = '00'] = mIso;
-        const nY = Number(y), nM = Number(mo), nD = Number(d);
-        const testUtc = new Date(Date.UTC(nY, nM - 1, nD));
-        if (testUtc.getUTCFullYear() === nY && testUtc.getUTCMonth() === nM - 1 && testUtc.getUTCDate() === nD) {
-          const dt = new Date(`${y}-${mo}-${d}T${h}:${mi}:${se}+07:00`);
-          if (!isNaN(dt)) return dt;
-        }
-        return null;
-      }
-
-      const mId = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[\s,]+(\d{1,2})[:.](\d{2})(?::(\d{2}))?(?:\s*WIB)?)?$/i);
-      if (mId) {
-        const dd = mId[1].padStart(2, '0');
-        const mm = mId[2].padStart(2, '0');
-        const yyyy = mId[3];
-        const hh = (mId[4] || '00').padStart(2, '0');
-        const mi = (mId[5] || '00').padStart(2, '0');
-        const ss = (mId[6] || '00').padStart(2, '0');
-        const nY = Number(yyyy), nM = Number(mm), nD = Number(dd);
-        const testUtc = new Date(Date.UTC(nY, nM - 1, nD));
-        if (testUtc.getUTCFullYear() === nY && testUtc.getUTCMonth() === nM - 1 && testUtc.getUTCDate() === nD) {
-          const dt = new Date(`${yyyy}-${mm}-${dd}T${hh}:${mi}:${ss}+07:00`);
-          if (!isNaN(dt)) return dt;
-        }
-        return null;
-      }
-
-      const d = new Date(s);
-      return isNaN(d) ? null : d;
-    }
-
-    function formatTanggalIndo(dateStr, fallbackStr) {
+    function formatTanggalIndo(dateStr) {
       try {
-        const kandidat = [dateStr, fallbackStr].map(v => (v || '').toString().trim()).filter(Boolean);
-        for (const s of kandidat) {
-          const d = parseTanggalWib(s);
-          if (d) {
-            const formatOptions = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' };
-            return d.toLocaleString('id-ID', formatOptions).replace(/\./g, ':') + ' WIB';
-          }
+        let s = (dateStr || '').toString().trim();
+        if (!s) return '-';
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)) {
+          s = s.replace(' ', 'T') + '+07:00';
         }
-        return kandidat[0] || '-';
+        const d = new Date(s);
+        if (isNaN(d)) return dateStr;
+        const formatOptions = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' };
+        return d.toLocaleString('id-ID', formatOptions).replace(/\./g, ':') + ' WIB';
       } catch (e) {
-        return (dateStr || fallbackStr || '-').toString();
+        return dateStr;
       }
     }
 
@@ -2779,10 +2867,10 @@
       if (!daftarRiwayatCache || daftarRiwayatCache.length === 0) {
         const cached = bacaCacheLokal(getRiwayatCacheKey());
         if (Array.isArray(cached) && cached.length > 0) {
-          daftarRiwayatCache = filterDataBaruDihapus(cached.map(normalisasiItemRiwayat).filter(Boolean));
+          daftarRiwayatCache = normalisasiArrayRiwayat(filterDataBaruDihapus(cached));
         }
       } else {
-        daftarRiwayatCache = filterDataBaruDihapus(daftarRiwayatCache);
+        daftarRiwayatCache = normalisasiArrayRiwayat(filterDataBaruDihapus(daftarRiwayatCache));
       }
 
       if (daftarRiwayatCache && daftarRiwayatCache.length > 0) {
@@ -2818,12 +2906,13 @@
           });
           const jsonResp = await res.json();
           if (mySeq !== riwayatFetchSeq) return;
+
           if (jsonResp && jsonResp.auth_error) {
             logoutAdmin();
             muatRiwayat(true);
             return;
           }
-          data = Array.isArray(jsonResp) ? filterDataBaruDihapus(jsonResp.map(normalisasiItemRiwayat).filter(Boolean)) : [];
+          data = Array.isArray(jsonResp) ? normalisasiArrayRiwayat(filterDataBaruDihapus(jsonResp)) : [];
         } else {
           data = await fetchRiwayatPublik();
           if (mySeq !== riwayatFetchSeq) return;
@@ -2831,17 +2920,23 @@
 
         const prevSig = JSON.stringify(daftarRiwayatCache);
         const newSig = JSON.stringify(data);
+
         daftarRiwayatCache = data;
         simpanCacheLokal(getRiwayatCacheKey(), data);
 
-        if (prevSig !== newSig || listContainer.innerHTML.includes('fa-spinner')) terapkanTampilanRiwayat();
+        if (prevSig !== newSig || listContainer.innerHTML.includes('fa-spinner')) {
+          terapkanTampilanRiwayat();
+        }
 
         if (idTrxDetailAktif) {
           const mDetail = document.getElementById('modal-detail-trx-admin');
           if (mDetail && !mDetail.classList.contains('hidden')) {
             const masihAda = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idTrxDetailAktif));
-            if (masihAda) bukaDetailTrxAdmin(idTrxDetailAktif);
-            else tutupDetailTrxAdmin();
+            if (masihAda) {
+              bukaDetailTrxAdmin(idTrxDetailAktif);
+            } else {
+              tutupDetailTrxAdmin();
+            }
           }
         }
       } catch (err) {
@@ -2862,12 +2957,13 @@
 
     function filterRiwayatAdmin() {
       const q = (document.getElementById('input-cari-trx').value || '').toLowerCase().trim();
-      if (!q) { renderDaftarRiwayat(daftarRiwayatCache); return; }
+      if (!q) {
+        renderDaftarRiwayat(daftarRiwayatCache);
+        return;
+      }
       const hasil = daftarRiwayatCache.filter(item => (
         (item.nomor && item.nomor.toString().toLowerCase().includes(q)) ||
         (item.produk && item.produk.toLowerCase().includes(q)) ||
-        (item.kode_produk && item.kode_produk.toLowerCase().includes(q)) ||
-        (item.gateway && item.gateway.toLowerCase().includes(q)) ||
         (item.id && item.id.toString().toLowerCase().includes(q)) ||
         (item.status && item.status.toLowerCase().includes(q))
       ));
@@ -2900,29 +2996,20 @@
 
         const namaProd = item.produk || '-';
         const prov = item.provider || '-';
-        const nomorBersih = normalisasiNomorTujuan(item.nomor, item.kode_produk || '', prov) || '-';
-        const tglCantik = formatTanggalIndo(pilihTglSumberItem(item), item.tanggal);
-        const targetUrl = buatUrlBayar({
-          id: item.id,
-          produk: namaProd,
-          nomor: nomorBersih,
-          harga: item.harga,
-          provider: prov,
-          status: st,
-          kode_produk: item.kode_produk || '',
-          gateway: item.gateway || '',
-          from: 'riwayat'
-        });
+        const kode = item.kode_produk || '';
+        const noNorm = normalisasiNomorTujuan(item.nomor, kode, prov) || '-';
+        const tglCantik = formatTanggalIndo(item.tanggal);
+        const targetUrl = `bayar.html?id_trx=${encodeURIComponent(item.id)}&produk=${encodeURIComponent(namaProd)}&nomor=${encodeURIComponent(noNorm)}&total_unik=${item.harga}&provider=${encodeURIComponent(prov)}&status=${encodeURIComponent(st)}&from=riwayat`;
 
         const card = document.createElement('div');
-        card.className = 'bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block active:scale-[0.99]';
+        card.className = "bg-gray-800 border border-gray-700 rounded-xl p-3 flex justify-between items-center transition hover:bg-gray-700 cursor-pointer block active:scale-[0.99]";
 
         if (!adminAktif) {
-          card.addEventListener('click', () => bukaPassword(nomorBersih, targetUrl, item.id, item.kode_produk, namaProd, prov));
+          card.addEventListener('click', () => bukaPassword(noNorm, targetUrl, item.id, kode, prov));
           card.innerHTML = `
             <div class="flex-1 pr-3 min-w-0">
               <h4 class="text-sm font-bold text-gray-200 truncate">${escapeHtml(namaProd)}</h4>
-              <p class="text-xs text-gray-400 font-mono mt-0.5">${escapeHtml(maskNomor(nomorBersih))}</p>
+              <p class="text-xs text-gray-400 font-mono mt-0.5">${escapeHtml(maskNomor(noNorm, kode, prov))}</p>
               <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${escapeHtml(tglCantik)}</p>
             </div>
             <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
@@ -2935,7 +3022,7 @@
           card.innerHTML = `
             <div class="flex-1 pr-3 min-w-0">
               <h4 class="text-sm font-bold text-gray-200 truncate">${escapeHtml(namaProd)}</h4>
-              <p class="text-xs text-blue-300 font-mono mt-0.5">${escapeHtml(nomorBersih)}</p>
+              <p class="text-xs text-blue-300 font-mono mt-0.5">${escapeHtml(noNorm)}</p>
               <p class="text-[10px] text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${escapeHtml(tglCantik)}</p>
             </div>
             <div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0">
@@ -2954,12 +3041,11 @@
       if (!trx) return;
 
       idTrxDetailAktif = trx.id.toString();
+      const noNorm = normalisasiNomorTujuan(trx.nomor, trx.kode_produk || '', trx.provider || '') || '-';
 
       let st = trx.status ? trx.status.toUpperCase() : 'PROSES';
       if (st === 'SUCCESS') st = 'SUKSES';
       if (st === 'FAILED') st = 'GAGAL';
-
-      const nomorBersih = normalisasiNomorTujuan(trx.nomor, trx.kode_produk || '', trx.provider || '') || '-';
 
       const badgeSt = document.getElementById('det-trx-status');
       badgeSt.innerText = st;
@@ -2967,12 +3053,12 @@
 
       document.getElementById('det-trx-id').innerText = '#' + trx.id;
       document.getElementById('det-trx-produk').innerText = trx.produk || '-';
-      document.getElementById('det-trx-waktu').innerText = formatTanggalIndo(pilihTglSumberItem(trx), trx.tanggal);
-      document.getElementById('det-trx-nomor').innerText = nomorBersih;
+      document.getElementById('det-trx-waktu').innerText = formatTanggalIndo(trx.tanggal);
+      document.getElementById('det-trx-nomor').innerText = noNorm;
 
       const modalTrx = Number(trx.modal) || 0;
       const jualTrx = Number(trx.harga) || 0;
-      const labaTrx = ambilLabaEksplisit(trx.laba, jualTrx - modalTrx);
+      const labaTrx = (trx.laba !== undefined) ? Number(trx.laba) : (jualTrx - modalTrx);
 
       document.getElementById('det-trx-jual').innerText = formatRupiah(jualTrx);
       document.getElementById('det-trx-modal').innerText = formatRupiah(modalTrx);
@@ -2990,17 +3076,8 @@
         ketBox.classList.add('hidden');
       }
 
-      document.getElementById('det-btn-struk').href = buatUrlBayar({
-        id: trx.id,
-        produk: trx.produk || '',
-        nomor: nomorBersih,
-        harga: jualTrx,
-        provider: trx.provider || '-',
-        status: st,
-        kode_produk: trx.kode_produk || '',
-        gateway: trx.gateway || '',
-        from: 'riwayat'
-      });
+      const targetUrl = `bayar.html?id_trx=${encodeURIComponent(trx.id)}&produk=${encodeURIComponent(trx.produk || '')}&nomor=${encodeURIComponent(noNorm)}&total_unik=${jualTrx}&provider=${encodeURIComponent(trx.provider || '-')}&status=${encodeURIComponent(st)}&from=riwayat`;
+      document.getElementById('det-btn-struk').href = targetUrl;
 
       document.getElementById('det-btn-edit').onclick = function() { bukaModalEditTrx(trx.id); };
       document.getElementById('det-btn-cek').onclick = function() { jalankanCekManual(trx.id, this); };
@@ -3012,7 +3089,7 @@
     }
 
     function tutupDetailTrxAdmin() {
-      idTrxDetailAktif = '';
+      idTrxDetailAktif = "";
       document.getElementById('modal-detail-trx-admin').classList.add('hidden');
       document.getElementById('modal-detail-trx-admin').classList.remove('flex');
     }
@@ -3076,11 +3153,11 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
 
       const idVal = document.getElementById('edit-trx-id').value;
-      const trxAsal = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idVal));
+      const trxEdit = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idVal));
       const nomorNorm = normalisasiNomorTujuan(
         document.getElementById('edit-trx-nomor').value.trim(),
-        trxAsal ? trxAsal.kode_produk : '',
-        trxAsal ? trxAsal.provider : ''
+        trxEdit ? (trxEdit.kode_produk || '') : '',
+        trxEdit ? (trxEdit.provider || '') : ''
       );
 
       const payload = {
@@ -3106,7 +3183,7 @@
           logoutAdmin();
           tutupModalEditTrx();
           tutupDetailTrxAdmin();
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
@@ -3115,14 +3192,14 @@
           dataLaporanCache = null;
           localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
           tutupModalEditTrx();
-          tampilkanToast(resJson.message || 'Perubahan berhasil disimpan!', 'success');
+          tampilkanToast(resJson.message || "Perubahan berhasil disimpan!", 'success');
           muatRiwayat(false);
           prefetchLaporanBackground();
         } else {
-          alert('Gagal: ' + (resJson.message || 'Terjadi kesalahan.'));
+          alert("Gagal: " + (resJson.message || "Terjadi kesalahan."));
         }
       } catch (err) {
-        alert('Gagal menghubungi server.');
+        alert("Gagal menghubungi server.");
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'Simpan';
@@ -3148,23 +3225,29 @@
         if (resJson && resJson.auth_error) {
           logoutAdmin();
           tutupDetailTrxAdmin();
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
         if (resJson && resJson.fallback_browser && resJson.check_url) {
           window.open(resJson.check_url, '_blank');
-          setTimeout(() => { muatRiwayat(false); prefetchLaporanBackground(); }, 2500);
+          setTimeout(() => {
+            muatRiwayat(false);
+            prefetchLaporanBackground();
+          }, 2500);
           return;
         }
 
-        alert(resJson.message || 'Cek manual selesai.');
+        alert(resJson.message || "Cek manual selesai.");
         muatRiwayat(false);
         prefetchLaporanBackground();
       } catch (err) {
-        alert('Gagal menjalankan cek manual.');
+        alert("Gagal menjalankan cek manual.");
       } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
       }
     }
 
@@ -3213,7 +3296,7 @@
           logoutAdmin();
           tutupModalDuplikat();
           tutupDetailTrxAdmin();
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
@@ -3227,10 +3310,10 @@
           muatRiwayat(false);
           prefetchLaporanBackground();
         } else {
-          alert('Gagal duplikat: ' + (resJson.message || 'Terjadi kesalahan.'));
+          alert("Gagal duplikat: " + (resJson.message || "Terjadi kesalahan."));
         }
       } catch (err) {
-        alert('Gagal terhubung ke server.');
+        alert("Gagal terhubung ke server.");
       } finally {
         btnProses.disabled = false;
         btnPending.disabled = false;
@@ -3241,7 +3324,13 @@
     function bukaModalHapusTrx(idTrx) {
       const trx = daftarRiwayatCache.find(x => normIdTrx(x.id) === normIdTrx(idTrx));
       if (!trx) return;
-      bukaModalHapusTrxCustom(trx.id, trx.produk, normalisasiNomorTujuan(trx.nomor, trx.kode_produk || '', trx.provider || ''), trx.harga, 'riwayat');
+      bukaModalHapusTrxCustom(
+        trx.id,
+        trx.produk,
+        normalisasiNomorTujuan(trx.nomor, trx.kode_produk || '', trx.provider || ''),
+        trx.harga,
+        'riwayat'
+      );
     }
 
     function bukaModalHapusTrxCustom(idTrx, produk, nomor, harga, sumber) {
@@ -3250,7 +3339,7 @@
 
       document.getElementById('hapus-info-id').innerText = '#' + idTrxHapusTarget;
       document.getElementById('hapus-info-produk').innerText = produk || '-';
-      document.getElementById('hapus-info-nomor').innerText = nomor || '-';
+      document.getElementById('hapus-info-nomor').innerText = normalisasiNomorTujuan(nomor) || '-';
       document.getElementById('hapus-info-harga').innerText = formatRupiah(harga);
 
       document.getElementById('modal-hapus-trx').classList.remove('hidden');
@@ -3274,12 +3363,12 @@
           fetch(webAppUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'adminHapusTrx', token, id_trx: idTarget })
+            body: JSON.stringify({ action: 'adminHapusTrx', token: token, id_trx: idTarget })
           }).then(r => r.json()),
           fetch(LAPORAN_PHP_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'delete_trx', token, id_trx: idTarget })
+            body: JSON.stringify({ action: 'delete_trx', token: token, id_trx: idTarget })
           }).then(r => r.json())
         ]);
 
@@ -3291,7 +3380,7 @@
           tutupModalHapusTrx();
           tutupDetailStrukLaporan();
           tutupDetailTrxAdmin();
-          alert('Sesi admin berakhir. Silakan login kembali.');
+          alert("Sesi admin berakhir. Silakan login kembali.");
           return;
         }
 
@@ -3303,16 +3392,25 @@
           hapusTrxDariCacheLokal(idTarget);
           tutupModalHapusTrx();
 
-          if (sumberHapusKonteks === 'laporan') tutupDetailStrukLaporan();
-          else tutupDetailTrxAdmin();
+          if (sumberHapusKonteks === 'laporan') {
+            tutupDetailStrukLaporan();
+          } else {
+            tutupDetailTrxAdmin();
+          }
 
           terapkanTampilanRiwayat();
           const mLap = document.getElementById('modal-laporan-admin');
-          if (mLap && !mLap.classList.contains('hidden') && dataLaporanCache) renderKontenLaporan();
+          if (mLap && !mLap.classList.contains('hidden') && dataLaporanCache) {
+            renderKontenLaporan();
+          }
 
-          if (gasOk && phpOk) tampilkanToast(`Transaksi #${idTarget} berhasil dihapus.`, 'success');
-          else if (gasOk && !phpOk) tampilkanToast(`#${idTarget} dihapus di Sheets, tetapi gagal sinkron hapus ke MySQL.`, 'warning');
-          else tampilkanToast(`#${idTarget} dihapus di MySQL (tidak ditemukan di Sheets).`, 'warning');
+          if (gasOk && phpOk) {
+            tampilkanToast(`Transaksi #${idTarget} berhasil dihapus.`, 'success');
+          } else if (gasOk && !phpOk) {
+            tampilkanToast(`#${idTarget} dihapus di Sheets, tetapi gagal sinkron hapus ke MySQL.`, 'warning');
+          } else {
+            tampilkanToast(`#${idTarget} dihapus di MySQL (tidak ditemukan di Sheets).`, 'warning');
+          }
 
           if (sumberHapusKonteks === 'laporan') {
             muatDataLaporan(false, false);
@@ -3324,10 +3422,10 @@
         } else {
           const pesanGas = gasJson && gasJson.message ? gasJson.message : '';
           const pesanPhp = phpJson && phpJson.message ? phpJson.message : '';
-          alert('Gagal menghapus: ' + (pesanGas || pesanPhp || 'Terjadi kesalahan koneksi ke server.'));
+          alert("Gagal menghapus: " + (pesanGas || pesanPhp || "Terjadi kesalahan koneksi ke server."));
         }
       } catch (err) {
-        alert('Gagal terhubung ke server.');
+        alert("Gagal terhubung ke server.");
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-trash-alt"></i> Ya, Hapus';
@@ -3361,7 +3459,7 @@
     }, 3500);
 
     // ==========================================
-    // AUTO-OPEN RIWAYAT / LAPORAN / TELEGRAM DARI PARAMETER ?open=
+    // AUTO-OPEN RIWAYAT / LAPORAN / TELEGRAM DARI ?open=
     // ==========================================
     (function cekAutoOpenDariUrl() {
       const p = new URLSearchParams(window.location.search);
@@ -3382,4 +3480,3 @@
   </script>
 </body>
 </html>
-
