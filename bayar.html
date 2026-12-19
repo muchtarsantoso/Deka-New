@@ -96,7 +96,7 @@
                     <!-- Log Mentah Server (Hanya Terlihat oleh Admin) -->
                     <div id="admin-raw-log-box" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-2.5">
                         <span class="block text-[9px] text-gray-400 uppercase font-bold mb-1">Log Mentah Server (Khusus Admin)</span>
-                        <p id="admin-raw-log-text" class="text-[10px] font-mono text-gray-300 break-all select-all">-</p>
+                        <p id="admin-raw-log-text" class="text-[10px] font-mono text-gray-300 whitespace-pre-wrap break-words select-all">-</p>
                     </div>
 
                     <!-- Tombol Utama Proses Manual Offline -->
@@ -263,12 +263,12 @@
                     <span id="det-id-trx" class="font-mono font-semibold text-gray-300">-</span>
                 </div>
 
-                <!-- Kotak Serial Number (SN) Rapi Seperti Struk Asli -->
+                <!-- Kotak Serial Number (SN) Rapi Seperti Struk Asli (Mendukung Multiline) -->
                 <div id="box-keterangan-sn" class="hidden pt-2.5 border-t border-dashed border-gray-700">
                     <div class="bg-gray-900/95 border border-emerald-500/30 rounded-xl p-3.5 text-center relative">
                         <p id="label-judul-sn" class="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-1.5">** Serial Number **</p>
                         <p id="teks-keterangan-sn" class="font-mono text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide break-all select-all leading-snug">-</p>
-                        <button type="button" onclick="salinTeks(document.getElementById('teks-keterangan-sn').innerText, this)" class="mt-2.5 inline-flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
+                        <button type="button" onclick="salinTeks(document.getElementById('teks-keterangan-sn').textContent, this)" class="mt-2.5 inline-flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 px-3 py-1 rounded-lg text-[10px] font-bold transition active:scale-95">
                             <i class="far fa-copy"></i>
                             <span>Salin SN</span>
                         </button>
@@ -896,10 +896,10 @@
             }
         }
 
-        // EKSTRAK SN BERSIH TANPA SALDO, MODAL, ATAU LOG SERVER
+        // EKSTRAK SN BERSIH (MENDUKUNG 1 BARIS MAUPUN MULTILINE SEPERTI CEK KUOTA) TANPA SALDO / LOG SERVER
         function ekstrakSnBersih(snCol, ketCol, statusTrx) {
-            const snLangsung = (snCol || "").toString().trim();
-            const ketRaw = (ketCol || "").toString().trim();
+            const snLangsung = (snCol || "").toString().replace(/\r\n/g, "\n").trim();
+            const ketRaw = (ketCol || "").toString().replace(/\r\n/g, "\n").trim();
 
             if (snLangsung && snLangsung !== "#N/A" && snLangsung !== "-") {
                 return { teks: snLangsung, isSn: true };
@@ -907,10 +907,10 @@
 
             if (!ketRaw) return { teks: "", isSn: false };
 
-            const matchSn = ketRaw.match(/\bSN\s*[:=]\s*([^\n\r]+?)(?=\.\s*Saldo|\s+Saldo\b|\s+@\d{1,2}\/\d{1,2}|$)/i);
+            const matchSn = ketRaw.match(/\bSN\s*[:=]\s*([\s\S]+?)(?=(?:\r?\n|\s)*\.\s*Saldo\b|(?:\r?\n|\s)+Saldo\s*[:=]?\s*[\d.,]+\s*(?:[-+=]|@\d|$)|(?:\r?\n|\s)+@\d{1,2}\/\d{1,2}|$)/i);
             if (matchSn && matchSn[1]) {
-                const hasilSn = matchSn[1].replace(/\.+$/, "").trim();
-                if (hasilSn && hasilSn !== "#N/A") {
+                const hasilSn = matchSn[1].replace(/[\s.]+$/, "").trim();
+                if (hasilSn && hasilSn !== "#N/A" && hasilSn !== "-") {
                     return { teks: hasilSn, isSn: true };
                 }
             }
@@ -926,6 +926,34 @@
             }
 
             return { teks: "", isSn: false };
+        }
+
+        function tampilkanKotakSn(snCol, ketCol, st) {
+            const hasilSn = ekstrakSnBersih(snCol, ketCol, st);
+            const boxSn = document.getElementById("box-keterangan-sn");
+            const labelSn = document.getElementById("label-judul-sn");
+            const teksSn = document.getElementById("teks-keterangan-sn");
+
+            if (hasilSn.teks !== "" && (st === "SUKSES" || st === "GAGAL")) {
+                const isMultiline = hasilSn.teks.includes("\n");
+                boxSn.classList.remove("hidden");
+                teksSn.textContent = hasilSn.teks;
+
+                if (hasilSn.isSn) {
+                    if (isMultiline) {
+                        labelSn.innerText = "** Info / Serial Number **";
+                        teksSn.className = "font-mono text-xs font-semibold text-emerald-300 whitespace-pre-wrap break-words select-all leading-relaxed text-left";
+                    } else {
+                        labelSn.innerText = "** Serial Number **";
+                        teksSn.className = "font-mono text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide break-all select-all leading-snug";
+                    }
+                } else {
+                    labelSn.innerText = "Keterangan";
+                    teksSn.className = "font-mono text-xs font-semibold text-red-300 whitespace-pre-wrap break-words select-all leading-relaxed" + (isMultiline ? " text-left" : "");
+                }
+            } else {
+                boxSn.classList.add("hidden");
+            }
         }
 
         // 1. RENDER LANGSUNG SEMUA ELEMEN HALAMAN & PANEL ADMIN (0ms)
@@ -1034,28 +1062,10 @@
 
             if (isAdminLoggedIn() && ketCol && ketCol.toString().trim() !== "") {
                 document.getElementById("admin-raw-log-box").classList.remove("hidden");
-                document.getElementById("admin-raw-log-text").innerText = ketCol.toString().trim();
+                document.getElementById("admin-raw-log-text").textContent = ketCol.toString().trim();
             }
 
-            const hasilSn = ekstrakSnBersih(snCol, ketCol, st);
-            const boxSn = document.getElementById("box-keterangan-sn");
-            const labelSn = document.getElementById("label-judul-sn");
-            const teksSn = document.getElementById("teks-keterangan-sn");
-
-            if (hasilSn.teks !== "" && (st === "SUKSES" || st === "GAGAL")) {
-                boxSn.classList.remove("hidden");
-                teksSn.innerText = hasilSn.teks;
-
-                if (hasilSn.isSn) {
-                    labelSn.innerText = "** Serial Number **";
-                    teksSn.className = "font-mono text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide break-all select-all leading-snug";
-                } else {
-                    labelSn.innerText = "Keterangan";
-                    teksSn.className = "font-mono text-xs font-semibold text-red-300 break-words select-all leading-relaxed";
-                }
-            } else {
-                boxSn.classList.add("hidden");
-            }
+            tampilkanKotakSn(snCol, ketCol, st);
         }
 
         // 2. KONTROL TAMPILAN KOTAK QRIS
@@ -1455,7 +1465,14 @@
                     }
                     if (detailAdminData.keterangan) {
                         document.getElementById("admin-raw-log-box").classList.remove("hidden");
-                        document.getElementById("admin-raw-log-text").innerText = detailAdminData.keterangan;
+                        document.getElementById("admin-raw-log-text").textContent = detailAdminData.keterangan;
+
+                        // Fallback: tampilkan kotak SN bila cekStatus tidak menyertakan keterangan/SN
+                        const stAdmin = normalisasiStatus(detailAdminData.status || statusSaatIni);
+                        const boxSn = document.getElementById("box-keterangan-sn");
+                        if (isStatusTerminal(stAdmin) && boxSn && boxSn.classList.contains("hidden")) {
+                            tampilkanKotakSn(detailAdminData.sn || "", detailAdminData.keterangan, stAdmin);
+                        }
                     }
                     renderInfoPembayaran();
                 }
