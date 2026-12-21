@@ -93,6 +93,25 @@
             </div>
           </div>
 
+          <!-- Nomor WhatsApp Pembeli (Khusus Admin) -->
+          <div id="admin-wa-box" class="bg-gray-900/90 border border-gray-700 rounded-xl p-2.5 flex items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0">
+              <span class="text-[9px] text-gray-400 uppercase font-bold flex items-center gap-1">
+                <i class="fab fa-whatsapp text-emerald-400"></i> WA Pembeli (Notif Struk)
+              </span>
+              <span id="admin-val-wa" class="font-medium text-gray-500 mt-0.5 block truncate text-[10px]">Tidak diisi (opsional)</span>
+            </div>
+            <div id="admin-wa-actions" class="hidden flex items-center gap-1.5 flex-shrink-0">
+              <button type="button" onclick="salinTeks(formatNoWaTampil(detailAdminData.no_wa || noWaPembeli), this)" class="bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 px-2 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1">
+                <i class="far fa-copy"></i>
+              </button>
+              <a id="admin-link-chat-wa" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/35 px-2.5 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1">
+                <i class="fab fa-whatsapp"></i>
+                <span>Chat</span>
+              </a>
+            </div>
+          </div>
+
           <!-- Log Mentah Server (Hanya Terlihat oleh Admin) -->
           <div id="admin-raw-log-box" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-2.5">
             <span class="block text-[9px] text-gray-400 uppercase font-bold mb-1">Log Mentah Server (Khusus Admin)</span>
@@ -209,7 +228,7 @@
         </div>
 
         <p class="text-[11px] text-center text-gray-400 leading-relaxed px-2">
-          Mendukung pembayaran melalui <b class="text-gray-200">DANA, GoPay, OVO, ShopeePay, LinkAja, BCA, BRI, Mandiri, BNI</b> & semua aplikasi berlogo QRIS.
+          Mendukung pembayaran melalui <b class="text-gray-200">DANA, GoPay, OVO, ShopeePay, LinkAja, BCA, BRI, Mandiri, BNI</b> &amp; semua aplikasi berlogo QRIS.
         </p>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -301,6 +320,10 @@
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Nomor / ID Tujuan</label>
             <input type="text" id="edit-bayar-nomor" required class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-500">
           </div>
+          <div>
+            <label class="text-[11px] text-gray-300 font-semibold block mb-1">Nomor WA Pembeli <span class="text-gray-500 font-normal">(Opsional)</span></label>
+            <input type="text" id="edit-bayar-wa" inputmode="numeric" placeholder="08xxxxxxxxxx (boleh kosong)" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-mono text-emerald-300 focus:outline-none focus:border-emerald-500">
+          </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="text-[11px] text-gray-300 font-semibold block mb-1">Modal (Rp)</label>
@@ -345,7 +368,7 @@
     const DELETED_IDS_KEY = "deka_recent_deleted_ids_v1";
 
     // ==========================================
-    // NORMALISASI NOMOR HP INDONESIA (LEADING 0)
+    // NORMALISASI NOMOR HP & NOMOR WA INDONESIA
     // ==========================================
     function isProdukPlnTeks(kodeProdukOpt, providerOpt) {
       const k = (kodeProdukOpt || "").toString().trim().toUpperCase();
@@ -361,11 +384,29 @@
       s = s.replace(/\.0+$/, "").trim();
       if (!s || s === "-") return s;
       if (isProdukPlnTeks(kodeProdukOpt, providerOpt)) return s;
-      // Pulihkan angka 0 depan untuk nomor HP Indonesia (termasuk format sensor *)
       if (/^8[1235789][\d*]{7,11}$/.test(s)) {
         return "0" + s;
       }
       return s;
+    }
+
+    // Format wajib K-Hub WA Gateway: 628xxxxxxxxx
+    function normalisasiNoWa62(rawVal) {
+      if (rawVal === null || rawVal === undefined) return "";
+      let s = rawVal.toString().replace(/[^0-9]/g, "");
+      if (!s) return "";
+      if (s.startsWith("620")) s = "62" + s.substring(3);
+      else if (s.startsWith("08")) s = "62" + s.substring(1);
+      else if (s.startsWith("8") && s.length >= 9 && s.length <= 13) s = "62" + s;
+      if (/^628[1-9]\d{6,12}$/.test(s)) return s;
+      return "";
+    }
+
+    // Format tampilan lokal yang mudah dibaca admin: 08xxxxxxxxx
+    function formatNoWaTampil(rawWa) {
+      const wa62 = normalisasiNoWa62(rawWa);
+      if (!wa62) return "";
+      return "0" + wa62.substring(2);
     }
 
     function normalisasiGateway(gwRaw, urlFallback) {
@@ -392,6 +433,7 @@
     let providerNama = (params.get("provider") || "-").trim();
     let kodeProduk = (params.get("kode_produk") || "").trim();
     let nomorTujuan = normalisasiNomorTujuan(params.get("nomor") || "-", kodeProduk, providerNama) || "-";
+    let noWaPembeli = normalisasiNoWa62(params.get("no_wa") || "");
     let totalBayarAngka = Math.max(0, Math.round(Number(params.get("total_unik") || params.get("total_bayar") || 0)));
     let hargaDasarAngka = totalBayarAngka;
     let kodeUnikAngka = 0;
@@ -402,14 +444,14 @@
     const asalHalaman = (params.get("from") || "").trim().toLowerCase();
     const statusParamAwal = normalisasiStatus(params.get("status") || "");
 
-    // Hapus parameter &new_order=1 dan &diskon dari URL agar tombol Back tidak memicu order ulang
-    // serta rapikan parameter nomor bila angka 0 di depan sempat hilang
+    // Hapus parameter &new_order=1, &diskon, dan &no_wa dari URL agar privasi terjaga & tombol Back tidak order ulang
     const rawNomorParam = params.get("nomor");
     const needCleanNomor = rawNomorParam !== null && rawNomorParam.trim() !== "" && rawNomorParam.trim() !== "-" && nomorTujuan !== rawNomorParam.trim();
-    if (params.get("new_order") === "1" || params.has("diskon") || needCleanNomor) {
+    if (params.get("new_order") === "1" || params.has("diskon") || params.has("no_wa") || needCleanNomor) {
       const cleanParams = new URLSearchParams(window.location.search);
       cleanParams.delete("new_order");
       cleanParams.delete("diskon");
+      cleanParams.delete("no_wa");
       if (nomorTujuan && nomorTujuan !== "-") {
         cleanParams.set("nomor", nomorTujuan);
       }
@@ -433,6 +475,7 @@
       kode_produk: kodeProduk,
       produk: namaProduk,
       nomor: nomorTujuan,
+      no_wa: noWaPembeli,
       harga: totalBayarAngka,
       modal: 0,
       laba: null,
@@ -482,6 +525,28 @@
       el.href = `https://wa.me/628811168230?text=${waText}`;
     }
 
+    function renderInfoWaAdmin() {
+      if (!isAdminLoggedIn()) return;
+      const valEl = document.getElementById("admin-val-wa");
+      const actEl = document.getElementById("admin-wa-actions");
+      const chatEl = document.getElementById("admin-link-chat-wa");
+      if (!valEl || !actEl || !chatEl) return;
+
+      const wa62 = normalisasiNoWa62(detailAdminData.no_wa || noWaPembeli || "");
+      if (wa62) {
+        const wa08 = formatNoWaTampil(wa62);
+        valEl.innerText = wa08;
+        valEl.className = "font-mono font-bold text-emerald-300 mt-0.5 block truncate";
+        const pesanHalo = encodeURIComponent(`Halo, terkait transaksi DeKa Reload #${idTrx} (${namaProduk} - ${nomorTujuan}).`);
+        chatEl.href = `https://wa.me/${wa62}?text=${pesanHalo}`;
+        actEl.classList.remove("hidden");
+      } else {
+        valEl.innerText = "Tidak diisi (opsional)";
+        valEl.className = "font-medium text-gray-500 mt-0.5 block truncate text-[10px]";
+        actEl.classList.add("hidden");
+      }
+    }
+
     function cariCacheTransaksiLokal(targetId) {
       const key = normIdTrx(targetId);
       if (!key) return null;
@@ -512,6 +577,7 @@
         status: "",
         produk: "",
         nomor: "",
+        no_wa: "",
         provider: "",
         harga: 0,
         modal: 0,
@@ -548,6 +614,9 @@
           if (!hasil.nomor || (hasil.nomor.includes("*") && !noItem.includes("*"))) {
             hasil.nomor = noItem;
           }
+        }
+        if (!hasil.no_wa && item.no_wa) {
+          hasil.no_wa = normalisasiNoWa62(item.no_wa);
         }
         const hargaItem = parseAngkaAman(item.harga ?? item.jual ?? item.total_unik ?? item.total_bayar ?? 0);
         if (hasil.harga <= 0 && hargaItem > 0) hasil.harga = hargaItem;
@@ -745,6 +814,9 @@
         } else if (nomorTujuan && nomorTujuan !== "-") {
           nomorTujuan = normalisasiNomorTujuan(nomorTujuan, kodeProduk, providerNama);
         }
+        if (cacheTrx.no_wa && !noWaPembeli) {
+          noWaPembeli = cacheTrx.no_wa;
+        }
         if (cacheTrx.harga > 0 && totalBayarAngka <= 0) {
           totalBayarAngka = cacheTrx.harga;
           hargaDasarAngka = cacheTrx.harga;
@@ -760,6 +832,7 @@
           kode_produk: cacheTrx.kode_produk || kodeProduk,
           produk: namaProduk,
           nomor: nomorTujuan,
+          no_wa: noWaPembeli,
           harga: cacheTrx.harga > 0 ? cacheTrx.harga : hargaDasarAngka,
           modal: cacheTrx.modal || 0,
           laba: cacheTrx.laba,
@@ -1030,6 +1103,7 @@
         document.getElementById("admin-val-jual").innerText = formatRupiahNominal(jualInit);
         document.getElementById("admin-val-modal").innerText = formatRupiahNominal(modalInit);
         document.getElementById("admin-val-laba").innerText = formatRupiahNominal(labaInit);
+        renderInfoWaAdmin();
       }
 
       renderInfoPembayaran();
@@ -1243,6 +1317,18 @@
           document.getElementById("det-nomor").innerText = nomorTujuan;
           perbaruiLinkWaBantuan();
         }
+
+        const rawNoWa = (pendingData && pendingData.no_wa !== undefined)
+          ? pendingData.no_wa
+          : noWaPembeli;
+        const noWaKirim = normalisasiNoWa62(rawNoWa);
+        if (noWaKirim) {
+          noWaPembeli = noWaKirim;
+          detailAdminData.no_wa = noWaKirim;
+          if (isAdminLoggedIn()) renderInfoWaAdmin();
+        }
+        const waQuery = noWaKirim ? `&no_wa=${encodeURIComponent(noWaKirim)}` : "";
+
         const tot = pendingData ? pendingData.total_bayar : totalBayarAngka;
         const rawDiskon = (pendingData && pendingData.diskon !== undefined)
           ? pendingData.diskon
@@ -1260,7 +1346,7 @@
 
         sedangCreateOrderPromise = (async () => {
           try {
-            const urlCreate = `${webAppUrl}?action=addTransaction&id_trx=${encodeURIComponent(idTrx)}&kode_produk=${encodeURIComponent(kProd)}&nama_produk=${encodeURIComponent(nProd)}&no_hp=${encodeURIComponent(noHp)}&total_bayar=${tot}${diskonQuery}`;
+            const urlCreate = `${webAppUrl}?action=addTransaction&id_trx=${encodeURIComponent(idTrx)}&kode_produk=${encodeURIComponent(kProd)}&nama_produk=${encodeURIComponent(nProd)}&no_hp=${encodeURIComponent(noHp)}&total_bayar=${tot}${waQuery}${diskonQuery}`;
             const resp = await fetch(urlCreate);
             const resJson = await resp.json();
             sessionStorage.removeItem(`deka_pending_order_${idTrx}`);
@@ -1336,6 +1422,16 @@
           if (data.kode_produk && !kodeProduk) {
             kodeProduk = data.kode_produk.toString().trim();
           }
+
+          // Perbarui nama produk dari server (penting untuk tautan singkat bayar.html?id_trx=XXXX dari WA)
+          const produkDariServer = (data.produk || data.nama_produk || "").toString().trim();
+          if (produkDariServer && produkDariServer !== "-") {
+            namaProduk = produkDariServer;
+            detailAdminData.produk = namaProduk;
+            document.getElementById("det-produk").innerText = namaProduk;
+            perbaruiLinkWaBantuan();
+          }
+
           if (data.provider && (providerNama === "-" || !providerNama)) {
             providerNama = data.provider.toString().trim();
             document.getElementById("det-provider").innerText = providerNama;
@@ -1527,6 +1623,14 @@
             hargaDasarAngka = Math.round(Number(detailAdminData.harga));
           }
 
+          const waDariAdmin = normalisasiNoWa62(detailAdminData.no_wa || detailAdminData.noWa || detailAdminData.wa_pembeli || "");
+          if (waDariAdmin) {
+            noWaPembeli = waDariAdmin;
+            detailAdminData.no_wa = waDariAdmin;
+          } else {
+            detailAdminData.no_wa = "";
+          }
+
           document.getElementById("admin-kode-produk-badge").innerText = detailAdminData.kode_produk || kodeProduk || "-";
           document.getElementById("admin-val-jual").innerText = formatRupiahNominal(detailAdminData.harga);
           document.getElementById("admin-val-modal").innerText = formatRupiahNominal(detailAdminData.modal);
@@ -1547,11 +1651,12 @@
             document.getElementById("det-nomor").innerText = nomorTujuan;
           }
           perbaruiLinkWaBantuan();
+          renderInfoWaAdmin();
+
           if (detailAdminData.keterangan) {
             document.getElementById("admin-raw-log-box").classList.remove("hidden");
             document.getElementById("admin-raw-log-text").textContent = detailAdminData.keterangan;
 
-            // Fallback: tampilkan kotak SN bila cekStatus tidak menyertakan keterangan/SN
             const stAdmin = normalisasiStatus(detailAdminData.status || statusSaatIni);
             const boxSn = document.getElementById("box-keterangan-sn");
             if (isStatusTerminal(stAdmin) && boxSn && boxSn.classList.contains("hidden")) {
@@ -1614,6 +1719,7 @@
         detailAdminData.kode_produk || kodeProduk,
         providerNama
       );
+      document.getElementById("edit-bayar-wa").value = formatNoWaTampil(detailAdminData.no_wa || noWaPembeli);
       document.getElementById("edit-bayar-modal").value = Number(detailAdminData.modal) || 0;
       document.getElementById("edit-bayar-jual").value = Number(detailAdminData.harga) || hargaDasarAngka || totalBayarAngka;
       const stSelect = (statusSaatIni && statusSaatIni !== "MEMUAT") ? statusSaatIni : "MENUNGGU PEMBAYARAN";
@@ -1643,6 +1749,15 @@
           detailAdminData.kode_produk || kodeProduk,
           providerNama
         );
+        const waInputRaw = document.getElementById("edit-bayar-wa").value.trim();
+        let waBaru62 = "";
+        if (waInputRaw !== "") {
+          waBaru62 = normalisasiNoWa62(waInputRaw);
+          if (!waBaru62) {
+            alert("Format Nomor WA Pembeli belum valid (contoh: 0812xxxxxxxx). Kosongkan jika tidak dipakai.");
+            return;
+          }
+        }
         const modalBaru = Number(document.getElementById("edit-bayar-modal").value) || 0;
         const jualBaru = Number(document.getElementById("edit-bayar-jual").value) || 0;
         const statusBaru = document.getElementById("edit-bayar-status").value;
@@ -1656,6 +1771,7 @@
             token: getAdminToken(),
             id_trx: idTrx,
             nomor: nomorBaru,
+            no_wa: waBaru62,
             modal: modalBaru,
             harga_jual: jualBaru,
             status: statusBaru,
@@ -1669,7 +1785,9 @@
         }
         if (resJson && resJson.success) {
           nomorTujuan = nomorBaru;
+          noWaPembeli = waBaru62;
           detailAdminData.nomor = nomorBaru;
+          detailAdminData.no_wa = waBaru62;
           detailAdminData.harga = jualBaru;
           detailAdminData.modal = modalBaru;
           detailAdminData.laba = jualBaru - modalBaru;
@@ -1679,6 +1797,7 @@
           kodeUnikAngka = 0;
           document.getElementById("det-nomor").innerText = nomorTujuan;
           perbaruiLinkWaBantuan();
+          renderInfoWaAdmin();
           renderInfoPembayaran();
           updateBannerStatus(statusBaru, "", ketBaru);
           syncStatusParamInUrl(statusBaru);
@@ -1848,3 +1967,4 @@
   </script>
 </body>
 </html>
+
