@@ -27,6 +27,28 @@
         .detail-accordion-inner {
             overflow: hidden;
         }
+
+        /* Animasi halus munculnya panel input nomor & WA di area bawah */
+        .checkout-form-accordion {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            pointer-events: none;
+            transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+        .checkout-form-accordion.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            pointer-events: auto;
+        }
+        /* Saat terbuka, overflow dibuat visible agar dropdown riwayat nomor bisa melayang ke atas */
+        .checkout-form-inner {
+            overflow: hidden;
+        }
+        .checkout-form-accordion.open.dropdown-ready .checkout-form-inner {
+            overflow: visible;
+        }
+
         .produk-card {
             transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
         }
@@ -34,7 +56,7 @@
 </head>
 <body class="bg-gray-900 text-white flex justify-center">
 
-    <div class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-36">
+    <div id="page-wrapper" class="w-full max-w-md bg-gray-900 min-h-screen relative shadow-2xl pb-36 transition-[padding] duration-300">
 
         <!-- Header -->
         <header class="p-4 flex items-center justify-between bg-gray-900/95 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
@@ -67,36 +89,12 @@
             </div>
         </section>
 
-        <!-- Step 1: Input Nomor Tujuan -->
-        <section class="px-4 pt-4">
-            <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-lg">
-                <div class="flex items-center gap-2.5 mb-3">
-                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">1</span>
-                    <h3 id="judul-step-1" class="font-bold text-sm text-white">Masukkan Nomor / ID Tujuan</h3>
-                </div>
-
-                <label id="label-nomor" class="block text-[11px] text-gray-400 mb-1.5">Nomor Tujuan <span class="text-red-400">*</span></label>
-                <div class="relative flex items-center">
-                    <input type="text" id="input-nomor" inputmode="numeric" oninput="validasiForm()" placeholder="081xxxxxxxxx" class="w-full bg-gray-900 border border-gray-600 rounded-xl py-3 pl-3.5 pr-20 text-sm font-semibold text-white tracking-wide focus:outline-none focus:border-blue-500 transition">
-                    <div class="absolute right-2 flex items-center gap-1">
-                        <button type="button" id="btn-clear-nomor" onclick="hapusNomor()" class="hidden w-7 h-7 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white flex items-center justify-center text-xs transition" title="Hapus">
-                            <i class="fas fa-times"></i>
-                        </button>
-                        <button type="button" onclick="tempelNomor()" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 text-[10px] font-bold transition">
-                            Tempel
-                        </button>
-                    </div>
-                </div>
-                <p id="hint-nomor" class="text-[10px] text-gray-400 mt-1.5 hidden"></p>
-            </div>
-        </section>
-
-        <!-- Step 2: Pilih Nominal / Paket -->
+        <!-- Step 1: Pilih Nominal / Paket -->
         <section class="px-4 pt-4">
             <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-lg">
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">2</span>
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">1</span>
                         <h3 class="font-bold text-sm text-white">Pilih Nominal / Paket</h3>
                     </div>
                     <span id="jumlah-produk-badge" class="text-[10px] text-gray-400 font-medium"></span>
@@ -110,11 +108,11 @@
             </div>
         </section>
 
-        <!-- Step 3: Pilih Pembayaran -->
+        <!-- Step 2: Pilih Pembayaran -->
         <section class="px-4 pt-4">
             <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 shadow-lg">
                 <div class="flex items-center gap-2.5 mb-3">
-                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">3</span>
+                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">2</span>
                     <h3 class="font-bold text-sm text-white">Pilih Pembayaran</h3>
                 </div>
 
@@ -135,16 +133,109 @@
             </div>
         </section>
 
-        <!-- Sticky Checkout Bar -->
-        <div class="fixed bottom-14 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 px-4 py-3 flex items-center justify-between gap-3 z-40">
-            <div class="min-w-0">
-                <p class="text-[11px] text-gray-400">Total Harga</p>
-                <p id="total-harga-display" class="font-bold text-base text-white truncate">-</p>
+        <!-- Sticky Bottom Checkout Container (Form Input Nomor & WA Muncul Setelah Produk Diklik) -->
+        <div id="sticky-checkout-bar" class="fixed bottom-14 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 shadow-[0_-8px_30px_rgba(0,0,0,0.45)] z-40">
+
+            <!-- Panel Input Nomor Tujuan & Nomor WhatsApp (TERSEMBUNYI sebelum produk dipilih) -->
+            <div id="panel-input-bawah" class="checkout-form-accordion">
+                <div class="checkout-form-inner">
+                    <div class="px-4 pt-3 pb-2.5 border-b border-gray-800/90 space-y-2.5">
+
+                        <!-- Header Ringkas Produk Terpilih -->
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[11px] font-semibold text-blue-300 truncate flex items-center gap-1.5">
+                                <i class="fas fa-check-circle text-blue-400 text-xs flex-shrink-0"></i>
+                                <span id="label-produk-terpilih-mini" class="truncate">-</span>
+                            </p>
+                            <button type="button" onclick="batalkanPilihanProduk()" class="w-6 h-6 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white flex items-center justify-center text-[10px] transition flex-shrink-0" title="Tutup pilihan">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <!-- Input 1: Nomor Tujuan + Dropdown Riwayat di Atas Input -->
+                        <div id="wrap-field-nomor" class="relative">
+                            <!-- Dropdown Rekomendasi Riwayat Nomor (Melayang ke Atas) -->
+                            <div id="dropdown-riwayat-nomor" class="hidden absolute bottom-full left-0 right-0 mb-1.5 bg-gray-800 border border-blue-500/40 rounded-xl shadow-2xl overflow-hidden z-[60]">
+                                <div class="px-3 py-1.5 bg-gray-900/80 border-b border-gray-700/80 flex items-center justify-between">
+                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+                                        <i class="fas fa-history text-blue-400"></i> Riwayat Nomor
+                                    </span>
+                                    <button type="button" onclick="tutupDropdownRiwayat()" class="text-[10px] text-gray-400 hover:text-white px-1">Tutup</button>
+                                </div>
+                                <div id="list-riwayat-nomor" class="max-h-44 overflow-y-auto divide-y divide-gray-700/60"></div>
+                            </div>
+
+                            <label id="label-nomor" for="input-nomor" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-200 leading-none mb-1.5 uppercase">
+                                <i class="fas fa-mobile-alt text-blue-400 text-xs flex-shrink-0"></i>
+                                <span>NOMOR TUJUAN YANG MAU DIISI</span>
+                                <span class="text-red-400">*</span>
+                            </label>
+                            <div class="relative flex items-center">
+                                <input type="text" id="input-nomor" inputmode="numeric" autocomplete="off"
+                                    onfocus="bukaDropdownRiwayat()"
+                                    oninput="onInputNomorTujuan()"
+                                    placeholder="081xxxxxxxxx"
+                                    class="w-full bg-gray-800 border border-gray-600 rounded-xl py-3.5 pl-3.5 pr-24 text-base font-bold text-white tracking-wide focus:outline-none focus:border-blue-500 transition">
+                                <div class="absolute right-2 flex items-center gap-1.5">
+                                    <button type="button" id="btn-clear-nomor" onclick="hapusNomor()" class="hidden w-8 h-8 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white flex items-center justify-center text-xs transition" title="Hapus">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <button type="button" onclick="tempelNomor()" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 text-[11px] font-bold transition">
+                                        Tempel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input 2: Nomor WhatsApp (Langsung di Bawah Nomor Tujuan, ukuran tetap) -->
+                        <div>
+                            <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 mb-1">
+                                <label for="input-wa" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-200 leading-none">
+                                    <i class="fab fa-whatsapp text-green-400 text-xs flex-shrink-0"></i>
+                                    <span>NOMOR WHATSAPP</span>
+                                </label>
+                                <span class="text-[10px] text-gray-400 font-normal leading-tight">Untuk mengirim struk/status transaksi</span>
+                            </div>
+
+                            <div class="relative flex items-center">
+                                <input type="text" id="input-wa" inputmode="numeric" autocomplete="off"
+                                    oninput="onInputWaManual()"
+                                    placeholder="08xxxxxxxxxx"
+                                    class="w-full bg-gray-800 border border-gray-600 rounded-xl py-2 pl-3 pr-20 text-sm font-semibold text-white tracking-wide focus:outline-none focus:border-emerald-500 transition">
+                                <div class="absolute right-1.5 flex items-center gap-1">
+                                    <button type="button" id="btn-clear-wa" onclick="hapusWa()" class="hidden w-7 h-7 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white flex items-center justify-center text-xs transition" title="Hapus">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <button type="button" onclick="tempelWa()" class="px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[10px] font-bold transition">
+                                        Tempel
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Ceklis Sama Dengan Nomor Tujuan (Disembunyikan Khusus Token PLN) -->
+                            <label id="wrap-cek-wa-sama" class="flex items-center gap-2 cursor-pointer select-none mt-2">
+                                <input type="checkbox" id="cek-wa-sama" onchange="onToggleWaSama()" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer flex-shrink-0">
+                                <span class="text-[11px] font-medium text-gray-200 leading-tight">Nomor WA sama dengan nomor yang diisi</span>
+                            </label>
+
+                            <p id="hint-wa" class="hidden text-[10px] text-amber-300 mt-1 leading-snug"></p>
+                        </div>
+
+                    </div>
+                </div>
             </div>
-            <button id="btn-pesan" onclick="prosesPesanSekarang()" disabled class="bg-gray-700 text-gray-400 font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg cursor-not-allowed flex-shrink-0">
-                <i class="fas fa-shopping-bag"></i>
-                <span>Pesan Sekarang!</span>
-            </button>
+
+            <!-- Baris Total Harga & Tombol Pesan Sekarang -->
+            <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[11px] text-gray-400">Total Harga</p>
+                    <p id="total-harga-display" class="font-bold text-base text-white truncate">-</p>
+                </div>
+                <button id="btn-pesan" onclick="prosesPesanSekarang()" disabled class="bg-gray-700 text-gray-400 font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg cursor-not-allowed flex-shrink-0">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Pesan Sekarang!</span>
+                </button>
+            </div>
         </div>
 
         <!-- Bottom Navigation Bar -->
@@ -166,6 +257,9 @@
         const productsApiUrl = "https://api.deka-web.online/products.php";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v2";
+        const BUYER_HISTORY_KEY = "deka_buyer_history_v1";
+        const LAST_WA_KEY = "deka_last_wa_used_v1";
+        const MAX_BUYER_HISTORY = 20;
         const IS_DISKON_VERSION = true; // true = versi promo, false = versi normal
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -175,6 +269,9 @@
         let kategoriAktif = "Semua";
         let produkTerpilih = null;
         let sedangMemprosesOrder = false;
+        let waDieditManual = false;
+        let waAutoSource = ""; // "", "nomor", "terakhir"
+        let dropdownOverflowTimer = null;
 
         const PROVIDER_META = [
             { key: "telkomsel", label: "Telkomsel", img: "https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t", placeholder: "0812xxxxxxxx" },
@@ -188,6 +285,16 @@
             { key: "pln", label: "Token PLN", img: "https://lh3.googleusercontent.com/d/1tyTu0mvaYjKG1ZgPF750mOBAKM6qpHzS", placeholder: "Masukkan ID Pelanggan / No. Meter PLN" },
             { key: "wallet", label: "Top Up E-Wallet", img: "https://lh3.googleusercontent.com/d/15ja1tqi18l__WEiSYn8VB-D8SDeWeauo", placeholder: "08xxxxxxxxxx (Nomor Akun E-Wallet)" }
         ];
+
+        function isProviderPln() {
+            return providerParam.toLowerCase().includes("pln");
+        }
+
+        function getLabelProviderTampil() {
+            const pLower = providerParam.toLowerCase();
+            const meta = PROVIDER_META.find(m => pLower.includes(m.key));
+            return meta ? meta.label : providerParam;
+        }
 
         function isAdminLoggedIn() {
             return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim() !== "";
@@ -204,7 +311,310 @@
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // Normalisasi nomor HP Indonesia ke format tampilan 08xxxxxxxxx
+        function bersihkanNomorInput(raw) {
+            let val = (raw || "").toString().replace(/[^0-9]/g, "");
+            if (!isProviderPln()) {
+                if (val.startsWith("620")) {
+                    val = val.substring(2);
+                } else if (val.startsWith("62")) {
+                    val = "0" + val.substring(2);
+                } else if (val.startsWith("8") && val.length >= 9 && val.length <= 13) {
+                    val = "0" + val;
+                }
+            }
+            return val;
+        }
+
+        // Normalisasi khusus input WA (selalu format HP 08xxxxxxxxx)
+        function bersihkanWaInput(raw) {
+            let val = (raw || "").toString().replace(/[^0-9]/g, "");
+            if (val.startsWith("620")) {
+                val = val.substring(2);
+            } else if (val.startsWith("62")) {
+                val = "0" + val.substring(2);
+            } else if (val.startsWith("8") && val.length >= 9 && val.length <= 13) {
+                val = "0" + val;
+            }
+            return val;
+        }
+
+        // Validasi format WA (tetap boleh dikosongkan di sistem, jika diisi harus nomor HP ID valid)
+        function cekValiditasWa(waRaw) {
+            const clean = bersihkanWaInput(waRaw);
+            if (clean === "") return { valid: true, normalized: "", isEmpty: true, message: "" };
+            if (/^08[1-9]\d{6,12}$/.test(clean)) {
+                return { valid: true, normalized: clean, isEmpty: false, message: "" };
+            }
+            return {
+                valid: false,
+                normalized: clean,
+                isEmpty: false,
+                message: "Format nomor WA belum valid (contoh: 0812xxxxxxxx)."
+            };
+        }
+
+        // Konversi 08xxx -> 628xxx untuk dikirim ke K-Hub WA Gateway via GAS
+        function keFormatKHub62(waClean) {
+            const s = (waClean || "").toString().replace(/[^0-9]/g, "");
+            if (!s) return "";
+            if (/^08[1-9]\d{6,12}$/.test(s)) return "62" + s.substring(1);
+            if (/^628[1-9]\d{6,12}$/.test(s)) return s;
+            if (/^8[1-9]\d{6,12}$/.test(s)) return "62" + s;
+            return "";
+        }
+
+        // ==========================================
+        // RIWAYAT NOMOR TUJUAN & AUTO-FILL NOMOR WA (DI SISTEM)
+        // ==========================================
+        function bacaRiwayatPembeli() {
+            try {
+                const raw = localStorage.getItem(BUYER_HISTORY_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function simpanRiwayatPembeli(nomor, wa08, isPlnFlag, providerLabel) {
+            const noClean = (nomor || "").toString().trim();
+            if (noClean.length < 5) return;
+            const waCheck = cekValiditasWa(wa08);
+            const waFinal = (waCheck.valid && !waCheck.isEmpty) ? waCheck.normalized : "";
+
+            try {
+                const lama = bacaRiwayatPembeli();
+                const existing = lama.find(it => it && it.nomor === noClean);
+                const waSimpan = waFinal || (existing && existing.wa ? existing.wa : "");
+
+                const baru = lama.filter(it => it && it.nomor !== noClean);
+                baru.unshift({
+                    nomor: noClean,
+                    wa: waSimpan,
+                    is_pln: Boolean(isPlnFlag),
+                    provider: providerLabel || getLabelProviderTampil(),
+                    last_used: Date.now()
+                });
+
+                localStorage.setItem(BUYER_HISTORY_KEY, JSON.stringify(baru.slice(0, MAX_BUYER_HISTORY)));
+
+                if (waFinal) {
+                    localStorage.setItem(LAST_WA_KEY, waFinal);
+                }
+            } catch (e) {}
+        }
+
+        function hapusItemRiwayatNomor(nomorTarget, ev) {
+            if (ev) {
+                ev.stopPropagation();
+                ev.preventDefault();
+            }
+            try {
+                const sisa = bacaRiwayatPembeli().filter(it => it && it.nomor !== nomorTarget);
+                localStorage.setItem(BUYER_HISTORY_KEY, JSON.stringify(sisa));
+            } catch (e) {}
+            renderDropdownRiwayat();
+        }
+
+        function cariRekomendasiWaUntukNomor(nomorClean) {
+            const list = bacaRiwayatPembeli();
+            if (nomorClean) {
+                const matchExact = list.find(it => it && it.nomor === nomorClean && it.wa);
+                if (matchExact && matchExact.wa) {
+                    return { wa: bersihkanWaInput(matchExact.wa), source: "nomor" };
+                }
+            }
+            try {
+                const lastWa = bersihkanWaInput(localStorage.getItem(LAST_WA_KEY) || "");
+                if (lastWa && /^08[1-9]\d{6,12}$/.test(lastWa)) {
+                    return { wa: lastWa, source: "terakhir" };
+                }
+            } catch (e) {}
+            return { wa: "", source: "" };
+        }
+
+        function terapkanAutoFillWa(nomorClean, forceOverride) {
+            if (waDieditManual && !forceOverride) return;
+
+            const rek = cariRekomendasiWaUntukNomor(nomorClean);
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+
+            if (!rek.wa) {
+                waAutoSource = "";
+                return;
+            }
+
+            if (forceOverride || inpWa.value.trim() === "" || waAutoSource === "terakhir" || (rek.source === "nomor" && waAutoSource !== "")) {
+                inpWa.value = rek.wa;
+                waAutoSource = rek.source;
+                if (!isProviderPln() && nomorClean && rek.wa === nomorClean) {
+                    cekSama.checked = true;
+                } else if (!isProviderPln() && rek.source === "nomor" && nomorClean && rek.wa !== nomorClean) {
+                    cekSama.checked = false;
+                }
+            }
+        }
+
+        function renderDropdownRiwayat() {
+            const dropdown = document.getElementById("dropdown-riwayat-nomor");
+            const listEl = document.getElementById("list-riwayat-nomor");
+            if (!dropdown || !listEl) return;
+
+            const q = bersihkanNomorInput(document.getElementById("input-nomor").value);
+            const plnSekarang = isProviderPln();
+            let list = bacaRiwayatPembeli();
+
+            // Prioritaskan tipe produk yang sama (PLN vs non-PLN)
+            list = list.filter(it => it && it.nomor && Boolean(it.is_pln) === plnSekarang);
+
+            if (q) {
+                list = list.filter(it => it.nomor.includes(q) && it.nomor !== q);
+            }
+
+            if (list.length === 0) {
+                dropdown.classList.add("hidden");
+                return;
+            }
+
+            listEl.innerHTML = list.slice(0, 8).map(it => {
+                const noAman = escapeHtml(it.nomor);
+                const provAman = escapeHtml(it.provider || (it.is_pln ? "PLN" : "Seluler"));
+                const waInfo = it.wa ? `<span class="text-[10px] text-emerald-400 font-mono"><i class="fab fa-whatsapp mr-0.5"></i>${escapeHtml(it.wa)}</span>` : "";
+                return `
+                    <div onclick="pilihNomorDariRiwayat('${noAman}', '${escapeHtml(it.wa || "")}')" class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-gray-700/80 active:bg-gray-700 cursor-pointer transition">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-xs font-bold text-white truncate">${noAman}</span>
+                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-gray-900 border border-gray-700 text-gray-300 flex-shrink-0">${provAman}</span>
+                            </div>
+                            ${waInfo ? `<div class="mt-0.5">${waInfo}</div>` : ""}
+                        </div>
+                        <button type="button" onclick="hapusItemRiwayatNomor('${noAman}', event)" class="w-6 h-6 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center text-[10px] flex-shrink-0" title="Hapus dari riwayat">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            dropdown.classList.remove("hidden");
+        }
+
+        function bukaDropdownRiwayat() {
+            if (!produkTerpilih) return;
+            renderDropdownRiwayat();
+        }
+
+        function tutupDropdownRiwayat() {
+            const dropdown = document.getElementById("dropdown-riwayat-nomor");
+            if (dropdown) dropdown.classList.add("hidden");
+        }
+
+        function pilihNomorDariRiwayat(nomor, waSaved) {
+            const inpNomor = document.getElementById("input-nomor");
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+
+            inpNomor.value = bersihkanNomorInput(nomor);
+            waDieditManual = false;
+
+            const waClean = bersihkanWaInput(waSaved);
+            if (waClean) {
+                inpWa.value = waClean;
+                waAutoSource = "nomor";
+                if (!isProviderPln() && waClean === inpNomor.value) {
+                    cekSama.checked = true;
+                } else {
+                    cekSama.checked = false;
+                }
+            } else {
+                terapkanAutoFillWa(inpNomor.value, false);
+            }
+
+            tutupDropdownRiwayat();
+            validasiForm();
+        }
+
+        // Tutup dropdown riwayat jika user klik di luar area input nomor
+        document.addEventListener("click", function(e) {
+            const wrap = document.getElementById("wrap-field-nomor");
+            if (wrap && !wrap.contains(e.target)) {
+                tutupDropdownRiwayat();
+            }
+        });
+
+        // ==========================================
+        // KONTROL BUKA-TUTUP PANEL INPUT BAWAH
+        // ==========================================
+        function sinkronPanelInputBawah(scrollKeKartu) {
+            const panel = document.getElementById("panel-input-bawah");
+            const pageWrap = document.getElementById("page-wrapper");
+            const miniLabel = document.getElementById("label-produk-terpilih-mini");
+            const wrapCekSama = document.getElementById("wrap-cek-wa-sama");
+
+            if (!panel || !pageWrap) return;
+
+            if (produkTerpilih) {
+                miniLabel.innerText = `${produkTerpilih.nama} • ${formatRupiah(produkTerpilih.harga)}`;
+                wrapCekSama.classList.toggle("hidden", isProviderPln());
+                if (isProviderPln()) {
+                    document.getElementById("cek-wa-sama").checked = false;
+                }
+
+                // Auto-fill WA secara diam-diam saat panel baru dibuka bila sebelumnya kosong
+                const nomorSkrg = bersihkanNomorInput(document.getElementById("input-nomor").value);
+                if (!waDieditManual && document.getElementById("input-wa").value.trim() === "") {
+                    terapkanAutoFillWa(nomorSkrg, false);
+                }
+
+                panel.classList.add("open");
+                pageWrap.classList.remove("pb-36");
+                pageWrap.classList.add("pb-[375px]");
+
+                clearTimeout(dropdownOverflowTimer);
+                dropdownOverflowTimer = setTimeout(() => {
+                    if (produkTerpilih) panel.classList.add("dropdown-ready");
+                }, 340);
+
+                // Jika kartu yang baru diklik tertutup panel bawah, scroll halus ke atas sedikit
+                if (scrollKeKartu) {
+                    const cardEl = document.getElementById(`card-prod-${produkTerpilih.kode}`);
+                    if (cardEl) {
+                        setTimeout(() => {
+                            const bar = document.getElementById("sticky-checkout-bar");
+                            const barTop = bar ? bar.getBoundingClientRect().top : (window.innerHeight - 320);
+                            const cardRect = cardEl.getBoundingClientRect();
+                            if (cardRect.bottom > barTop - 16) {
+                                window.scrollBy({
+                                    top: cardRect.bottom - barTop + 24,
+                                    behavior: "smooth"
+                                });
+                            }
+                        }, 260);
+                    }
+                }
+            } else {
+                clearTimeout(dropdownOverflowTimer);
+                tutupDropdownRiwayat();
+                panel.classList.remove("dropdown-ready");
+                panel.classList.remove("open");
+                pageWrap.classList.remove("pb-[375px]");
+                pageWrap.classList.add("pb-36");
+            }
+        }
+
+        function batalkanPilihanProduk() {
+            if (!produkTerpilih) return;
+            const prevKode = produkTerpilih.kode;
+            produkTerpilih = null;
+            perbaruiTampilanKartu(prevKode, false);
+            sinkronPanelInputBawah(false);
+            validasiForm();
         }
 
         function bersihkanCacheOrderLama() {
@@ -230,7 +640,7 @@
                 document.getElementById("badge-admin-trx").classList.remove("hidden");
             }
             const pLower = providerParam.toLowerCase();
-            let meta = PROVIDER_META.find(m => pLower.includes(m.key));
+            const meta = PROVIDER_META.find(m => pLower.includes(m.key));
             const labelTampil = meta ? meta.label : providerParam;
             const imgUrl = meta ? meta.img : "logo.png";
             const placeholder = meta ? meta.placeholder : "081xxxxxxxxx";
@@ -241,9 +651,9 @@
             document.getElementById("img-provider").src = imgUrl;
             document.getElementById("input-nomor").placeholder = placeholder;
 
-            if (pLower.includes("pln")) {
-                document.getElementById("judul-step-1").innerText = "Masukkan ID Pelanggan / No. Meter";
-                document.getElementById("label-nomor").innerHTML = 'ID Pelanggan / Nomor Meter <span class="text-red-400">*</span>';
+            if (isProviderPln()) {
+                document.getElementById("label-nomor").innerHTML = '<i class="fas fa-bolt text-amber-400 text-xs flex-shrink-0"></i><span>ID PELANGGAN / NOMOR METER</span><span class="text-red-400">*</span>';
+                document.getElementById("wrap-cek-wa-sama").classList.add("hidden");
             }
         }
 
@@ -302,7 +712,6 @@
                 }
             } catch (e) {}
 
-            // Sinkronisasi diam-diam di latar belakang tanpa memblokir UI
             sinkronProdukBackground(!adaCache);
         }
 
@@ -331,11 +740,11 @@
                         }
                         renderFilterKategori();
                         renderDaftarProduk();
+                        sinkronPanelInputBawah(false);
                         validasiForm();
                     }
                 }
 
-                // Perbarui cache global di latar belakang untuk halaman berikutnya
                 fetch(productsApiUrl)
                     .then(r => {
                         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -422,7 +831,6 @@
 
                 return `
                     <div id="card-prod-${escapeHtml(item.kode)}" onclick="pilihProduk('${escapeHtml(item.kode).replace(/'/g, "\\'")}')" class="produk-card border rounded-2xl p-3.5 cursor-pointer select-none ${cardCls}">
-                        <!-- Baris Utama: Kiri (Nama & Harga) | Kanan (Keterangan Rata Kanan) -->
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 flex-shrink-0 max-w-[48%]">
                                 <h4 class="font-bold text-sm text-white leading-snug break-words">${escapeHtml(item.nama)}</h4>
@@ -436,7 +844,6 @@
                             </div>
                         </div>
 
-                        <!-- Detail Tambahan (Animasi Accordion Halus saat Diklik) -->
                         <div id="detail-prod-${escapeHtml(item.kode)}" class="detail-accordion ${isSelected ? "open" : ""}">
                             <div class="detail-accordion-inner">
                                 <div class="mt-3 pt-2.5 border-t border-white/20 space-y-2 text-xs">
@@ -470,10 +877,10 @@
 
             const prevKode = produkTerpilih ? produkTerpilih.kode : null;
 
-            // Jika klik produk yang sudah dipilih, tutup halus (toggle)
             if (prevKode === kode) {
                 produkTerpilih = null;
                 perbaruiTampilanKartu(kode, false);
+                sinkronPanelInputBawah(false);
                 validasiForm();
                 return;
             }
@@ -484,6 +891,7 @@
                 perbaruiTampilanKartu(prevKode, false);
             }
             perbaruiTampilanKartu(kode, true);
+            sinkronPanelInputBawah(true);
             validasiForm();
         }
 
@@ -516,18 +924,31 @@
             }
         }
 
-        function bersihkanNomorInput(raw) {
-            let val = (raw || "").toString().replace(/[^0-9]/g, "");
-            if (val.startsWith("62") && !providerParam.toLowerCase().includes("pln")) {
-                val = "0" + val.substring(2);
+        // ==========================================
+        // HANDLER INPUT NOMOR TUJUAN & NOMOR WA
+        // ==========================================
+        function onInputNomorTujuan() {
+            const inp = document.getElementById("input-nomor");
+            const cleanVal = bersihkanNomorInput(inp.value);
+            if (inp.value !== cleanVal) inp.value = cleanVal;
+
+            // Cek secara diam-diam apakah nomor yang diketik cocok persis dengan riwayat sebelumnya
+            if (cleanVal.length >= 8) {
+                const exact = bacaRiwayatPembeli().find(it => it && it.nomor === cleanVal && it.wa);
+                if (exact && !waDieditManual) {
+                    terapkanAutoFillWa(cleanVal, true);
+                }
             }
-            return val;
+
+            renderDropdownRiwayat();
+            validasiForm();
         }
 
         function hapusNomor() {
             const inp = document.getElementById("input-nomor");
             inp.value = "";
             inp.focus();
+            renderDropdownRiwayat();
             validasiForm();
         }
 
@@ -536,27 +957,112 @@
                 const text = await navigator.clipboard.readText();
                 if (text) {
                     document.getElementById("input-nomor").value = bersihkanNomorInput(text);
-                    validasiForm();
+                    onInputNomorTujuan();
+                    tutupDropdownRiwayat();
                 }
             } catch (e) {
                 document.getElementById("input-nomor").focus();
             }
         }
 
+        function onToggleWaSama() {
+            const cekSama = document.getElementById("cek-wa-sama");
+            const inpNomor = document.getElementById("input-nomor");
+            const inpWa = document.getElementById("input-wa");
+            waDieditManual = true;
+            waAutoSource = "";
+
+            if (cekSama.checked) {
+                inpWa.value = bersihkanWaInput(inpNomor.value);
+            } else {
+                setTimeout(() => inpWa.focus(), 60);
+            }
+            validasiForm();
+        }
+
+        function onInputWaManual() {
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+            const cleanWa = bersihkanWaInput(inpWa.value);
+            if (inpWa.value !== cleanWa) inpWa.value = cleanWa;
+            if (cekSama.checked) cekSama.checked = false;
+            waDieditManual = true;
+            waAutoSource = "";
+            validasiForm();
+        }
+
+        function hapusWa() {
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+            inpWa.value = "";
+            if (cekSama.checked) cekSama.checked = false;
+            waDieditManual = true;
+            waAutoSource = "";
+            inpWa.focus();
+            validasiForm();
+        }
+
+        async function tempelWa() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    document.getElementById("input-wa").value = bersihkanWaInput(text);
+                    const cekSama = document.getElementById("cek-wa-sama");
+                    if (cekSama.checked) cekSama.checked = false;
+                    waDieditManual = true;
+                    waAutoSource = "";
+                    validasiForm();
+                }
+            } catch (e) {
+                document.getElementById("input-wa").focus();
+            }
+        }
+
         function validasiForm() {
-            const inp = document.getElementById("input-nomor");
-            const cleanVal = bersihkanNomorInput(inp.value);
-            if (inp.value !== cleanVal) {
-                inp.value = cleanVal;
+            const inpNomor = document.getElementById("input-nomor");
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+            const hintWa = document.getElementById("hint-wa");
+
+            const cleanNomor = bersihkanNomorInput(inpNomor.value);
+            if (inpNomor.value !== cleanNomor) inpNomor.value = cleanNomor;
+            document.getElementById("btn-clear-nomor").classList.toggle("hidden", cleanNomor.length === 0);
+
+            // Jika ceklis WA sama aktif (khusus non-PLN), sinkronkan isi kotak WA mengikuti nomor tujuan
+            const samaAktif = !isProviderPln() && cekSama.checked;
+            if (samaAktif) {
+                inpWa.value = bersihkanWaInput(cleanNomor);
             }
 
-            document.getElementById("btn-clear-nomor").classList.toggle("hidden", cleanVal.length === 0);
+            const cleanWa = bersihkanWaInput(inpWa.value);
+            if (inpWa.value !== cleanWa) inpWa.value = cleanWa;
+            document.getElementById("btn-clear-wa").classList.toggle("hidden", cleanWa.length === 0);
+
+            // Validasi format nomor WA (kosong tetap diizinkan di sistem)
+            const statusWa = cekValiditasWa(cleanWa);
+            const waOk = samaAktif
+                ? (cleanNomor.length === 0 || statusWa.valid)
+                : statusWa.valid;
+
+            const waBorderNormal = "w-full bg-gray-800 border border-gray-600 rounded-xl py-2 pl-3 pr-20 text-sm font-semibold text-white tracking-wide focus:outline-none focus:border-emerald-500 transition";
+            const waBorderWarn = "w-full bg-gray-800 border border-amber-500/80 rounded-xl py-2 pl-3 pr-20 text-sm font-semibold text-white tracking-wide focus:outline-none focus:border-amber-400 transition";
+
+            if (!waOk && cleanWa !== "") {
+                inpWa.className = waBorderWarn;
+                hintWa.innerText = samaAktif
+                    ? "Nomor tujuan belum berformat WA (08xxxxxxxxxx). Hapus centang jika berbeda."
+                    : statusWa.message;
+                hintWa.classList.remove("hidden");
+            } else {
+                inpWa.className = waBorderNormal;
+                hintWa.classList.add("hidden");
+            }
 
             const totalDisplay = document.getElementById("total-harga-display");
             totalDisplay.innerText = produkTerpilih ? formatRupiah(produkTerpilih.harga) : "-";
 
             const btn = document.getElementById("btn-pesan");
-            const valid = !sedangMemprosesOrder && cleanVal.length >= 5 && produkTerpilih !== null;
+            const valid = !sedangMemprosesOrder && produkTerpilih !== null && cleanNomor.length >= 5 && waOk;
 
             if (valid) {
                 btn.disabled = false;
@@ -587,6 +1093,20 @@
             const noHp = bersihkanNomorInput(document.getElementById("input-nomor").value);
             if (noHp.length < 5 || !produkTerpilih) return;
 
+            const samaAktif = !isProviderPln() && document.getElementById("cek-wa-sama").checked;
+            const waMentah08 = bersihkanWaInput(samaAktif ? noHp : document.getElementById("input-wa").value);
+            const statusWa = cekValiditasWa(waMentah08);
+            if (!statusWa.valid) {
+                validasiForm();
+                return;
+            }
+
+            const noWa08 = statusWa.isEmpty ? "" : statusWa.normalized;
+            const noWa62 = noWa08 ? keFormatKHub62(noWa08) : "";
+
+            // Simpan ke riwayat lokal perangkat pembeli agar pembelian berikutnya otomatis muncul & terisi
+            simpanRiwayatPembeli(noHp, noWa08, isProviderPln(), getLabelProviderTampil());
+
             sedangMemprosesOrder = true;
             const btn = document.getElementById("btn-pesan");
             btn.disabled = true;
@@ -604,6 +1124,7 @@
                 kode_produk: produkTerpilih.kode,
                 nama_produk: namaProdukTampil,
                 no_hp: noHp,
+                no_wa: noWa62,
                 total_bayar: totalBayar,
                 provider: produkTerpilih.provider || providerParam,
                 diskon: IS_DISKON_VERSION ? "ya" : "",
@@ -613,7 +1134,8 @@
             sessionStorage.setItem(`deka_pending_order_${idTrx}`, JSON.stringify(pendingPayload));
 
             const diskonUrlParam = IS_DISKON_VERSION ? "&diskon=ya" : "";
-            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(idTrx)}&produk=${encodeURIComponent(namaProdukTampil)}&nomor=${encodeURIComponent(noHp)}&total_unik=${totalBayar}&provider=${encodeURIComponent(pendingPayload.provider)}&kode_produk=${encodeURIComponent(produkTerpilih.kode)}${diskonUrlParam}&new_order=1`;
+            const waUrlParam = noWa62 ? `&no_wa=${encodeURIComponent(noWa62)}` : "";
+            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(idTrx)}&produk=${encodeURIComponent(namaProdukTampil)}&nomor=${encodeURIComponent(noHp)}&total_unik=${totalBayar}&provider=${encodeURIComponent(pendingPayload.provider)}&kode_produk=${encodeURIComponent(produkTerpilih.kode)}${waUrlParam}${diskonUrlParam}&new_order=1`;
             window.location.href = targetUrl;
         }
 
@@ -621,6 +1143,7 @@
         window.addEventListener("pageshow", function() {
             sedangMemprosesOrder = false;
             bersihkanCacheOrderLama();
+            sinkronPanelInputBawah(false);
             validasiForm();
         });
 
@@ -630,3 +1153,4 @@
     </script>
 </body>
 </html>
+
