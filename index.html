@@ -471,8 +471,11 @@
         <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <p class="text-xs font-bold text-white leading-tight">Notif WA Pembeli Real-Time</p>
-              <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Kirim otomatis ke kolom P (NO_WA) saat MENUNGGU QRIS, PROSES, SUKSES, GAGAL, atau EXPIRED.</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-xs font-bold text-white leading-tight">Notif WA Pembeli Real-Time</p>
+                <span id="wa-pembeli-active-count" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/35 flex-shrink-0"></span>
+              </div>
+              <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Sakelar utama kirim ke kolom P (NO_WA) saat MENUNGGU QRIS, PROSES, SUKSES, GAGAL, atau EXPIRED. Jika backend mendukung, tiap status bisa diatur terpisah di tab <b>Pembeli</b>.</p>
             </div>
             <button type="button" id="wa-toggle-pembeli-notif" onclick="togglePembeliNotifWa()" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-green-500 p-0.5 transition flex-shrink-0 flex items-center">
               <span id="wa-toggle-pembeli-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition"></span>
@@ -898,7 +901,8 @@
     <div id="toast-deka" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[95] w-[92%] max-w-[380px] rounded-xl px-4 py-2.5 text-xs font-semibold border shadow-2xl items-center gap-2 backdrop-blur-sm"></div>
 
   </div>
- <script>
+
+  <script>
     // ====================================================================
     // KONFIGURASI BACKEND & CACHE LOKAL (SELARAS bayar.html & transaksi.html)
     // ====================================================================
@@ -1195,7 +1199,8 @@
         warning: "bg-amber-500/15 border-amber-500/40 text-amber-200",
         info: "bg-blue-500/15 border-blue-500/40 text-blue-200"
       };
-      box.className = `mt-3 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed whitespace-pre-line ${styles[tipe] || styles.info}`;
+      const marginCls = elId === "pg-feedback-box" ? "mt-3.5 p-2.5" : "p-3";
+      box.className = `${marginCls} rounded-xl text-[11px] font-semibold border leading-relaxed whitespace-pre-line ${styles[tipe] || styles.info}`;
       box.textContent = pesan;
     }
 
@@ -1745,7 +1750,12 @@
     function resetSatuTemplateTg(key) {
       if (!tgData || !tgData.defaults || !tgDraft) return;
       if (tgData.defaults.templates && Object.prototype.hasOwnProperty.call(tgData.defaults.templates, key)) {
+        if (!tgDraft.templates) tgDraft.templates = {};
         tgDraft.templates[key] = tgData.defaults.templates[key];
+      }
+      if (tgData.defaults.enabled && Object.prototype.hasOwnProperty.call(tgData.defaults.enabled, key)) {
+        if (!tgDraft.enabled) tgDraft.enabled = {};
+        tgDraft.enabled[key] = Boolean(tgData.defaults.enabled[key]);
       }
       renderEditorTelegramAdmin();
       showToast("Template dikembalikan ke bawaan (klik Simpan Semua).", "info");
@@ -2061,8 +2071,7 @@
       if (!waDraft) return;
       if (!waDraft.enabled) waDraft.enabled = {};
       waDraft.enabled.pembeli_notif = !Boolean(waDraft.enabled.pembeli_notif);
-      setSwitchUI("wa-toggle-pembeli-notif", "wa-toggle-pembeli-knob", waDraft.enabled.pembeli_notif, "bg-green-500");
-      updateWaByteDanDirty();
+      renderEditorWaAdmin();
     }
 
     function toggleLaporanOtomatisWa() {
@@ -2110,20 +2119,31 @@
     function resetSatuTemplateWa(key) {
       if (!waData || !waData.defaults || !waDraft) return;
       if (waData.defaults.templates && Object.prototype.hasOwnProperty.call(waData.defaults.templates, key)) {
+        if (!waDraft.templates) waDraft.templates = {};
         waDraft.templates[key] = waData.defaults.templates[key];
+      }
+      if (waData.defaults.enabled && Object.prototype.hasOwnProperty.call(waData.defaults.enabled, key)) {
+        if (!waDraft.enabled) waDraft.enabled = {};
+        waDraft.enabled[key] = Boolean(waData.defaults.enabled[key]);
       }
       renderEditorWaAdmin();
       showToast("Template dikembalikan ke bawaan (klik Simpan Semua).", "info");
     }
 
+    function isWaItemToggleable(m) {
+      if (!m) return false;
+      if (m.toggle) return true;
+      const key = m.key || "";
+      if (key.startsWith("pembeli_") && waDraft && waDraft.enabled && Object.prototype.hasOwnProperty.call(waDraft.enabled, key)) {
+        return true;
+      }
+      return false;
+    }
+
     function renderEditorWaAdmin() {
       if (!waData || !waDraft) return;
-      setSwitchUI(
-        "wa-toggle-pembeli-notif",
-        "wa-toggle-pembeli-knob",
-        Boolean(waDraft.enabled && waDraft.enabled.pembeli_notif),
-        "bg-green-500"
-      );
+      const buyerMasterOn = Boolean(waDraft.enabled && waDraft.enabled.pembeli_notif);
+      setSwitchUI("wa-toggle-pembeli-notif", "wa-toggle-pembeli-knob", buyerMasterOn, "bg-green-500");
       setSwitchUI(
         "wa-toggle-laporan-otomatis",
         "wa-toggle-laporan-knob",
@@ -2132,6 +2152,29 @@
       );
 
       const metaList = Array.isArray(waData.meta) ? waData.meta : [];
+      const buyerItems = metaList.filter(m => m && (m.key || "").startsWith("pembeli_"));
+      const countEl = document.getElementById("wa-pembeli-active-count");
+      if (countEl) {
+        if (buyerItems.length > 0) {
+          const anyBuyerToggle = buyerItems.some(m => isWaItemToggleable(m));
+          if (!buyerMasterOn) {
+            countEl.textContent = "NONAKTIF";
+            countEl.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-700 text-gray-300 border border-gray-600 flex-shrink-0";
+          } else if (anyBuyerToggle) {
+            const aktifCount = buyerItems.filter(m => !(waDraft.enabled && waDraft.enabled[m.key] === false)).length;
+            countEl.textContent = `${aktifCount}/${buyerItems.length} status`;
+            countEl.className = aktifCount > 0
+              ? "text-[9px] font-bold px-1.5 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/35 flex-shrink-0"
+              : "text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 flex-shrink-0";
+          } else {
+            countEl.textContent = "AKTIF";
+            countEl.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/35 flex-shrink-0";
+          }
+        } else {
+          countEl.className = "hidden";
+        }
+      }
+
       const tabs = ["Semua"];
       if (metaList.some(m => m.group === "Pembeli")) tabs.push("Pembeli");
       metaList.forEach(m => {
@@ -2154,22 +2197,27 @@
         const key = m.key;
         const val = (waDraft.templates && waDraft.templates[key]) || "";
         const isBuyer = key.startsWith("pembeli_");
-        const isOn = m.toggle ? (waDraft.enabled && waDraft.enabled[key] !== false) : true;
+        const hasToggle = isWaItemToggleable(m);
+        const isOn = hasToggle ? !(waDraft.enabled && waDraft.enabled[key] === false) : true;
+        const isDimmed = !isOn || (isBuyer && !buyerMasterOn);
         const placeholders = Array.isArray(m.placeholders) ? m.placeholders : [];
         const rows = Math.min(10, Math.max(3, val.split("\n").length + 1));
 
         return `
-          <div class="bg-gray-800 border ${isBuyer ? "border-green-500/35" : "border-gray-700"} ${!isOn ? "opacity-75" : ""} rounded-2xl p-3.5 space-y-2.5">
+          <div class="bg-gray-800 border ${isBuyer ? "border-green-500/35" : "border-gray-700"} ${isDimmed ? "opacity-70" : ""} rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${isBuyer ? "bg-green-500/20 text-green-300 border border-green-500/35" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"}">${escapeHtml(m.group || "Umum")}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${isBuyer ? "bg-green-500/20 text-green-300 border border-green-500/35" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"}">${escapeHtml(m.group || "Umum")}</span>
+                  ${isBuyer && !buyerMasterOn ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Utama Off</span>` : ""}
+                </div>
                 <h4 class="font-bold text-xs text-white mt-1 leading-snug">${escapeHtml(m.label || key)}</h4>
               </div>
-              ${m.toggle ? `
+              ${hasToggle ? `
                 <button type="button" onclick="toggleTemplateWa('${escapeHtml(key)}')" role="switch" aria-checked="${isOn ? "true" : "false"}" class="w-10 h-5 rounded-full p-0.5 transition flex-shrink-0 flex items-center ${isOn ? "bg-green-500" : "bg-gray-700"}">
                   <span class="w-4 h-4 rounded-full shadow transform transition ${isOn ? "bg-white translate-x-5" : "bg-gray-300 translate-x-0"}"></span>
                 </button>
-              ` : `<span class="text-[9px] font-semibold text-gray-400 bg-gray-900 px-2 py-0.5 rounded border border-gray-700">${isBuyer ? "Ikut Sakelar Pembeli" : "Ikut Sakelar Laporan"}</span>`}
+              ` : `<span class="text-[9px] font-semibold text-gray-400 bg-gray-900 px-2 py-0.5 rounded border border-gray-700 flex-shrink-0">${isBuyer ? "Ikut Sakelar Pembeli" : "Ikut Sakelar Laporan"}</span>`}
             </div>
 
             <textarea id="wa-tpl-${escapeHtml(key)}" rows="${rows}" oninput="onInputTemplateWa('${escapeHtml(key)}')" class="w-full bg-gray-900 border border-gray-600 focus:border-green-500 rounded-xl p-2.5 text-[11px] font-mono text-gray-100 leading-relaxed focus:outline-none resize-y">${escapeHtml(val)}</textarea>
@@ -3309,4 +3357,3 @@
   </script>
 </body>
 </html>
-
