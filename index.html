@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DeKa Reload - Top Up & Payment</title>
+  <title>DeKa Reload - Top Up &amp; Payment</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -17,6 +17,22 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-struk { animation: slideUp 0.25s ease-out forwards; }
+    /* Efek menyala saat masuk jam maintenance 23:30-00:30 WIB */
+    @keyframes maintGlowPulse {
+      0%, 100% {
+        background-color: rgba(127, 29, 29, 0.50);
+        border-color: rgba(248, 113, 113, 0.90);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.30), 0 0 18px rgba(239, 68, 68, 0.22);
+      }
+      50% {
+        background-color: rgba(180, 83, 9, 0.45);
+        border-color: rgba(251, 191, 36, 0.95);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25), 0 0 24px rgba(251, 191, 36, 0.38);
+      }
+    }
+    .maint-banner-active {
+      animation: maintGlowPulse 1.25s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="bg-gray-900 text-white flex justify-center">
@@ -34,15 +50,16 @@
             <h1 class="font-bold text-base leading-tight truncate">DeKa Reload</h1>
             <span id="badge-header-admin" class="hidden text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-1.5 py-0.5 rounded uppercase tracking-wider flex-shrink-0">Admin</span>
           </div>
-          <p class="text-xs text-green-400 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Buka 24 Jam
+          <p id="header-status-toko" class="text-xs text-green-400 flex items-center gap-1 truncate">
+            <span id="header-status-dot" class="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0"></span>
+            <span id="header-status-teks" class="truncate">Buka 24 Jam</span>
           </p>
         </div>
       </div>
 
       <!-- Kanan Header: Perkiraan Saldo (Admin) + Tombol Garis Tiga -->
       <div class="flex items-center gap-2 flex-shrink-0">
-        <button id="badge-saldo-admin" onclick="muatSaldoHeaderAdmin(true)" title="Perkiraan Saldo Terakhir (Klik untuk perbarui)" class="hidden items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-left transition active:scale-95">
+        <button id="badge-saldo-admin" onclick="muatSaldoHeaderAdmin(true)" title="Perkiraan Saldo Terakhir - Dibulatkan ribuan ke bawah (Klik untuk perbarui)" class="hidden items-center gap-1.5 bg-gray-800 hover:bg-gray-700 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-left transition active:scale-95">
           <i id="ikon-saldo-admin" class="fas fa-wallet text-emerald-400 text-xs"></i>
           <div class="leading-none">
             <span class="block text-[8px] text-gray-400 uppercase tracking-wider">Est. Saldo</span>
@@ -119,7 +136,7 @@
 
               <button onclick="bukaModalPanduan()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
                 <i class="fas fa-question-circle w-4 text-center text-amber-400"></i>
-                <span>Cara Order & FAQ</span>
+                <span>Cara Order &amp; FAQ</span>
               </button>
 
               <button onclick="salinLinkToko()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
@@ -138,8 +155,32 @@
       </div>
     </header>
 
+    <!-- Banner Peringatan Maintenance Harian (Hanya Muncul 23:30 - 00:30 WIB) -->
+    <section id="section-banner-maintenance" class="px-4 pt-3 hidden" hidden>
+      <div id="banner-maintenance-card" class="bg-red-950/50 border border-red-400/90 rounded-2xl p-3 flex items-start gap-2.5 transition-all maint-banner-active">
+        <div id="banner-maint-icon-wrap" class="w-8 h-8 rounded-xl bg-red-500/25 border border-red-400/60 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <i id="banner-maint-icon" class="fas fa-exclamation-triangle text-amber-300 text-sm animate-pulse"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 id="banner-maint-title" class="text-[11px] font-bold text-amber-200 leading-tight">Maintenance Server Aktif (23:30–00:30 WIB)</h2>
+            <span id="banner-maint-pill" class="inline-block text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-500 text-white flex-shrink-0">Aktif</span>
+          </div>
+          <p id="banner-maint-desc" class="text-[10px] text-amber-100/85 leading-relaxed mt-1">
+            Sedang jam maintenance <b>23:30–00:30 WIB</b>. Pesanan Anda <b>tetap langsung dicoba 1x</b> ke server. Jika gagal karena maintenance (bukan salah nomor/ID, produk tidak tersedia, atau limit), otomatis dibuatkan <b>duplikat ID Transaksi baru pukul 00:30 WIB</b>.
+          </p>
+          <div class="flex items-center justify-between gap-2 mt-1.5">
+            <span id="banner-maint-meta" class="text-[9px] font-mono text-amber-200 font-bold">Status: Maintenance</span>
+            <button type="button" onclick="bukaModalPanduan()" class="text-[10px] font-bold text-amber-300 hover:text-white underline underline-offset-2 flex-shrink-0">
+              Detail &amp; FAQ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Banner Promo Slider -->
-    <section class="p-4">
+    <section class="p-4 pt-3">
       <div class="relative w-full overflow-hidden rounded-2xl shadow-lg h-36 border border-gray-700">
         <div id="carousel-inner" class="flex transition-transform duration-500 ease-in-out w-full h-full">
           <div class="w-full h-full flex-shrink-0">
@@ -243,8 +284,8 @@
         <div class="flex items-center gap-3">
           <i class="fas fa-shield-alt text-xl text-blue-400"></i>
           <div>
-            <h4 class="font-bold text-xs">Transaksi Aman & Terpercaya</h4>
-            <p class="text-[10px] text-gray-400">Didukung sistem otomatis 24 jam nonstop.</p>
+            <h4 class="font-bold text-xs">Transaksi Aman &amp; Terpercaya</h4>
+            <p class="text-[10px] text-gray-400">Didukung sistem otomatis 24 jam nonstop (saat maintenance 23:30–00:30 WIB order tetap dicoba 1x; gagal maintenance otomatis diulang pukul 00:30 WIB).</p>
           </div>
         </div>
         <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan." target="_blank" class="border-t border-gray-700 pt-3 flex items-center justify-between group">
@@ -372,7 +413,7 @@
 
         <div class="mt-4 pt-3 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
           <i class="fas fa-info-circle text-amber-400 mt-0.5 flex-shrink-0"></i>
-          <span>Untuk memakai KPayment, pastikan <b class="text-gray-200">KPAYMENT_API_KEY</b> sudah diisi di <code class="text-cyan-300">Code.gs</code> dan URL Web App GAS sudah didaftarkan sebagai webhook di dashboard pay.k-play.my.id.</span>
+          <span>Untuk memakai KPayment, pastikan <b class="text-gray-200">KPAYMENT_API_KEY</b> sudah diisi di <code class="text-cyan-300">Untitled 2.gs</code> dan URL Web App GAS sudah didaftarkan sebagai webhook di dashboard pay.k-play.my.id.</span>
         </div>
       </div>
     </div>
@@ -404,11 +445,16 @@
         <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-xs font-bold text-white leading-tight">Kirim 3 Laporan Otomatis</p>
-            <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Otomatis kirim laporan Hari Ini, 30 Hari, & Bulanan setelah transaksi SUKSES / GAGAL.</p>
+            <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Otomatis kirim laporan Hari Ini, 30 Hari, &amp; Bulanan setelah transaksi SUKSES / GAGAL.</p>
           </div>
           <button type="button" id="tg-toggle-laporan-otomatis" onclick="toggleLaporanOtomatisTg()" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-sky-500 p-0.5 transition flex-shrink-0 flex items-center">
             <span id="tg-toggle-laporan-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition"></span>
           </button>
+        </div>
+
+        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[10px] text-amber-200 leading-relaxed flex items-start gap-2">
+          <i class="fas fa-tools text-amber-300 mt-0.5 flex-shrink-0"></i>
+          <span>Template <b>Maintenance Retry</b> (gagal maintenance 23:30–00:30 WIB masuk antrean &amp; duplikat ID baru pukul 00:30 WIB) dimuat otomatis dari <code class="text-amber-100">Untitled 2.gs</code>.</span>
         </div>
 
         <div id="tg-filter-tabs" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
@@ -461,7 +507,7 @@
         <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5 space-y-2">
           <div>
             <label for="wa-target-input" class="block text-xs font-bold text-white leading-tight">Target WA Admin / Grup</label>
-            <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Penerima notif admin & laporan otomatis. Format: <code class="text-green-300">08xxx</code>, <code class="text-green-300">628xxx</code>, atau ID grup <code class="text-green-300">...@g.us</code>.</p>
+            <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Penerima notif admin &amp; laporan otomatis. Format: <code class="text-green-300">08xxx</code>, <code class="text-green-300">628xxx</code>, atau ID grup <code class="text-green-300">...@g.us</code>.</p>
           </div>
           <input type="text" id="wa-target-input" oninput="onInputTargetWaAdmin()" placeholder="Contoh: 628811168230 atau 120363xxx@g.us" class="w-full bg-gray-900 border border-gray-600 focus:border-green-500 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none">
           <p id="wa-target-preview" class="text-[10px] text-gray-400 leading-snug"></p>
@@ -475,7 +521,7 @@
                 <p class="text-xs font-bold text-white leading-tight">Notif WA Pembeli Real-Time</p>
                 <span id="wa-pembeli-active-count" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/35 flex-shrink-0"></span>
               </div>
-              <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Sakelar utama kirim ke kolom P (NO_WA) saat MENUNGGU QRIS, PROSES, SUKSES, GAGAL, atau EXPIRED. Jika backend mendukung, tiap status bisa diatur terpisah di tab <b>Pembeli</b>.</p>
+              <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Sakelar utama kirim ke kolom P (NO_WA) saat MENUNGGU QRIS, PROSES, GAGAL MAINTENANCE (23:30–00:30), PROSES ID BARU (00:30), SUKSES, GAGAL, atau EXPIRED. Tiap status bisa diatur terpisah di tab <b>Pembeli</b>.</p>
             </div>
             <button type="button" id="wa-toggle-pembeli-notif" onclick="togglePembeliNotifWa()" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-green-500 p-0.5 transition flex-shrink-0 flex items-center">
               <span id="wa-toggle-pembeli-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition"></span>
@@ -485,7 +531,7 @@
           <div class="border-t border-gray-700/80 pt-3 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-xs font-bold text-white leading-tight">Kirim 3 Laporan Otomatis (Admin)</p>
-              <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Otomatis kirim laporan Hari Ini, 30 Hari, & Bulanan ke Target WA Admin setelah transaksi selesai.</p>
+              <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Otomatis kirim laporan Hari Ini, 30 Hari, &amp; Bulanan ke Target WA Admin setelah transaksi selesai.</p>
             </div>
             <button type="button" id="wa-toggle-laporan-otomatis" onclick="toggleLaporanOtomatisWa()" role="switch" aria-checked="false" class="w-11 h-6 rounded-full bg-gray-700 p-0.5 transition flex-shrink-0 flex items-center">
               <span id="wa-toggle-laporan-knob" class="w-5 h-5 rounded-full bg-gray-300 shadow transform translate-x-0 transition"></span>
@@ -534,7 +580,7 @@
             <p id="lap-subjudul-tgl" class="text-[10px] text-emerald-400">Memuat data...</p>
           </div>
         </div>
-        <button onclick="muatDataLaporan(false, true)" title="Perbarui Laporan & Saldo" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
+        <button onclick="muatDataLaporan(false, true)" title="Perbarui Laporan &amp; Saldo" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
           <i id="ikon-refresh-laporan" class="fas fa-sync-alt text-sm"></i>
         </button>
       </header>
@@ -628,9 +674,9 @@
       <div id="box-cari-riwayat-admin" class="hidden px-3 pt-3 bg-gray-900">
         <div class="relative">
           <i class="fas fa-search absolute left-3.5 top-3 text-gray-500 text-xs"></i>
-          <input type="text" id="input-cari-trx" oninput="filterRiwayatAdmin()" placeholder="Cari nomor HP, WA pembeli, produk, ID TRX, status..." class="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+          <input type="text" id="input-cari-trx" oninput="filterRiwayatAdmin()" placeholder="Cari nomor HP, WA pembeli, produk, ID TRX, antre..." class="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
         </div>
-        <p class="text-[10px] text-gray-500 mt-1.5 px-1"><i class="fas fa-hand-pointer mr-1 text-blue-400"></i>Klik salah satu transaksi untuk melihat detail & menu kelola.</p>
+        <p class="text-[10px] text-gray-500 mt-1.5 px-1"><i class="fas fa-hand-pointer mr-1 text-blue-400"></i>Klik salah satu transaksi untuk melihat detail &amp; menu kelola.</p>
       </div>
 
       <div id="list-riwayat" class="flex-1 overflow-y-auto p-3 space-y-2.5 pb-12 bg-gray-900"></div>
@@ -641,9 +687,10 @@
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
         <button onclick="tutupDetailTrxAdmin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
 
-        <div class="flex items-center gap-2 mb-1">
+        <div class="flex items-center gap-1.5 mb-1 flex-wrap pr-6">
           <span id="det-trx-id" class="text-[11px] font-mono bg-gray-900 text-blue-300 px-2 py-0.5 rounded border border-gray-700">#-</span>
           <span id="det-trx-status" class="text-[10px] font-bold px-2 py-0.5 rounded border">PROSES</span>
+          <span id="det-trx-maint-badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase"></span>
         </div>
         <h3 id="det-trx-produk" class="font-bold text-base text-white leading-snug pr-6 mt-1.5">-</h3>
         <p id="det-trx-waktu" class="text-[11px] text-gray-400 mt-0.5">-</p>
@@ -770,10 +817,17 @@
               <option value="PROSES">PROSES (Tembak ke OKEConnect)</option>
               <option value="SUKSES">SUKSES</option>
               <option value="GAGAL">GAGAL</option>
+              <option value="MENUNGGU PROSES (MAINTENANCE)">MENUNGGU PROSES (MAINTENANCE) (Lama)</option>
+              <option value="DIALIHKAN">DIALIHKAN (Sudah Dibuat ID Baru)</option>
             </select>
             <p id="peringatan-status-proses" class="hidden text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 mt-1.5 leading-relaxed">
               <i class="fas fa-bolt mr-1"></i> Mengubah status ke <b>PROSES</b> akan langsung menembak pengisian ke server OKEConnect via tembak.php!
             </p>
+            <p id="info-status-maintenance-edit" class="hidden text-[10px] text-purple-200 bg-purple-500/10 border border-purple-500/30 rounded-lg p-2 mt-1.5 leading-relaxed"></p>
+            <label id="wrap-batal-antre-maint" class="hidden mt-1.5 flex items-start gap-2 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 cursor-pointer">
+              <input type="checkbox" id="edit-trx-batal-antre" class="mt-0.5 accent-amber-500">
+              <span class="text-[10px] text-amber-200 leading-snug"><b>Batalkan antrean duplikat otomatis 00:30 WIB</b> (cegah ID baru dibuat otomatis saat maintenance selesai).</span>
+            </label>
             <label id="wrap-tembak-ulang-proses" class="hidden mt-1.5 flex items-start gap-2 bg-red-500/10 border border-red-500/30 rounded-lg p-2 cursor-pointer">
               <input type="checkbox" id="edit-trx-tembak-ulang" class="mt-0.5 accent-red-500">
               <span class="text-[10px] text-red-200 leading-snug"><b>Tembak ulang ke OKEConnect</b> (biarkan kosong jika hanya mengedit nomor WA / modal / catatan agar tidak dobel order).</span>
@@ -803,7 +857,7 @@
         </div>
 
         <h3 class="font-bold text-base text-white mb-1">Duplikat Transaksi</h3>
-        <p class="text-xs text-gray-400 mb-3 leading-relaxed">Membuat transaksi baru dengan produk & nomor tujuan yang sama namun dengan <b>ID_TRX baru</b>.</p>
+        <p class="text-xs text-gray-400 mb-3 leading-relaxed">Membuat transaksi baru dengan produk &amp; nomor tujuan yang sama namun dengan <b>ID_TRX baru</b>.</p>
 
         <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
           <p class="text-gray-400">Produk: <b id="dup-info-produk" class="text-white">-</b></p>
@@ -813,7 +867,7 @@
 
         <div class="space-y-2">
           <button id="btn-dup-proses" onclick="eksekusiDuplikatTrx(true)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
-            <i class="fas fa-bolt"></i> Duplikat & Langsung Tembak (PROSES)
+            <i class="fas fa-bolt"></i> Duplikat &amp; Langsung Tembak (PROSES)
           </button>
           <button id="btn-dup-pending" onclick="eksekusiDuplikatTrx(false)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow flex items-center justify-center gap-2">
             <i class="fas fa-clock"></i> Duplikat (Menunggu Pembayaran)
@@ -850,28 +904,68 @@
       </div>
     </div>
 
-    <!-- MODAL PANDUAN CARA ORDER & FAQ -->
+    <!-- MODAL PANDUAN CARA ORDER, MAINTENANCE & FAQ -->
     <div id="modal-panduan" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl relative animate-struk">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto space-y-4">
         <button onclick="tutupModalPanduan()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
-        <h3 class="font-bold text-base text-white mb-3 flex items-center gap-2">
-          <i class="fas fa-info-circle text-blue-400"></i> Cara Order di DeKa Reload
-        </h3>
-        <div class="space-y-3 text-xs text-gray-300 leading-relaxed">
+
+        <div>
+          <h3 class="font-bold text-base text-white flex items-center gap-2 pr-6">
+            <i class="fas fa-info-circle text-blue-400"></i> Cara Order &amp; FAQ
+          </h3>
+          <p class="text-[10px] text-gray-400 mt-0.5">Panduan pemesanan &amp; jadwal maintenance DeKa Reload.</p>
+        </div>
+
+        <!-- Langkah Order -->
+        <div class="space-y-2.5 text-xs text-gray-300 leading-relaxed">
           <div class="flex gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px]">1</span>
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px] mt-0.5">1</span>
             <p>Pilih kategori produk (Telkomsel, Indosat, By.U, Token PLN, E-Wallet, dll) di halaman utama.</p>
           </div>
           <div class="flex gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px]">2</span>
-            <p>Masukkan nomor HP / ID Pelanggan tujuan, lalu pilih nominal paket yang diinginkan.</p>
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px] mt-0.5">2</span>
+            <p>Masukkan nomor HP / ID Pelanggan tujuan, lalu pilih nominal paket yang diinginkan. Anda juga dapat mengisi <b>No. WhatsApp (opsional)</b> untuk menerima notifikasi status real-time.</p>
           </div>
           <div class="flex gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px]">3</span>
-            <p>Klik <b>Pesan Sekarang</b> dan scan kode <b>QRIS</b>. Pengisian otomatis diproses detik itu juga setelah pembayaran berhasil.</p>
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-[10px] mt-0.5">3</span>
+            <p>Klik <b>Pesan Sekarang</b> dan scan kode <b>QRIS</b> tepat sesuai nominal. Pengisian diproses otomatis detik itu juga setelah pembayaran diterima.</p>
           </div>
         </div>
-        <button onclick="tutupModalPanduan()" class="mt-5 w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs transition">Mengerti</button>
+
+        <!-- Info Jadwal Maintenance Harian -->
+        <div class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3.5 space-y-2 text-[11px] leading-relaxed">
+          <h4 class="font-bold text-amber-200 flex items-center gap-1.5 text-xs">
+            <i class="fas fa-tools text-amber-300"></i> Jadwal Maintenance (23:30–00:30 WIB)
+          </h4>
+          <ul class="space-y-1.5 text-amber-100/90 list-disc pl-4">
+            <li>Setiap hari pukul <b>23:30–00:30 WIB</b> adalah waktu cut-off / maintenance server pusat.</li>
+            <li>Pembayaran yang masuk saat jam tersebut <b>tetap langsung dicoba 1x</b> ke server. Bila langsung sukses/proses, pesanan berjalan normal.</li>
+            <li>Jika <b>GAGAL</b> karena maintenance (<b>bukan</b> kesalahan input seperti salah nomor/ID, produk tidak tersedia, atau batas/limit transaksi), status order asli tetap <code class="text-red-300 font-semibold">GAGAL</code> dan otomatis masuk antrean untuk dibuatkan <b>1x duplikat ID Transaksi baru pukul 00:30 WIB</b> lengkap dengan tautan ke order baru.</li>
+            <li>Jika Anda mengisi <b>No. WA</b> saat memesan, notifikasi dikirim otomatis saat order gagal maintenance (antre 00:30 WIB), saat ID baru diproses pukul 00:30 WIB, hingga SN/Token selesai.</li>
+          </ul>
+        </div>
+
+        <!-- FAQ Singkat -->
+        <div class="bg-gray-900/80 border border-gray-700 rounded-2xl p-3.5 space-y-2.5 text-[11px] leading-relaxed">
+          <h4 class="font-bold text-white text-xs flex items-center gap-1.5">
+            <i class="fas fa-question-circle text-cyan-400"></i> Pertanyaan Umum
+          </h4>
+          <div>
+            <p class="font-semibold text-gray-200">Lupa simpan struk atau link order?</p>
+            <p class="text-gray-400 mt-0.5">Buka menu <b>Riwayat Transaksi</b>, pilih transaksi Anda, lalu masukkan 4 angka yang disensor dari nomor tujuan untuk membuka kembali struk.</p>
+          </div>
+          <div class="border-t border-gray-800 pt-2">
+            <p class="font-semibold text-gray-200">Pembayaran sudah sukses tapi belum masuk?</p>
+            <p class="text-gray-400 mt-0.5">Jika terjadi pada pukul <b>23:30–00:30 WIB</b> dan berstatus gagal karena maintenance, mohon tunggu duplikat otomatis pukul 00:30 WIB. Di luar kondisi tersebut, hubungi Admin WhatsApp dengan menyertakan ID Transaksi.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan%20transaksi." target="_blank" class="flex-1 bg-green-600/20 hover:bg-green-600 text-green-300 hover:text-white border border-green-500/40 font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+            <i class="fab fa-whatsapp"></i> Chat Admin
+          </a>
+          <button onclick="tutupModalPanduan()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs transition">Mengerti</button>
+        </div>
       </div>
     </div>
 
@@ -901,8 +995,7 @@
     <div id="toast-deka" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[95] w-[92%] max-w-[380px] rounded-xl px-4 py-2.5 text-xs font-semibold border shadow-2xl items-center gap-2 backdrop-blur-sm"></div>
 
   </div>
-
-  <script>
+ <script>
     // ====================================================================
     // KONFIGURASI BACKEND & CACHE LOKAL (SELARAS bayar.html & transaksi.html)
     // ====================================================================
@@ -922,16 +1015,23 @@
     const WA_CONFIG_MAX_BYTES = 8800;
     const DELETED_ID_TTL_MS = 3 * 60 * 1000;
 
+    // Jadwal maintenance harian H2H (23:30-00:30 WIB)
+    const MAINTENANCE_START_MIN = (23 * 60) + 30;
+    const MAINTENANCE_END_MIN = 30;
+    const MAINTENANCE_STATUS_TEXT = "MENUNGGU PROSES (MAINTENANCE)";
+    const MAINTENANCE_REPLACED_STATUS_TEXT = "DIALIHKAN";
+
     // ====================================================================
     // STATE APLIKASI
     // ====================================================================
     let semuaRiwayatData = [];
     let riwayatTampilSekarang = [];
     let trxDetailAktif = null;
+    let trxEditAktif = null;
     let trxEditStatusAwal = "";
     let trxDuplikatAktif = null;
     let trxHapusAktif = null;
-    let trxHapusAsal = "riwayat"; // "riwayat" | "laporan"
+    let trxHapusAsal = "riwayat";
     let trxPasswordAktif = null;
     let trxPasswordPinLen = 4;
 
@@ -947,15 +1047,15 @@
     let pgSedangGanti = false;
 
     // State Template Telegram Admin
-    let tgData = null; // { config, defaults, meta, telegram_ready }
-    let tgDraft = null; // { templates, enabled }
+    let tgData = null;
+    let tgDraft = null;
     let tgOriginalSig = "";
     let tgTabAktif = "Semua";
     let tgSedangSimpan = false;
 
     // State Template WhatsApp K-Hub Admin
-    let waData = null; // { config, defaults, meta, wa_ready, sender, base_url, admin_enabled_flag, buyer_enabled_flag }
-    let waDraft = null; // { target, templates, enabled }
+    let waData = null;
+    let waDraft = null;
     let waOriginalSig = "";
     let waTabAktif = "Semua";
     let waSedangSimpan = false;
@@ -1007,6 +1107,18 @@
         .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
 
+    function bulatkanSaldoRibuanBawah(raw) {
+      if (raw === null || raw === undefined) return "";
+      const s = raw.toString().trim();
+      if (!s || s === "-") return "";
+      const bersih = s.replace(/\s+/g, "").replace(/[.,]+$/, "").replace(/,\d{1,2}$/, "");
+      const digit = bersih.replace(/[^0-9]/g, "");
+      if (!digit) return "";
+      const angka = Number(digit);
+      if (!isFinite(angka) || angka < 0) return "";
+      return formatAngka(Math.floor(angka / 1000) * 1000);
+    }
+
     function formatRupiah(angka) {
       const num = Math.round(Number(angka) || 0);
       if (num === 0) return "Gratis";
@@ -1053,7 +1165,7 @@
 
     function normalisasiTargetWaKHub(rawVal) {
       if (rawVal === null || rawVal === undefined) return "";
-      let s = rawVal.toString().trim();
+      const s = rawVal.toString().trim();
       if (!s) return "";
       if (s.includes("@g.us")) return s;
       return normalisasiNoWa62(s);
@@ -1072,6 +1184,12 @@
       if (s === "FAILED" || s === "FAIL" || s === "EXPIRED" || s === "CANCELLED" || s === "CANCELED") return "GAGAL";
       if (s === "UNPAID" || s === "WAITING") return "MENUNGGU PEMBAYARAN";
       if (s === "PENDING" || s === "PROCESSING" || s === "PAID" || s === "SETTLED") return "PROSES";
+      if (s === MAINTENANCE_STATUS_TEXT || (s.includes("MENUNGGU PROSES") && s.includes("MAINTENANCE"))) {
+        return MAINTENANCE_STATUS_TEXT;
+      }
+      if (s === MAINTENANCE_REPLACED_STATUS_TEXT || s === "DIALIHKAN KE ID BARU") {
+        return MAINTENANCE_REPLACED_STATUS_TEXT;
+      }
       return s;
     }
 
@@ -1080,7 +1198,81 @@
       if (st === "SUKSES") return "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
       if (st === "GAGAL") return "bg-red-500/20 text-red-400 border-red-500/30";
       if (st === "MENUNGGU PEMBAYARAN") return "bg-amber-500/20 text-amber-300 border-amber-500/30";
+      if (st === MAINTENANCE_STATUS_TEXT) return "bg-purple-500/20 text-purple-300 border-purple-500/35";
+      if (st === MAINTENANCE_REPLACED_STATUS_TEXT) return "bg-gray-600/30 text-gray-300 border-gray-500/40";
       return "bg-blue-500/20 text-blue-300 border-blue-500/30";
+    }
+
+    function cekInfoMaintenanceTrx(trx) {
+      if (!trx) {
+        return { label: "", cls: "", isAntre: false, isBatalAntre: false, idBaru: "", idLama: "", searchText: "" };
+      }
+      const st = normalisasiStatus(trx.status);
+      const ket = (trx.keterangan || "").toString();
+      const matchBaru = ket.match(/duplikat\s+(?:otomatis\s+)?ke\s+id\s+baru\s*:?\s*#?([A-Z0-9]+)/i);
+      const matchLama = ket.match(/duplikat\s+(?:otomatis\s+)?(?:pasca\s+maintenance\s+)?dari\s+(?:id\s+lama\s*:?\s*)?#?([A-Z0-9]+)/i);
+      const isBatalAntre = /dibatalkan\s+(?:manual\s+)?(?:oleh\s+)?admin|batal\s+antre/i.test(ket);
+      const hasAntre = /masuk\s+antrean\s+duplikat\s+otomatis|antrean\s+duplikat\s+otomatis\s+pukul\s+00:30/i.test(ket);
+      const idBaru = matchBaru ? matchBaru[1].toUpperCase() : "";
+      const idLama = matchLama ? matchLama[1].toUpperCase() : "";
+      const isAntre = (st === "GAGAL") && hasAntre && !idBaru && !isBatalAntre;
+
+      if (idBaru) {
+        return {
+          label: `→ #${idBaru}`,
+          cls: "bg-indigo-500/20 text-indigo-300 border-indigo-500/35",
+          isAntre: false,
+          isBatalAntre: false,
+          idBaru,
+          idLama,
+          searchText: `duplikat otomatis dialihkan id baru ${idBaru} maintenance 00:30`
+        };
+      }
+      if (isAntre) {
+        return {
+          label: "Antre 00:30",
+          cls: "bg-purple-500/20 text-purple-300 border-purple-500/35",
+          isAntre: true,
+          isBatalAntre: false,
+          idBaru: "",
+          idLama,
+          searchText: "antre antrean duplikat otomatis maintenance 00:30"
+        };
+      }
+      if (isBatalAntre && hasAntre) {
+        return {
+          label: "Antre Batal",
+          cls: "bg-gray-700/80 text-gray-300 border-gray-600",
+          isAntre: false,
+          isBatalAntre: true,
+          idBaru: "",
+          idLama,
+          searchText: "batal antre dibatalkan admin maintenance 00:30"
+        };
+      }
+      if (idLama && /pasca\s+maintenance/i.test(ket)) {
+        return {
+          label: "Retry 00:30",
+          cls: "bg-cyan-500/20 text-cyan-300 border-cyan-500/35",
+          isAntre: false,
+          isBatalAntre: false,
+          idBaru: "",
+          idLama,
+          searchText: `retry ulang duplikat otomatis maintenance 00:30 id lama ${idLama}`
+        };
+      }
+      if (st === MAINTENANCE_STATUS_TEXT) {
+        return {
+          label: "Mode Lama",
+          cls: "bg-purple-500/20 text-purple-300 border-purple-500/35",
+          isAntre: false,
+          isBatalAntre: false,
+          idBaru: "",
+          idLama,
+          searchText: "maintenance antre menunggu proses"
+        };
+      }
+      return { label: "", cls: "", isAntre: false, isBatalAntre: false, idBaru, idLama, searchText: "" };
     }
 
     function formatWaktuWib(dateVal) {
@@ -1109,6 +1301,79 @@
         return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
       } catch (e) {
         return s;
+      }
+    }
+
+    function getInfoMaintenanceWib() {
+      let jam = 0, menit = 0, detik = 0;
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(new Date());
+        jam = parseInt((parts.find(p => p.type === "hour") || {}).value || "0", 10) || 0;
+        menit = parseInt((parts.find(p => p.type === "minute") || {}).value || "0", 10) || 0;
+        detik = parseInt((parts.find(p => p.type === "second") || {}).value || "0", 10) || 0;
+        if (jam === 24) jam = 0;
+      } catch (e) {
+        const d = new Date(Date.now() + 7 * 3600 * 1000);
+        jam = d.getUTCHours();
+        menit = d.getUTCMinutes();
+        detik = d.getUTCSeconds();
+      }
+      const pad = (n) => (n < 10 ? "0" + n : String(n));
+      const totalMenit = (jam * 60) + menit;
+      const active = (totalMenit >= MAINTENANCE_START_MIN || totalMenit < MAINTENANCE_END_MIN);
+
+      let sisaDetik = 0;
+      if (active) {
+        const nowSec = (jam * 3600) + (menit * 60) + detik;
+        const endSec = MAINTENANCE_END_MIN * 60;
+        sisaDetik = nowSec >= (MAINTENANCE_START_MIN * 60)
+          ? (86400 - nowSec) + endSec
+          : Math.max(0, endSec - nowSec);
+      }
+      const sM = Math.floor(sisaDetik / 60);
+      const sD = sisaDetik % 60;
+      return {
+        active,
+        jamWib: `${pad(jam)}:${pad(menit)} WIB`,
+        countdownStr: `${pad(sM)}m ${pad(sD)}d`
+      };
+    }
+
+    function updateBannerMaintenance() {
+      const info = getInfoMaintenanceWib();
+      const section = document.getElementById("section-banner-maintenance");
+      const meta = document.getElementById("banner-maint-meta");
+
+      const hStatus = document.getElementById("header-status-toko");
+      const hDot = document.getElementById("header-status-dot");
+      const hTeks = document.getElementById("header-status-teks");
+
+      if (info.active) {
+        if (section) {
+          section.classList.remove("hidden");
+          section.hidden = false;
+        }
+        if (meta) {
+          meta.textContent = `Status: Maintenance (${info.jamWib}) • Selesai dlm ${info.countdownStr}`;
+          meta.className = "text-[9px] font-mono text-amber-200 font-bold";
+        }
+        if (hStatus) hStatus.className = "text-xs text-amber-300 flex items-center gap-1 truncate";
+        if (hDot) hDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0";
+        if (hTeks) hTeks.textContent = "Maintenance s/d 00:30";
+      } else {
+        if (section) {
+          section.classList.add("hidden");
+          section.hidden = true;
+        }
+        if (hStatus) hStatus.className = "text-xs text-green-400 flex items-center gap-1 truncate";
+        if (hDot) hDot.className = "w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0";
+        if (hTeks) hTeks.textContent = "Buka 24 Jam";
       }
     }
 
@@ -1310,7 +1575,6 @@
 
     function perbaruiUIStatusAdmin() {
       const admin = isAdminLoggedIn();
-
       const toggleHidden = (id, show, flexMode = false) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1337,7 +1601,7 @@
       if (lblRiw) lblRiw.textContent = admin ? "Kelola Transaksi" : "Riwayat Transaksi";
 
       if (admin) {
-        const cachedSaldo = (localStorage.getItem(ADMIN_SALDO_CACHE_KEY) || "").trim();
+        const cachedSaldo = bulatkanSaldoRibuanBawah(localStorage.getItem(ADMIN_SALDO_CACHE_KEY) || "");
         if (cachedSaldo) {
           document.getElementById("teks-saldo-admin").textContent = "Rp " + cachedSaldo;
         }
@@ -1362,9 +1626,13 @@
           return;
         }
         if (res && res.success) {
-          const s = (res.sisa_saldo || "-").toString().trim();
-          localStorage.setItem(ADMIN_SALDO_CACHE_KEY, s);
-          document.getElementById("teks-saldo-admin").textContent = s === "-" ? "Rp -" : "Rp " + s;
+          const bulat = bulatkanSaldoRibuanBawah(res.sisa_saldo || "");
+          if (bulat) {
+            localStorage.setItem(ADMIN_SALDO_CACHE_KEY, bulat);
+            document.getElementById("teks-saldo-admin").textContent = "Rp " + bulat;
+          } else {
+            document.getElementById("teks-saldo-admin").textContent = "Rp -";
+          }
           if (forceRefresh) showToast("Est. saldo diperbarui.", "success");
         }
       } catch (e) {
@@ -1439,19 +1707,12 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
 
       try {
-        const res = await postGas({
-          action: "adminLogin",
-          identifier: id,
-          password: pass
-        });
+        const res = await postGas({ action: "adminLogin", identifier: id, password: pass });
         if (res && res.success && res.token) {
           localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
-          if (res.sisa_saldo) {
-            localStorage.setItem(ADMIN_SALDO_CACHE_KEY, res.sisa_saldo);
-          }
-          if (res.active_gateway) {
-            localStorage.setItem(ADMIN_PG_CACHE_KEY, res.active_gateway);
-          }
+          const bulat = bulatkanSaldoRibuanBawah(res.sisa_saldo || "");
+          if (bulat) localStorage.setItem(ADMIN_SALDO_CACHE_KEY, bulat);
+          if (res.active_gateway) localStorage.setItem(ADMIN_PG_CACHE_KEY, res.active_gateway);
           document.getElementById("login-password").value = "";
           tutupModalLogin();
           perbaruiUIStatusAdmin();
@@ -1571,9 +1832,7 @@
           tampilFeedbackBox("pg-feedback-box", (res && res.message) || "Gagal memuat status payment gateway.", "error");
         }
       } catch (e) {
-        if (tampilSpinner) {
-          tampilFeedbackBox("pg-feedback-box", "Koneksi ke server gagal.", "error");
-        }
+        if (tampilSpinner) tampilFeedbackBox("pg-feedback-box", "Koneksi ke server gagal.", "error");
       } finally {
         if (ikon) ikon.classList.remove("fa-spin");
       }
@@ -1588,11 +1847,7 @@
       pgSedangGanti = true;
       tampilFeedbackBox("pg-feedback-box", `Mengganti gateway ke ${targetGw}...`, "info");
       try {
-        const res = await postGas({
-          action: "adminSetPgConfig",
-          token: getAdminToken(),
-          gateway: targetGw
-        });
+        const res = await postGas({ action: "adminSetPgConfig", token: getAdminToken(), gateway: targetGw });
         if (res && res.auth_error) {
           tutupModalPgAdmin();
           tanganiAuthError();
@@ -1689,9 +1944,7 @@
             statusLbl.className = res.data.telegram_ready ? "text-[10px] text-sky-400 truncate" : "text-[10px] text-amber-300 truncate";
           }
           const badgeMenu = document.getElementById("badge-menu-telegram");
-          if (badgeMenu) {
-            badgeMenu.textContent = res.data.telegram_ready ? "Aktif" : "Cek";
-          }
+          if (badgeMenu) badgeMenu.textContent = res.data.telegram_ready ? "Aktif" : "Cek";
 
           renderEditorTelegramAdmin();
           if (isManual) showToast("Template Telegram dimuat ulang.", "success");
@@ -1792,14 +2045,15 @@
         const key = m.key;
         const val = (tgDraft.templates && tgDraft.templates[key]) || "";
         const isOn = m.toggle ? (tgDraft.enabled && tgDraft.enabled[key] !== false) : true;
+        const isMaint = m.group === "Maintenance";
         const placeholders = Array.isArray(m.placeholders) ? m.placeholders : [];
         const rows = Math.min(8, Math.max(3, val.split("\n").length + 1));
 
         return `
-          <div class="bg-gray-800 border ${isOn ? "border-gray-700" : "border-gray-700/50 opacity-75"} rounded-2xl p-3.5 space-y-2.5">
+          <div class="bg-gray-800 border ${isMaint ? "border-amber-500/40" : (isOn ? "border-gray-700" : "border-gray-700/50")} ${isOn ? "" : "opacity-75"} rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(m.group || "Umum")}</span>
+                <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${isMaint ? "bg-amber-500/15 text-amber-300 border border-amber-500/35" : "bg-sky-500/15 text-sky-300 border border-sky-500/30"}">${escapeHtml(m.group || "Umum")}</span>
                 <h4 class="font-bold text-xs text-white mt-1 leading-snug">${escapeHtml(m.label || key)}</h4>
               </div>
               ${m.toggle ? `
@@ -1846,7 +2100,7 @@
         const res = await postGas({
           action: "adminTestTelegram",
           token: getAdminToken(),
-          key: key,
+          key,
           template: (tgDraft.templates && tgDraft.templates[key]) || ""
         });
         if (res && res.auth_error) {
@@ -1949,7 +2203,7 @@
       if (!inp || !prev) return;
       const raw = inp.value.trim();
       if (!raw) {
-        prev.textContent = "Kosong = gunakan nomor default ADMIN_WA dari Code.gs.";
+        prev.textContent = "Kosong = gunakan nomor default ADMIN_WA dari Untitled 2.gs.";
         prev.className = "text-[10px] text-gray-400 leading-snug";
         return;
       }
@@ -2025,16 +2279,14 @@
             statusLbl.className = res.data.wa_ready ? "text-[10px] text-green-400 truncate" : "text-[10px] text-amber-300 truncate";
           }
           const badgeMenu = document.getElementById("badge-menu-wa");
-          if (badgeMenu) {
-            badgeMenu.textContent = res.data.wa_ready ? "Aktif" : "Cek";
-          }
+          if (badgeMenu) badgeMenu.textContent = res.data.wa_ready ? "Aktif" : "Cek";
 
           const notice = document.getElementById("wa-flag-notice");
           if (notice) {
             const warns = [];
-            if (!res.data.wa_ready) warns.push("Konfigurasi API K-Hub di Code.gs belum lengkap.");
-            if (res.data.admin_enabled_flag === false) warns.push("ENABLE_WA_ADMIN_NOTIF bernilai false di Code.gs (notif WA admin nonaktif global).");
-            if (res.data.buyer_enabled_flag === false) warns.push("ENABLE_WA_BUYER_NOTIF bernilai false di Code.gs (notif WA pembeli nonaktif global).");
+            if (!res.data.wa_ready) warns.push("Konfigurasi API K-Hub di Untitled 2.gs belum lengkap.");
+            if (res.data.admin_enabled_flag === false) warns.push("ENABLE_WA_ADMIN_NOTIF bernilai false di Untitled 2.gs (notif WA admin nonaktif global).");
+            if (res.data.buyer_enabled_flag === false) warns.push("ENABLE_WA_BUYER_NOTIF bernilai false di Untitled 2.gs (notif WA pembeli nonaktif global).");
             if (warns.length) {
               notice.innerHTML = warns.map(w => `<div><i class="fas fa-exclamation-triangle mr-1"></i>${escapeHtml(w)}</div>`).join("");
               notice.classList.remove("hidden");
@@ -2197,6 +2449,7 @@
         const key = m.key;
         const val = (waDraft.templates && waDraft.templates[key]) || "";
         const isBuyer = key.startsWith("pembeli_");
+        const isMaint = m.group === "Maintenance" || key.includes("maintenance");
         const hasToggle = isWaItemToggleable(m);
         const isOn = hasToggle ? !(waDraft.enabled && waDraft.enabled[key] === false) : true;
         const isDimmed = !isOn || (isBuyer && !buyerMasterOn);
@@ -2204,11 +2457,11 @@
         const rows = Math.min(10, Math.max(3, val.split("\n").length + 1));
 
         return `
-          <div class="bg-gray-800 border ${isBuyer ? "border-green-500/35" : "border-gray-700"} ${isDimmed ? "opacity-70" : ""} rounded-2xl p-3.5 space-y-2.5">
+          <div class="bg-gray-800 border ${isBuyer ? "border-green-500/35" : (isMaint ? "border-amber-500/40" : "border-gray-700")} ${isDimmed ? "opacity-70" : ""} rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${isBuyer ? "bg-green-500/20 text-green-300 border border-green-500/35" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"}">${escapeHtml(m.group || "Umum")}</span>
+                  <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${isBuyer ? "bg-green-500/20 text-green-300 border border-green-500/35" : (isMaint ? "bg-amber-500/15 text-amber-300 border border-amber-500/35" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30")}">${escapeHtml(m.group || "Umum")}</span>
                   ${isBuyer && !buyerMasterOn ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Utama Off</span>` : ""}
                 </div>
                 <h4 class="font-bold text-xs text-white mt-1 leading-snug">${escapeHtml(m.label || key)}</h4>
@@ -2264,7 +2517,7 @@
         const res = await postGas({
           action: "adminTestWa",
           token: getAdminToken(),
-          key: key,
+          key,
           template: (waDraft.templates && waDraft.templates[key]) || "",
           target: targetUse
         });
@@ -2433,10 +2686,10 @@
         if (json && json.success) {
           laporanDataCache = json;
           simpanCacheLokal(LAPORAN_ADMIN_CACHE_KEY, json);
-          const saldoBaru = (json.sisaSaldo ?? json.sisa_saldo ?? "").toString().trim();
-          if (saldoBaru && saldoBaru !== "-") {
-            localStorage.setItem(ADMIN_SALDO_CACHE_KEY, saldoBaru);
-            document.getElementById("teks-saldo-admin").textContent = "Rp " + saldoBaru;
+          const saldoBulat = bulatkanSaldoRibuanBawah(json.sisaSaldo ?? json.sisa_saldo ?? "");
+          if (saldoBulat) {
+            localStorage.setItem(ADMIN_SALDO_CACHE_KEY, saldoBulat);
+            document.getElementById("teks-saldo-admin").textContent = "Rp " + saldoBulat;
           }
           renderTabLaporan();
           if (refreshSaldo) showToast("Laporan & saldo diperbarui.", "success");
@@ -2465,7 +2718,7 @@
 
       const lap = laporanDataCache;
       const tglLabel = lap.tglIndo || lap.tanggal || "Hari Ini";
-      const saldoStr = (lap.sisaSaldo ?? lap.sisa_saldo ?? "-").toString().trim() || "-";
+      const saldoStr = bulatkanSaldoRibuanBawah(lap.sisaSaldo ?? lap.sisa_saldo ?? "") || "-";
       const dik = lap.dikecualikan || null;
       if (subEl) {
         subEl.textContent = `${tglLabel} • Est. Saldo: Rp ${saldoStr}`;
@@ -2687,12 +2940,7 @@
 
       document.getElementById("lap-struk-btn-hapus").onclick = () => {
         tutupDetailStrukLaporan();
-        bukaModalHapusTrx({
-          id: idStr,
-          produk: prodStr,
-          nomor: noStr,
-          harga: jual
-        }, "laporan");
+        bukaModalHapusTrx({ id: idStr, produk: prodStr, nomor: noStr, harga: jual }, "laporan");
       };
 
       tampilkanModal("modal-detail-struk-lap");
@@ -2738,24 +2986,25 @@
       const produk = (raw.produk || raw.nama_produk || kode || "-").toString().trim();
       const provider = (raw.provider || "Lainnya").toString().trim();
       const nomor = normalisasiNomorTujuan(raw.nomor ?? raw.no_hp ?? "-", kode, provider, produk);
+      const stNorm = normalisasiStatus(raw.status || "PROSES");
       const harga = parseAngkaAman(raw.harga ?? raw.total_bayar ?? raw.total_unik ?? 0);
       const modal = isAdmin ? parseAngkaAman(raw.modal ?? raw.harga_modal ?? 0) : 0;
       const laba = isAdmin
-        ? ((raw.laba !== undefined && raw.laba !== null && raw.laba !== "") ? parseAngkaAman(raw.laba) : (harga - modal))
+        ? ((raw.laba !== undefined && raw.laba !== null && raw.laba !== "") ? parseAngkaAman(raw.laba) : (stNorm === "SUKSES" ? (harga - modal) : 0))
         : 0;
 
       return {
-        id: id,
+        id,
         tanggal: (raw.tanggal || raw.tgl_sort || "").toString().trim(),
         kode_produk: kode,
-        produk: produk,
-        provider: provider,
-        nomor: nomor,
+        produk,
+        provider,
+        nomor,
         no_wa: isAdmin ? normalisasiNoWa62(raw.no_wa || "") : "",
-        status: normalisasiStatus(raw.status || "PROSES"),
-        harga: harga,
-        modal: modal,
-        laba: laba,
+        status: stNorm,
+        harga,
+        modal,
+        laba,
         sn: isAdmin ? (raw.sn || "").toString().trim() : "",
         keterangan: isAdmin ? (raw.keterangan ?? raw.catatan ?? "").toString().trim() : ""
       };
@@ -2834,9 +3083,10 @@
         ? semuaRiwayatData.slice()
         : semuaRiwayatData.filter(it => {
             const wa08 = formatNoWaTampil(it.no_wa || "");
+            const infoMaint = cekInfoMaintenanceTrx(it);
             const teks = [
               it.id, it.nomor, it.no_wa, wa08, it.produk,
-              it.kode_produk, it.provider, it.status, it.sn, it.keterangan
+              it.kode_produk, it.provider, it.status, it.sn, it.keterangan, infoMaint.searchText
             ].join(" ").toLowerCase();
             if (teks.includes(qRaw)) return true;
             if (qDigits && qDigits.length >= 4) {
@@ -2855,6 +3105,7 @@
       container.innerHTML = riwayatTampilSekarang.map((it, idx) => {
         const badgeCls = getStatusBadgeClass(it.status);
         const waTampil = admin ? formatNoWaTampil(it.no_wa) : "";
+        const infoMaint = admin ? cekInfoMaintenanceTrx(it) : { label: "", cls: "" };
 
         return `
           <button type="button" onclick="klikItemRiwayat(${idx})" class="w-full text-left bg-gray-800 hover:bg-gray-700/80 border border-gray-700 rounded-2xl p-3.5 transition active:scale-[0.99] space-y-2">
@@ -2863,6 +3114,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[10px] font-mono bg-gray-900 text-blue-300 px-1.5 py-0.5 rounded border border-gray-700">#${escapeHtml(it.id)}</span>
                   <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${badgeCls}">${escapeHtml(it.status)}</span>
+                  ${infoMaint.label ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${infoMaint.cls}">${escapeHtml(infoMaint.label)}</span>` : ""}
                 </div>
                 <h4 class="font-bold text-xs text-white leading-snug mt-1.5 break-words">${escapeHtml(it.produk)}</h4>
               </div>
@@ -2980,6 +3232,17 @@
       stEl.textContent = trx.status;
       stEl.className = "text-[10px] font-bold px-2 py-0.5 rounded border " + getStatusBadgeClass(trx.status);
 
+      const maintBadge = document.getElementById("det-trx-maint-badge");
+      if (maintBadge) {
+        const infoMaint = cekInfoMaintenanceTrx(trx);
+        if (infoMaint.label) {
+          maintBadge.textContent = infoMaint.label;
+          maintBadge.className = "text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase " + infoMaint.cls;
+        } else {
+          maintBadge.className = "hidden text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase";
+        }
+      }
+
       document.getElementById("det-trx-produk").textContent = trx.produk;
       document.getElementById("det-trx-waktu").textContent = formatWaktuWib(trx.tanggal);
       document.getElementById("det-trx-nomor").textContent = trx.nomor || "-";
@@ -3044,6 +3307,7 @@
     // ====================================================================
     function bukaModalEditTrx(trx) {
       tutupDetailTrxAdmin();
+      trxEditAktif = trx;
       trxEditStatusAwal = normalisasiStatus(trx.status);
       document.getElementById("edit-trx-id-badge").textContent = "ID: #" + trx.id;
       document.getElementById("edit-trx-nama-produk").textContent = trx.produk;
@@ -3052,27 +3316,40 @@
       document.getElementById("edit-trx-no-wa").value = formatNoWaTampil(trx.no_wa || "");
       document.getElementById("edit-trx-modal").value = Math.round(Number(trx.modal) || 0);
       document.getElementById("edit-trx-jual").value = Math.round(Number(trx.harga) || 0);
-      document.getElementById("edit-trx-status").value = trxEditStatusAwal;
+      const selStatus = document.getElementById("edit-trx-status");
+      if (selStatus) {
+        const adaOpsi = Array.from(selStatus.options).some(o => o.value === trxEditStatusAwal);
+        selStatus.value = adaOpsi ? trxEditStatusAwal : "PROSES";
+      }
       document.getElementById("edit-trx-keterangan").value = trx.keterangan || "";
       document.getElementById("edit-trx-tembak-ulang").checked = false;
+      const cbBatal = document.getElementById("edit-trx-batal-antre");
+      if (cbBatal) cbBatal.checked = false;
 
-      hitungPreviewLabaEdit();
       cekPeringatanStatusProses();
+      hitungPreviewLabaEdit();
       tampilkanModal("modal-edit-trx");
     }
 
     function tutupModalEditTrx() {
       sembunyikanModal("modal-edit-trx");
+      trxEditAktif = null;
     }
 
     function hitungPreviewLabaEdit() {
       const modal = parseAngkaAman(document.getElementById("edit-trx-modal").value);
       const jual = parseAngkaAman(document.getElementById("edit-trx-jual").value);
+      const stSel = document.getElementById("edit-trx-status")?.value || "";
       const el = document.getElementById("edit-trx-preview-laba");
       if (!el) return;
-      const laba = jual - modal;
-      el.textContent = formatRupiahNominal(laba);
-      el.className = laba >= 0 ? "font-extrabold text-sm text-emerald-400" : "font-extrabold text-sm text-red-400";
+      const selisih = jual - modal;
+      if (stSel === "SUKSES") {
+        el.textContent = formatRupiahNominal(selisih);
+        el.className = selisih >= 0 ? "font-extrabold text-sm text-emerald-400" : "font-extrabold text-sm text-red-400";
+      } else {
+        el.textContent = `Rp 0 (est. sukses: ${formatRupiahNominal(selisih)})`;
+        el.className = "font-bold text-xs text-gray-300";
+      }
     }
 
     function cekPeringatanStatusProses() {
@@ -3080,6 +3357,10 @@
       const warnEl = document.getElementById("peringatan-status-proses");
       const wrapUlang = document.getElementById("wrap-tembak-ulang-proses");
       const cbUlang = document.getElementById("edit-trx-tembak-ulang");
+      const infoMaintEl = document.getElementById("info-status-maintenance-edit");
+      const wrapBatal = document.getElementById("wrap-batal-antre-maint");
+      const cbBatal = document.getElementById("edit-trx-batal-antre");
+      const infoMaintTrx = cekInfoMaintenanceTrx(trxEditAktif);
 
       if (stBaru === "PROSES") {
         if (trxEditStatusAwal === "PROSES") {
@@ -3095,6 +3376,36 @@
         wrapUlang.classList.add("hidden");
         if (cbUlang) cbUlang.checked = false;
       }
+
+      if (infoMaintEl) {
+        let infoTxt = "";
+        if (stBaru === MAINTENANCE_STATUS_TEXT) {
+          infoTxt = "Status lama (kompatibilitas). Alur baru memakai GAGAL + antrean duplikat otomatis pukul 00:30 WIB.";
+        } else if (stBaru === MAINTENANCE_REPLACED_STATUS_TEXT) {
+          infoTxt = "Status penanda order lama yang sudah dialihkan ke ID Transaksi baru.";
+        } else if (infoMaintTrx.isAntre && stBaru === "GAGAL") {
+          infoTxt = "Transaksi ini sedang berada di antrean duplikat otomatis pukul 00:30 WIB.";
+        } else if (infoMaintTrx.idBaru) {
+          infoTxt = `Order ini sudah diduplikat otomatis ke ID Baru: #${infoMaintTrx.idBaru}.`;
+        } else if (infoMaintTrx.idLama && /pasca\s+maintenance/i.test(trxEditAktif?.keterangan || "")) {
+          infoTxt = `Order ini adalah hasil duplikat otomatis pasca maintenance dari ID Lama: #${infoMaintTrx.idLama}.`;
+        }
+
+        if (infoTxt) {
+          infoMaintEl.textContent = infoTxt;
+          infoMaintEl.classList.remove("hidden");
+        } else {
+          infoMaintEl.classList.add("hidden");
+        }
+      }
+
+      if (wrapBatal) {
+        const tampilBatal = infoMaintTrx.isAntre && stBaru === "GAGAL";
+        wrapBatal.classList.toggle("hidden", !tampilBatal);
+        if (!tampilBatal && cbBatal) cbBatal.checked = false;
+      }
+
+      hitungPreviewLabaEdit();
     }
 
     async function simpanEditTrx(e) {
@@ -3116,8 +3427,14 @@
       const modal = Math.round(Number(document.getElementById("edit-trx-modal").value) || 0);
       const jual = Math.round(Number(document.getElementById("edit-trx-jual").value) || 0);
       const status = document.getElementById("edit-trx-status").value;
-      const ket = document.getElementById("edit-trx-keterangan").value;
+      let ket = document.getElementById("edit-trx-keterangan").value;
       const tembakUlang = Boolean(document.getElementById("edit-trx-tembak-ulang")?.checked);
+      const batalAntre = Boolean(document.getElementById("edit-trx-batal-antre")?.checked);
+
+      if (batalAntre && !/dibatalkan\s+(?:manual\s+)?(?:oleh\s+)?admin|batal\s+antre/i.test(ket)) {
+        const ketTrim = ket.trim();
+        ket = (ketTrim ? (ketTrim + " | ") : "") + "Antrean duplikat 00:30 WIB dibatalkan manual oleh admin.";
+      }
 
       const btn = document.getElementById("btn-simpan-edit-trx");
       const oldText = btn.textContent;
@@ -3131,11 +3448,12 @@
           id_trx: idTrx,
           nomor: nomorRaw,
           no_wa: wa62,
-          modal: modal,
+          modal,
           harga_jual: jual,
-          status: status,
+          status,
           keterangan: ket,
-          tembak_ulang: tembakUlang
+          tembak_ulang: tembakUlang,
+          batal_antre_maintenance: batalAntre
         });
         if (res && res.auth_error) {
           tutupModalEditTrx();
@@ -3172,11 +3490,7 @@
         btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Cek...</span>';
       }
       try {
-        const res = await postGas({
-          action: "adminCekManual",
-          token: getAdminToken(),
-          id_trx: trx.id
-        });
+        const res = await postGas({ action: "adminCekManual", token: getAdminToken(), id_trx: trx.id });
         if (res && res.auth_error) {
           tutupDetailTrxAdmin();
           tanganiAuthError();
@@ -3332,6 +3646,8 @@
     // ====================================================================
     function inisialisasiHalaman() {
       mulaiCarousel();
+      updateBannerMaintenance();
+      setInterval(updateBannerMaintenance, 1000);
       perbaruiUIStatusAdmin();
 
       if (isAdminLoggedIn()) {
@@ -3357,3 +3673,4 @@
   </script>
 </body>
 </html>
+
