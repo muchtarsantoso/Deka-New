@@ -50,6 +50,22 @@
 
     <div class="p-4 space-y-3.5">
 
+      <!-- BANNER MAINTENANCE HARIAN (Hanya Muncul 23:30–00:30 WIB) -->
+      <div id="banner-maintenance-harian" class="hidden bg-orange-500/15 border border-orange-500/45 rounded-2xl px-3.5 py-2.5 flex items-start gap-2.5 shadow" hidden>
+        <div id="banner-maint-ikon-wrap" class="w-7 h-7 rounded-lg bg-orange-500/25 border border-orange-500/45 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <i id="banner-maint-ikon" class="fas fa-tools text-orange-300 text-xs"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p id="banner-maint-judul" class="text-[11px] font-extrabold text-orange-300 leading-snug">Sedang Jam Maintenance H2H (23:30–00:30 WIB)</p>
+            <span id="banner-maint-badge" class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500/25 text-orange-200 border border-orange-400/40">AKTIF</span>
+          </div>
+          <p id="banner-maint-sub" class="text-[10px] text-orange-100/90 mt-0.5 leading-relaxed">
+            Pembayaran lunas pada jam <b>23:30–00:30 WIB</b> tetap langsung dicoba 1x ke server. Jika gagal karena maintenance (bukan salah nomor/ID), otomatis dibuatkan duplikat ID baru pukul <b>00:30 WIB</b>.
+          </p>
+        </div>
+      </div>
+
       <!-- Status Banner (Default Netral Agar Tidak Mampir ke MENUNGGU PEMBAYARAN) -->
       <div id="banner-status" class="bg-gray-800/90 border border-gray-700 rounded-2xl p-3.5 flex items-center gap-3.5">
         <div id="banner-ikon-wrap" class="w-11 h-11 rounded-full bg-gray-700/70 border border-gray-600 flex items-center justify-center flex-shrink-0">
@@ -59,6 +75,83 @@
           <span id="banner-badge" class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-gray-700 text-gray-300 border border-gray-600">MEMUAT</span>
           <h2 id="banner-judul" class="font-bold text-sm text-white mt-1 leading-snug">Memuat Detail Transaksi...</h2>
           <p id="banner-sub" class="text-[11px] text-gray-400 mt-0.5">Mengambil status terbaru dari server.</p>
+        </div>
+      </div>
+
+      <!-- KARTU INFO JADWAL DUPLIKAT OTOMATIS 00:30 WIB & LINK ORDER BARU / LAMA -->
+      <div id="box-info-maintenance" class="hidden rounded-2xl p-3.5 space-y-2.5 border">
+        <div class="flex items-start gap-2.5">
+          <div id="maint-card-ikon-wrap" class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 border">
+            <i id="maint-card-ikon" class="fas fa-clock text-sm"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="maint-card-judul" class="text-xs font-bold leading-snug">-</p>
+            <p id="maint-card-desc" class="text-[11px] mt-0.5 leading-relaxed">-</p>
+          </div>
+        </div>
+
+        <!-- Bar Jadwal & Countdown 00:30 WIB -->
+        <div id="maint-card-schedule-row" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+          <div class="min-w-0">
+            <span class="block text-[9px] text-gray-400 uppercase font-semibold">Estimasi Duplikat Otomatis</span>
+            <span id="maint-card-estimasi" class="font-mono font-bold text-amber-300">-</span>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <span class="block text-[9px] text-gray-400 uppercase font-semibold">Hitung Mundur</span>
+            <span id="maint-card-countdown" class="font-mono font-extrabold text-white">--:--:--</span>
+          </div>
+        </div>
+
+        <!-- Link Order Baru (saat sudah diduplikat otomatis / DIALIHKAN ke ID Baru) -->
+        <div id="maint-card-new-order-row" class="hidden bg-indigo-950/60 border border-indigo-500/40 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="block text-[9px] text-indigo-300 uppercase font-bold">ID Transaksi Baru</span>
+              <span id="maint-card-new-id-text" class="font-mono font-extrabold text-sm text-white">#-</span>
+            </div>
+            <button type="button" onclick="salinTeks(idBaruTautan, this)" class="bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition flex items-center gap-1 flex-shrink-0">
+              <i class="far fa-copy"></i>
+              <span>Salin</span>
+            </button>
+          </div>
+          <a id="maint-card-new-order-link" href="#" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow active:scale-95">
+            <i class="fas fa-arrow-right"></i>
+            <span id="maint-card-new-order-btn-text">Buka Order Baru</span>
+          </a>
+        </div>
+
+        <!-- Link Order Lama (jika ini merupakan order lanjutan/duplikat dari ID lama) -->
+        <div id="maint-card-old-order-row" class="hidden bg-gray-900/80 border border-gray-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+          <div class="min-w-0">
+            <span class="block text-[9px] text-gray-400 uppercase font-semibold">Lanjutan dari Order Lama</span>
+            <span id="maint-card-old-id-text" class="font-mono font-bold text-gray-200">#-</span>
+          </div>
+          <a id="maint-card-old-order-link" href="#" class="bg-gray-800 hover:bg-gray-700 border border-gray-600 text-blue-300 hover:text-white px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition flex items-center gap-1 flex-shrink-0">
+            <i class="fas fa-history"></i>
+            <span>Lihat Order Lama</span>
+          </a>
+        </div>
+
+        <!-- Kontrol Cepat Admin Langsung di Kartu Antrean -->
+        <div id="maint-card-admin-actions" class="hidden pt-2 border-t border-gray-700/70 space-y-2">
+          <p class="text-[10px] font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fas fa-user-shield"></i>
+            <span>Kontrol Antrean Maintenance (Admin)</span>
+          </p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="btn-maint-card-jalankan-id" onclick="adminJalankanMaintenanceIdIni()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-2 rounded-xl text-[10px] transition flex items-center justify-center gap-1.5 active:scale-95">
+              <i class="fas fa-bolt"></i>
+              <span>Tembak ID</span>
+            </button>
+            <button type="button" id="btn-maint-card-duplikat-jalan" onclick="adminDuplikatDanAlihkanMaintenance()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-2 rounded-xl text-[10px] transition flex items-center justify-center gap-1.5 active:scale-95">
+              <i class="fas fa-random"></i>
+              <span>ID Baru</span>
+            </button>
+          </div>
+          <button type="button" id="btn-maint-card-batal" onclick="adminBatalkanAntreanMaintenance()" class="w-full bg-red-500/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/35 font-bold py-2 px-3 rounded-xl text-[10px] transition flex items-center justify-center gap-1.5 active:scale-95">
+            <i class="fas fa-ban"></i>
+            <span>Batal Antre Duplikat 00:30 WIB</span>
+          </button>
         </div>
       </div>
 
@@ -116,6 +209,32 @@
           <div id="admin-raw-log-box" class="hidden bg-gray-900/90 border border-gray-700 rounded-xl p-2.5">
             <span class="block text-[9px] text-gray-400 uppercase font-bold mb-1">Log Mentah Server (Khusus Admin)</span>
             <p id="admin-raw-log-text" class="text-[10px] font-mono text-gray-300 whitespace-pre-wrap break-words select-all">-</p>
+          </div>
+
+          <!-- Blok Kontrol Maintenance Admin di Dalam Panel -->
+          <div id="admin-maintenance-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fas fa-moon"></i>
+                <span>Status Antrean Maintenance</span>
+              </span>
+              <span id="admin-maint-status-pill" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30 uppercase">ANTRIAN</span>
+            </div>
+            <p id="admin-maint-note" class="text-[10px] text-amber-100/85 leading-relaxed">-</p>
+            <div id="admin-maint-btn-grid" class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="adminJalankanMaintenanceIdIni()" class="bg-emerald-600/25 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/35 py-2 rounded-lg text-[9px] font-bold transition flex flex-col items-center justify-center gap-1">
+                <i class="fas fa-bolt text-xs"></i>
+                <span>Tembak ID</span>
+              </button>
+              <button type="button" onclick="adminDuplikatDanAlihkanMaintenance()" class="bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/35 py-2 rounded-lg text-[9px] font-bold transition flex flex-col items-center justify-center gap-1">
+                <i class="fas fa-random text-xs"></i>
+                <span>ID Baru</span>
+              </button>
+              <button type="button" onclick="adminBatalkanAntreanMaintenance()" class="bg-red-500/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/35 py-2 rounded-lg text-[9px] font-bold transition flex flex-col items-center justify-center gap-1">
+                <i class="fas fa-ban text-xs"></i>
+                <span>Batal Antre</span>
+              </button>
+            </div>
           </div>
 
           <!-- Tombol Utama Proses Manual Offline -->
@@ -297,7 +416,7 @@
 
       <!-- Tombol Bantuan & Transaksi Baru -->
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <a id="link-wa-bantuan" href="https://wa.me/628811168230" target="_blank" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+        <a id="link-wa-bantuan" href="https://wa.me/628811168230" target="_blank" rel="noopener noreferrer" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition">
           <i class="fab fa-whatsapp text-green-400 text-sm"></i>
           <span>Bantuan Admin</span>
         </a>
@@ -339,6 +458,8 @@
             <select id="edit-bayar-status" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-white focus:outline-none focus:border-blue-500">
               <option value="MENUNGGU PEMBAYARAN">MENUNGGU PEMBAYARAN</option>
               <option value="PROSES">PROSES (Tembak ke Server)</option>
+              <option value="MENUNGGU PROSES (MAINTENANCE)">MENUNGGU PROSES (MAINTENANCE)</option>
+              <option value="DIALIHKAN">DIALIHKAN</option>
               <option value="SUKSES">SUKSES</option>
               <option value="GAGAL">GAGAL</option>
             </select>
@@ -367,8 +488,122 @@
     const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
     const DELETED_IDS_KEY = "deka_recent_deleted_ids_v1";
 
+    const MAINTENANCE_STATUS_TEXT = "MENUNGGU PROSES (MAINTENANCE)";
+    const MAINTENANCE_REPLACED_STATUS_TEXT = "DIALIHKAN";
+    const MAINTENANCE_START_MIN = 23 * 60 + 30; // 23:30 WIB
+    const MAINTENANCE_END_MIN = 30;             // 00:30 WIB
+
     // ==========================================
-    // NORMALISASI NOMOR HP & NOMOR WA INDONESIA
+    // HELPER WAKTU WIB & BANNER MAINTENANCE HARIAN
+    // ==========================================
+    function getKomponenWib(dateObj) {
+      const d = dateObj instanceof Date ? dateObj : new Date();
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jakarta",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(d);
+        const get = (t) => Number((parts.find(p => p.type === t) || {}).value || 0);
+        const hour = get("hour") === 24 ? 0 : get("hour");
+        return {
+          year: get("year"),
+          month: get("month"),
+          day: get("day"),
+          hour: hour,
+          minute: get("minute"),
+          second: get("second"),
+          totalMinutes: (hour * 60) + get("minute")
+        };
+      } catch (e) {
+        const wib = new Date(d.getTime() + (7 * 3600000));
+        const hour = wib.getUTCHours();
+        const minute = wib.getUTCMinutes();
+        return {
+          year: wib.getUTCFullYear(),
+          month: wib.getUTCMonth() + 1,
+          day: wib.getUTCDate(),
+          hour: hour,
+          minute: minute,
+          second: wib.getUTCSeconds(),
+          totalMinutes: (hour * 60) + minute
+        };
+      }
+    }
+
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, "0");
+    }
+
+    function formatWaktuSekarangWib() {
+      const w = getKomponenWib(new Date());
+      return `${pad2(w.day)}/${pad2(w.month)}/${w.year} ${pad2(w.hour)}:${pad2(w.minute)}:${pad2(w.second)} WIB`;
+    }
+
+    function getStatusJamMaintenanceWib(dateOpt) {
+      const ref = dateOpt instanceof Date ? dateOpt : new Date();
+      const w = getKomponenWib(ref);
+      const active = (w.totalMinutes >= MAINTENANCE_START_MIN || w.totalMinutes < MAINTENANCE_END_MIN);
+
+      // Hitung target 00:30 WIB berikutnya
+      let targetDate = ref;
+      if (w.totalMinutes >= MAINTENANCE_END_MIN) {
+        targetDate = new Date(ref.getTime() + 86400000);
+      }
+      const tw = getKomponenWib(targetDate);
+      const estimasiLabel = `${pad2(tw.day)}/${pad2(tw.month)}/${tw.year} 00:30 WIB`;
+      const isoTarget = `${tw.year}-${pad2(tw.month)}-${pad2(tw.day)}T00:30:00+07:00`;
+      const targetTs = new Date(isoTarget).getTime();
+
+      const sisaMenit = active
+        ? Math.max(0, Math.ceil((targetTs - ref.getTime()) / 60000))
+        : 0;
+
+      return {
+        active,
+        jamLabel: `${pad2(w.hour)}:${pad2(w.minute)} WIB`,
+        estimasiLabel,
+        targetTs,
+        sisaMenit
+      };
+    }
+
+    function updateBannerMaintenanceHarian() {
+      const wrap = document.getElementById("banner-maintenance-harian");
+      const ikonWrap = document.getElementById("banner-maint-ikon-wrap");
+      const ikon = document.getElementById("banner-maint-ikon");
+      const judul = document.getElementById("banner-maint-judul");
+      const badge = document.getElementById("banner-maint-badge");
+      const sub = document.getElementById("banner-maint-sub");
+      if (!wrap || !judul || !sub) return;
+
+      const info = getStatusJamMaintenanceWib();
+      if (info.active) {
+        wrap.hidden = false;
+        wrap.className = "bg-orange-500/15 border border-orange-500/45 rounded-2xl px-3.5 py-2.5 flex items-start gap-2.5 shadow";
+        if (ikonWrap) ikonWrap.className = "w-7 h-7 rounded-lg bg-orange-500/25 border border-orange-500/45 flex items-center justify-center flex-shrink-0 mt-0.5";
+        if (ikon) ikon.className = "fas fa-tools text-orange-300 text-xs";
+        judul.className = "text-[11px] font-extrabold text-orange-300 leading-snug";
+        judul.innerText = "Sedang Jam Maintenance H2H (23:30–00:30 WIB)";
+        if (badge) {
+          badge.className = "text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500/25 text-orange-200 border border-orange-400/40";
+          badge.innerText = `AKTIF • ${info.sisaMenit}m`;
+        }
+        sub.className = "text-[10px] text-orange-100/90 mt-0.5 leading-relaxed";
+        sub.innerHTML = `Sekarang <b>${info.jamLabel}</b>. Pembayaran yang lunas tetap langsung dicoba 1x ke server. Jika gagal karena maintenance (bukan salah nomor/ID), otomatis diduplikat dengan <b>ID Transaksi baru</b> pada <b>${info.estimasiLabel}</b>.`;
+      } else {
+        wrap.hidden = true;
+        wrap.className = "hidden";
+      }
+    }
+
+    // ==========================================
+    // NORMALISASI NOMOR HP, WA & STATUS
     // ==========================================
     function isProdukPlnTeks(kodeProdukOpt, providerOpt) {
       const k = (kodeProdukOpt || "").toString().trim().toUpperCase();
@@ -390,7 +625,6 @@
       return s;
     }
 
-    // Format wajib K-Hub WA Gateway: 628xxxxxxxxx
     function normalisasiNoWa62(rawVal) {
       if (rawVal === null || rawVal === undefined) return "";
       let s = rawVal.toString().replace(/[^0-9]/g, "");
@@ -402,7 +636,6 @@
       return "";
     }
 
-    // Format tampilan lokal yang mudah dibaca admin: 08xxxxxxxxx
     function formatNoWaTampil(rawWa) {
       const wa62 = normalisasiNoWa62(rawWa);
       if (!wa62) return "";
@@ -422,11 +655,145 @@
     function normalisasiStatus(stRaw) {
       const s = (stRaw || "").toString().toUpperCase().trim();
       if (!s) return "";
-      if (s === "SUCCESS") return "SUKSES";
-      if (s === "FAILED") return "GAGAL";
+      if (s === "SUCCESS" || s === "BERHASIL") return "SUKSES";
+      if (s === "FAILED" || s === "FAIL") return "GAGAL";
+      if (s === MAINTENANCE_STATUS_TEXT || (s.includes("MENUNGGU PROSES") && s.includes("MAINTENANCE"))) {
+        return MAINTENANCE_STATUS_TEXT;
+      }
+      if (s === MAINTENANCE_REPLACED_STATUS_TEXT || s === "DIALIHKAN KE ID BARU") {
+        return MAINTENANCE_REPLACED_STATUS_TEXT;
+      }
       return s;
     }
 
+    function isStatusMaintenance(st) {
+      const s = normalisasiStatus(st);
+      return s === MAINTENANCE_STATUS_TEXT || s.includes("MAINTENANCE");
+    }
+
+    function isStatusTerminal(st) {
+      const s = normalisasiStatus(st);
+      return s === "SUKSES" || s === "GAGAL" || s === MAINTENANCE_REPLACED_STATUS_TEXT;
+    }
+
+    // ==========================================
+    // META MAINTENANCE & PARSER LINK ID BARU/LAMA
+    // ==========================================
+    let maintMetaServer = {
+      paid_during: false,
+      queued: false,
+      cancelled: false,
+      new_id: "",
+      old_id: "",
+      is_retry: false
+    };
+
+    function terapkanMetaMaintenance(payload) {
+      if (!payload || typeof payload !== "object") return;
+      if (payload.paid_during_maintenance !== undefined) {
+        maintMetaServer.paid_during = Boolean(payload.paid_during_maintenance);
+      }
+      if (payload.maintenance_retry_queued !== undefined) {
+        maintMetaServer.queued = Boolean(payload.maintenance_retry_queued);
+      }
+      if (payload.maintenance_retry_cancelled !== undefined) {
+        maintMetaServer.cancelled = Boolean(payload.maintenance_retry_cancelled);
+      }
+      if (payload.maintenance_retry_new_id) {
+        maintMetaServer.new_id = normIdTrx(payload.maintenance_retry_new_id);
+      }
+      if (payload.old_id_trx) {
+        maintMetaServer.old_id = normIdTrx(payload.old_id_trx);
+      }
+      if (payload.is_maintenance_retry !== undefined) {
+        maintMetaServer.is_retry = Boolean(payload.is_maintenance_retry);
+      }
+    }
+
+    function ekstrakIdDariKeterangan(ketRaw, polaList, currentId) {
+      const s = (ketRaw || "").toString();
+      if (!s) return "";
+      const cur = normIdTrx(currentId);
+      const blacklist = new Set(["MAINTENANCE", "PROSES", "SUKSES", "GAGAL", "DIALIHKAN", "ADMIN", "OTOMATIS", "SERVER", "BARU", "LAMA"]);
+      for (let i = 0; i < polaList.length; i++) {
+        const m = s.match(polaList[i]);
+        if (m && m[1]) {
+          const cand = m[1].trim().toUpperCase();
+          if (cand && cand !== cur && !blacklist.has(cand)) return cand;
+        }
+      }
+      return "";
+    }
+
+    function ekstrakIdBaru(ketRaw, currentId) {
+      const fromMeta = normIdTrx(maintMetaServer.new_id || "");
+      if (fromMeta && fromMeta !== normIdTrx(currentId)) return fromMeta;
+      return ekstrakIdDariKeterangan(ketRaw, [
+        /(?:duplikat\s+(?:otomatis\s+)?ke\s+id\s+baru|dialihkan\s+(?:manual\s+(?:oleh\s+)?admin\s+)?ke\s+id\s+baru|id\s+baru|order\s+baru|duplikat\s+(?:otomatis\s+)?ke|retry\s+(?:otomatis\s+)?ke)\s*[:\-]?\s*#?([A-Z0-9][A-Z0-9\-_]{3,31})/i,
+        /dialihkan\s+ke\s*#([A-Z0-9][A-Z0-9\-_]{3,31})/i
+      ], currentId);
+    }
+
+    function ekstrakIdLama(ketRaw, currentId) {
+      const fromMeta = normIdTrx(maintMetaServer.old_id || "");
+      if (fromMeta && fromMeta !== normIdTrx(currentId)) return fromMeta;
+      return ekstrakIdDariKeterangan(ketRaw, [
+        /(?:duplikat\s+(?:otomatis\s+)?(?:pasca\s+maintenance\s+)?dari\s+id\s+lama|dari\s+id\s+lama|id\s+lama|duplikat\s+dari|lanjutan\s+dari)\s*[:\-]?\s*#?([A-Z0-9][A-Z0-9\-_]{3,31})/i
+      ], currentId);
+    }
+
+    function getKetGabunganMaint(ketCol) {
+      return [
+        (ketCol || "").toString().trim(),
+        (isAdminLoggedIn() && detailAdminData && detailAdminData.keterangan ? detailAdminData.keterangan.toString().trim() : "")
+      ].filter(Boolean).join(" | ");
+    }
+
+    function isTrxAntreMaintenanceSekarang(stRaw, ketCol) {
+      const st = normalisasiStatus(stRaw) || statusSaatIni;
+      if (isStatusMaintenance(st)) return true;
+      if (st !== "GAGAL") return false;
+      const ketGab = getKetGabunganMaint(ketCol);
+      const idBaru = ekstrakIdBaru(ketGab, idTrx);
+      if (idBaru) return false;
+      const isDibatalkan = maintMetaServer.cancelled ||
+        /dibatalkan\s+(?:manual\s+)?(?:oleh\s+)?admin|batal\s+antre/i.test(ketGab);
+      if (isDibatalkan) return false;
+      return maintMetaServer.queued ||
+        /(antre(?:an)?\s*maintenance|00:30|duplikat\s*otomatis|retry\s*otomatis|pasca\s*maintenance|jam\s*maintenance)/i.test(ketGab);
+    }
+
+    function ekstrakEstimasiMaintenance(ketRaw, waktuTrxRaw) {
+      const s = (ketRaw || "").toString();
+      const m = s.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})\s*WIB/i);
+      if (m) {
+        const label = `${m[1]}/${m[2]}/${m[3]} ${m[4]}:${m[5]} WIB`;
+        const ts = new Date(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00+07:00`).getTime();
+        if (!isNaN(ts)) return { label, targetTs: ts };
+      }
+
+      let refDate = new Date();
+      if (waktuTrxRaw) {
+        let wt = waktuTrxRaw.toString().trim();
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(wt)) {
+          wt = wt.replace(" ", "T") + "+07:00";
+        }
+        const parsed = new Date(wt);
+        if (!isNaN(parsed.getTime())) refDate = parsed;
+      }
+      const info = getStatusJamMaintenanceWib(refDate);
+      return { label: info.estimasiLabel, targetTs: info.targetTs };
+    }
+
+    function buatUrlDetailOrder(targetId) {
+      const cleanId = (targetId || "").toString().trim().toUpperCase();
+      const fromPart = asalHalaman ? `&from=${encodeURIComponent(asalHalaman)}` : "";
+      return `bayar.html?id_trx=${encodeURIComponent(cleanId)}${fromPart}`;
+    }
+
+    // ==========================================
+    // BACA PARAMETER URL & STATE AWAL
+    // ==========================================
     const params = new URLSearchParams(window.location.search);
     const idTrx = (params.get("id_trx") || "").trim();
     let namaProduk = (params.get("produk") || "-").trim();
@@ -444,7 +811,6 @@
     const asalHalaman = (params.get("from") || "").trim().toLowerCase();
     const statusParamAwal = normalisasiStatus(params.get("status") || "");
 
-    // Hapus parameter &new_order=1, &diskon, dan &no_wa dari URL agar privasi terjaga & tombol Back tidak order ulang
     const rawNomorParam = params.get("nomor");
     const needCleanNomor = rawNomorParam !== null && rawNomorParam.trim() !== "" && rawNomorParam.trim() !== "-" && nomorTujuan !== rawNomorParam.trim();
     if (params.get("new_order") === "1" || params.has("diskon") || params.has("no_wa") || needCleanNomor) {
@@ -466,10 +832,17 @@
     let invoiceAktif = "";
     let expiredTimestamp = Date.now() + (15 * 60 * 1000);
     let pollingInterval = null;
+    let pollingDelayAktif = 4000;
     let timerInterval = null;
+    let maintTimerInterval = null;
+    let maintBannerInterval = null;
+    let maintTargetTimestamp = 0;
+    let idBaruTautan = "";
     let sedangCreateOrderPromise = null;
     let snAwalCached = "";
+    let snPubTerakhir = "";
     let ketAwalCached = "";
+    let ketPubTerakhir = "";
     let waktuAwalCached = "";
     let detailAdminData = {
       kode_produk: kodeProduk,
@@ -486,10 +859,6 @@
 
     function normIdTrx(id) {
       return (id ?? "").toString().trim().toUpperCase();
-    }
-
-    function isStatusTerminal(st) {
-      return st === "SUKSES" || st === "GAGAL";
     }
 
     function getAdminToken() {
@@ -638,8 +1007,10 @@
       if (hasil.nomor && hasil.nomor !== "-") {
         hasil.nomor = normalisasiNomorTujuan(hasil.nomor, hasil.kode_produk || kodeProduk, hasil.provider || providerNama);
       }
-      if (hasil.laba === null && hasil.harga > 0 && hasil.modal > 0) {
-        hasil.laba = hasil.harga - hasil.modal;
+      if (hasil.laba === null) {
+        hasil.laba = (hasil.status === "SUKSES" && hasil.harga > 0 && hasil.modal > 0)
+          ? (hasil.harga - hasil.modal)
+          : 0;
       }
       return hasil;
     }
@@ -745,17 +1116,8 @@
       try {
         const d = new Date(s);
         if (isNaN(d.getTime())) return "";
-        const parts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Jakarta",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        }).formatToParts(d);
-        const get = (t) => (parts.find(p => p.type === t) || {}).value || "";
-        return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
+        const w = getKomponenWib(d);
+        return `${pad2(w.day)}/${pad2(w.month)}/${w.year} ${pad2(w.hour)}:${pad2(w.minute)}`;
       } catch (e) {
         return "";
       }
@@ -800,32 +1162,24 @@
     } else {
       const cacheTrx = cariCacheTransaksiLokal(idTrx);
       if (cacheTrx) {
-        if (cacheTrx.produk && (namaProduk === "-" || !namaProduk)) {
-          namaProduk = cacheTrx.produk;
-        }
-        if (cacheTrx.kode_produk && !kodeProduk) {
-          kodeProduk = cacheTrx.kode_produk;
-        }
-        if (cacheTrx.provider && (providerNama === "-" || !providerNama)) {
-          providerNama = cacheTrx.provider;
-        }
+        if (cacheTrx.produk && (namaProduk === "-" || !namaProduk)) namaProduk = cacheTrx.produk;
+        if (cacheTrx.kode_produk && !kodeProduk) kodeProduk = cacheTrx.kode_produk;
+        if (cacheTrx.provider && (providerNama === "-" || !providerNama)) providerNama = cacheTrx.provider;
         if (cacheTrx.nomor && (nomorTujuan === "-" || !nomorTujuan || (nomorTujuan.includes("*") && !cacheTrx.nomor.includes("*")))) {
           nomorTujuan = normalisasiNomorTujuan(cacheTrx.nomor, kodeProduk, providerNama);
         } else if (nomorTujuan && nomorTujuan !== "-") {
           nomorTujuan = normalisasiNomorTujuan(nomorTujuan, kodeProduk, providerNama);
         }
-        if (cacheTrx.no_wa && !noWaPembeli) {
-          noWaPembeli = cacheTrx.no_wa;
-        }
+        if (cacheTrx.no_wa && !noWaPembeli) noWaPembeli = cacheTrx.no_wa;
         if (cacheTrx.harga > 0 && totalBayarAngka <= 0) {
           totalBayarAngka = cacheTrx.harga;
           hargaDasarAngka = cacheTrx.harga;
         }
-        if (cacheTrx.payment_gateway && !paymentGatewayAktif) {
-          paymentGatewayAktif = cacheTrx.payment_gateway;
-        }
+        if (cacheTrx.payment_gateway && !paymentGatewayAktif) paymentGatewayAktif = cacheTrx.payment_gateway;
         snAwalCached = cacheTrx.sn || "";
+        snPubTerakhir = snAwalCached;
         ketAwalCached = cacheTrx.keterangan || "";
+        ketPubTerakhir = ketAwalCached;
         waktuAwalCached = cacheTrx.tanggal || "";
 
         detailAdminData = {
@@ -842,13 +1196,9 @@
         };
 
         if (cacheTrx.status && statusParamAwal) {
-          if (isStatusTerminal(cacheTrx.status)) {
-            statusAwalTerdeteksi = cacheTrx.status;
-          } else if (isStatusTerminal(statusParamAwal)) {
-            statusAwalTerdeteksi = statusParamAwal;
-          } else {
-            statusAwalTerdeteksi = cacheTrx.status;
-          }
+          if (isStatusTerminal(cacheTrx.status)) statusAwalTerdeteksi = cacheTrx.status;
+          else if (isStatusTerminal(statusParamAwal)) statusAwalTerdeteksi = statusParamAwal;
+          else statusAwalTerdeteksi = cacheTrx.status;
         } else {
           statusAwalTerdeteksi = cacheTrx.status || statusParamAwal || "MEMUAT";
         }
@@ -857,7 +1207,204 @@
       }
     }
 
-    // TERAPKAN INFO DUAL GATEWAY & NOMINAL UNIK DARI SERVER (addTransaction / cekStatus)
+    // ==========================================
+    // RENDER KARTU INFO MAINTENANCE & LINK ORDER
+    // ==========================================
+    function hentikanTimerMaintenance() {
+      if (maintTimerInterval) {
+        clearInterval(maintTimerInterval);
+        maintTimerInterval = null;
+      }
+    }
+
+    function updateCountdownMaintenance() {
+      const el = document.getElementById("maint-card-countdown");
+      if (!el || !maintTargetTimestamp) return;
+      const sisaMs = maintTargetTimestamp - Date.now();
+      if (sisaMs <= 0) {
+        el.innerText = "00:00:00";
+        hentikanTimerMaintenance();
+        return;
+      }
+      const totalDetik = Math.floor(sisaMs / 1000);
+      const jam = Math.floor(totalDetik / 3600);
+      const menit = Math.floor((totalDetik % 3600) / 60);
+      const detik = totalDetik % 60;
+      el.innerText = `${pad2(jam)}:${pad2(menit)}:${pad2(detik)}`;
+    }
+
+    function mulaiTimerMaintenance(targetTs) {
+      maintTargetTimestamp = Number(targetTs) || 0;
+      if (!maintTargetTimestamp) {
+        hentikanTimerMaintenance();
+        return;
+      }
+      updateCountdownMaintenance();
+      if (maintTimerInterval) clearInterval(maintTimerInterval);
+      maintTimerInterval = setInterval(updateCountdownMaintenance, 1000);
+    }
+
+    function renderInfoMaintenance(stRaw, ketCol) {
+      const st = normalisasiStatus(stRaw) || statusSaatIni;
+      const ketGabungan = getKetGabunganMaint(ketCol);
+
+      const box = document.getElementById("box-info-maintenance");
+      const ikonWrap = document.getElementById("maint-card-ikon-wrap");
+      const ikon = document.getElementById("maint-card-ikon");
+      const judul = document.getElementById("maint-card-judul");
+      const desc = document.getElementById("maint-card-desc");
+      const schedRow = document.getElementById("maint-card-schedule-row");
+      const estEl = document.getElementById("maint-card-estimasi");
+      const newOrderRow = document.getElementById("maint-card-new-order-row");
+      const newIdText = document.getElementById("maint-card-new-id-text");
+      const newOrderLink = document.getElementById("maint-card-new-order-link");
+      const newOrderBtnText = document.getElementById("maint-card-new-order-btn-text");
+      const oldOrderRow = document.getElementById("maint-card-old-order-row");
+      const oldIdText = document.getElementById("maint-card-old-id-text");
+      const oldOrderLink = document.getElementById("maint-card-old-order-link");
+      const adminActions = document.getElementById("maint-card-admin-actions");
+
+      const adminMaintBox = document.getElementById("admin-maintenance-box");
+      const adminMaintPill = document.getElementById("admin-maint-status-pill");
+      const adminMaintNote = document.getElementById("admin-maint-note");
+      const adminMaintBtnGrid = document.getElementById("admin-maint-btn-grid");
+
+      const idBaru = ekstrakIdBaru(ketGabungan, idTrx);
+      const idLama = ekstrakIdLama(ketGabungan, idTrx);
+      const isDibatalkan = maintMetaServer.cancelled ||
+        /dibatalkan\s+(?:manual\s+)?(?:oleh\s+)?admin|batal\s+antre/i.test(ketGabungan);
+      const isMaintQueue = isStatusMaintenance(st);
+      const isDialihkan = (st === MAINTENANCE_REPLACED_STATUS_TEXT) || (Boolean(idBaru) && !isMaintQueue);
+      const isGagalAntreMaint = st === "GAGAL" && !idBaru && !isDibatalkan && (
+        maintMetaServer.queued ||
+        /(antre(?:an)?\s*maintenance|00:30|duplikat\s*otomatis|retry\s*otomatis|pasca\s*maintenance|jam\s*maintenance)/i.test(ketGabungan)
+      );
+
+      idBaruTautan = idBaru || "";
+
+      // Reset visibilitas sub-elemen
+      schedRow.classList.add("hidden");
+      newOrderRow.classList.add("hidden");
+      oldOrderRow.classList.add("hidden");
+      adminActions.classList.add("hidden");
+      if (adminMaintBox) adminMaintBox.classList.add("hidden");
+
+      if (!isMaintQueue && !isDialihkan && !isGagalAntreMaint && !idLama && !(st === "GAGAL" && isDibatalkan)) {
+        box.classList.add("hidden");
+        hentikanTimerMaintenance();
+        return;
+      }
+
+      box.classList.remove("hidden");
+
+      // Link order lama bila ada
+      if (idLama) {
+        oldOrderRow.classList.remove("hidden");
+        oldIdText.innerText = `#${idLama}`;
+        oldOrderLink.href = buatUrlDetailOrder(idLama);
+      }
+
+      // Link order baru bila sudah tersedia
+      if (idBaru) {
+        newOrderRow.classList.remove("hidden");
+        newIdText.innerText = `#${idBaru}`;
+        newOrderLink.href = buatUrlDetailOrder(idBaru);
+        newOrderBtnText.innerText = `Buka Order Baru (#${idBaru})`;
+      }
+
+      if (isMaintQueue || isGagalAntreMaint) {
+        const est = ekstrakEstimasiMaintenance(ketGabungan, waktuAwalCached);
+        box.className = "bg-orange-500/10 border border-orange-500/40 rounded-2xl p-3.5 space-y-2.5";
+        ikonWrap.className = "w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center flex-shrink-0 mt-0.5";
+        ikon.className = "fas fa-clock text-orange-300 text-sm";
+        judul.className = "text-xs font-bold text-orange-300 leading-snug";
+        judul.innerText = isGagalAntreMaint
+          ? "Antrean Duplikat Otomatis (00:30 WIB)"
+          : "Jadwal Proses Otomatis Setelah Maintenance";
+        desc.className = "text-[11px] text-orange-100/90 mt-0.5 leading-relaxed";
+        desc.innerHTML = isGagalAntreMaint
+          ? "Transaksi gagal saat jam maintenance (23:30–00:30 WIB) dan masuk antrean pembuatan <b>duplikat order dengan ID baru</b> otomatis pukul <b>00:30 WIB</b>."
+          : "Pembayaran Anda sudah <b>diterima aman</b> pada jam maintenance (23:30–00:30 WIB). Sistem akan otomatis membuat <b>order baru dengan ID Transaksi baru</b> pukul <b>00:30 WIB</b>.";
+
+        schedRow.classList.remove("hidden");
+        estEl.innerText = est.label;
+        mulaiTimerMaintenance(est.targetTs);
+
+        if (isAdminLoggedIn()) {
+          adminActions.classList.remove("hidden");
+          if (adminMaintBox) {
+            adminMaintBox.classList.remove("hidden");
+            adminMaintPill.innerText = "ANTRIAN 00:30";
+            adminMaintPill.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-500/25 text-orange-200 border border-orange-400/40 uppercase";
+            adminMaintNote.innerText = isGagalAntreMaint
+              ? `Terjadwal duplikat otomatis ${est.label}. Pilih "Tembak ID" untuk coba ulang memakai ID ini, "ID Baru" untuk duplikat & jalankan sekarang, atau "Batal Antre" agar tidak diduplikat pukul 00:30 WIB.`
+              : `Terjadwal auto-proses ${est.label}. Pilih "Tembak ID" untuk proses memakai ID ini, "ID Baru" untuk duplikat & alihkan sekarang, atau "Batal Antre" untuk mengubah ke GAGAL.`;
+            if (adminMaintBtnGrid) adminMaintBtnGrid.classList.remove("hidden");
+          }
+        }
+      } else if (isDialihkan) {
+        hentikanTimerMaintenance();
+        const isAutoDupGagal = (st === "GAGAL" && Boolean(idBaru));
+        const isAutoDupText = /duplikat\s+otomatis/i.test(ketGabungan);
+        box.className = "bg-indigo-500/10 border border-indigo-500/40 rounded-2xl p-3.5 space-y-2.5";
+        ikonWrap.className = "w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center flex-shrink-0 mt-0.5";
+        ikon.className = "fas fa-random text-indigo-300 text-sm";
+        judul.className = "text-xs font-bold text-indigo-300 leading-snug";
+        judul.innerText = isAutoDupGagal
+          ? (isAutoDupText ? "Sudah Diduplikat Otomatis ke ID Baru" : "Sudah Diduplikat ke ID Transaksi Baru")
+          : "Order Dialihkan ke ID Transaksi Baru";
+        desc.className = "text-[11px] text-indigo-100/85 mt-0.5 leading-relaxed";
+        if (isAutoDupGagal) {
+          desc.innerText = `Status order lama tetap GAGAL. Transaksi ini sudah diduplikat ke ID baru #${idBaru}. Pantau proses, status, dan SN pada halaman order baru.`;
+        } else {
+          desc.innerText = idBaru
+            ? `Transaksi ini telah diduplikat dan diproses ulang dengan ID baru #${idBaru}. Pantau status dan SN pada halaman order baru.`
+            : "Transaksi ini telah dialihkan ke ID Transaksi baru pasca maintenance.";
+        }
+
+        if (isAdminLoggedIn() && adminMaintBox) {
+          adminMaintBox.classList.remove("hidden");
+          adminMaintPill.innerText = isAutoDupGagal ? "DIDUPLIKAT" : "DIALIHKAN";
+          adminMaintPill.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 uppercase";
+          adminMaintNote.innerText = idBaru
+            ? (isAutoDupGagal
+              ? `Order lama tetap GAGAL dan sudah diduplikat ke #${idBaru}. Gunakan tombol Edit/Cek H2H pada ID baru.`
+              : `Sudah dialihkan ke #${idBaru}. Gunakan tombol Edit/Cek H2H pada ID baru.`)
+            : "Order sudah ditandai DIALIHKAN.";
+          if (adminMaintBtnGrid) adminMaintBtnGrid.classList.add("hidden");
+        }
+      } else if (st === "GAGAL" && isDibatalkan) {
+        hentikanTimerMaintenance();
+        box.className = "bg-red-500/10 border border-red-500/35 rounded-2xl p-3.5 space-y-2.5";
+        ikonWrap.className = "w-8 h-8 rounded-xl bg-red-500/20 border border-red-500/35 flex items-center justify-center flex-shrink-0 mt-0.5";
+        ikon.className = "fas fa-ban text-red-300 text-sm";
+        judul.className = "text-xs font-bold text-red-300 leading-snug";
+        judul.innerText = "Antrean Maintenance Dibatalkan Admin";
+        desc.className = "text-[11px] text-red-100/85 mt-0.5 leading-relaxed";
+        desc.innerText = "Order ini tidak akan diduplikat otomatis pukul 00:30 WIB. Hubungi admin bila membutuhkan bantuan atau pengembalian dana.";
+
+        if (isAdminLoggedIn() && adminMaintBox) {
+          adminMaintBox.classList.remove("hidden");
+          adminMaintPill.innerText = "DIBATALKAN";
+          adminMaintPill.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/25 text-red-200 border border-red-400/40 uppercase";
+          adminMaintNote.innerText = "Antrean duplikat 00:30 WIB sudah dibatalkan. Jika ingin tetap menjalankan ulang, klik Tembak Server atau Duplikat.";
+          if (adminMaintBtnGrid) adminMaintBtnGrid.classList.add("hidden");
+        }
+      } else if (idLama) {
+        hentikanTimerMaintenance();
+        box.className = "bg-blue-500/10 border border-blue-500/30 rounded-2xl p-3.5 space-y-2.5";
+        ikonWrap.className = "w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center flex-shrink-0 mt-0.5";
+        ikon.className = "fas fa-code-branch text-blue-300 text-sm";
+        judul.className = "text-xs font-bold text-blue-300 leading-snug";
+        judul.innerText = "Order Hasil Duplikat / Pasca Maintenance";
+        desc.className = "text-[11px] text-blue-100/85 mt-0.5 leading-relaxed";
+        desc.innerText = `Pesanan ini merupakan lanjutan otomatis/manual dari transaksi #${idLama}.`;
+      }
+    }
+
+    // ==========================================
+    // INFO DUAL GATEWAY & NOMINAL UNIK
+    // ==========================================
     function terapkanInfoPembayaran(payload) {
       if (!payload || typeof payload !== "object") return;
 
@@ -882,15 +1429,10 @@
         ? bacaAngkaValid(payload.unique_code)
         : bacaAngkaValid(payload.kode_unik);
 
-      if (!isNaN(rawAmountPayable) && rawAmountPayable >= 0) {
-        totalBayarAngka = rawAmountPayable;
-      } else if (!isNaN(rawTotalUnik) && rawTotalUnik >= 0) {
-        totalBayarAngka = rawTotalUnik;
-      } else if (!isNaN(rawTotalBayar) && rawTotalBayar >= 0) {
-        totalBayarAngka = rawTotalBayar;
-      } else if (!isNaN(rawAmount) && rawAmount >= 0) {
-        totalBayarAngka = rawAmount;
-      }
+      if (!isNaN(rawAmountPayable) && rawAmountPayable >= 0) totalBayarAngka = rawAmountPayable;
+      else if (!isNaN(rawTotalUnik) && rawTotalUnik >= 0) totalBayarAngka = rawTotalUnik;
+      else if (!isNaN(rawTotalBayar) && rawTotalBayar >= 0) totalBayarAngka = rawTotalBayar;
+      else if (!isNaN(rawAmount) && rawAmount >= 0) totalBayarAngka = rawAmount;
 
       if (!isNaN(rawBaseExplicit) && rawBaseExplicit > 0) {
         hargaDasarAngka = rawBaseExplicit;
@@ -957,14 +1499,11 @@
       const teksKodeUnik = document.getElementById("teks-kode-unik");
       const noteTepat = document.getElementById("note-nominal-tepat");
 
-      const selisih = (hargaDasarAngka > 0 && totalBayarAngka > 0)
-        ? (totalBayarAngka - hargaDasarAngka)
-        : 0;
+      const selisih = (hargaDasarAngka > 0 && totalBayarAngka > 0) ? (totalBayarAngka - hargaDasarAngka) : 0;
       const adaUnik = totalBayarAngka > 0 && (kodeUnikAngka > 0 || selisih !== 0);
 
       if (adaUnik) {
         boxUnik.classList.remove("hidden");
-
         if (selisih < 0) {
           const pot = Math.abs(selisih);
           rowHargaAwal.classList.remove("hidden");
@@ -985,11 +1524,8 @@
           teksKodeUnik.className = "font-mono font-bold text-emerald-400";
         }
 
-        if (statusSaatIni === "MENUNGGU PEMBAYARAN") {
-          noteTepat.classList.remove("hidden");
-        } else {
-          noteTepat.classList.add("hidden");
-        }
+        if (statusSaatIni === "MENUNGGU PEMBAYARAN") noteTepat.classList.remove("hidden");
+        else noteTepat.classList.add("hidden");
       } else {
         boxUnik.classList.add("hidden");
       }
@@ -1017,7 +1553,8 @@
       }
     }
 
-    // EKSTRAK SN BERSIH (MENDUKUNG 1 BARIS MAUPUN MULTILINE SEPERTI CEK KUOTA) TANPA SALDO / LOG SERVER
+    // EKSTRAK SN BERSIH (MENDUKUNG 1 BARIS MAUPUN MULTILINE) TANPA SALDO / LOG SERVER
+    // Catatan: pembersihan Saldo berhenti di "|" agar info antrean 00:30 WIB & ID Baru tetap utuh.
     function ekstrakSnBersih(snCol, ketCol, statusTrx) {
       const snLangsung = (snCol || "").toString().replace(/\r\n/g, "\n").trim();
       const ketRaw = (ketCol || "").toString().replace(/\r\n/g, "\n").trim();
@@ -1037,11 +1574,14 @@
       }
 
       if (statusTrx === "GAGAL") {
-        let bersihGagal = ketRaw
+        const bersihGagal = ketRaw
           .replace(/T#\d+\s*/gi, "")
           .replace(/R#[A-Z0-9]+\s*/gi, "")
-          .replace(/\.?\s*Saldo\s*[^@\n\r]*/gi, "")
+          .replace(/\.?\s*Saldo\s*[^@\n\r|]*/gi, "")
           .replace(/@\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*\d{1,2}:\d{2}(?::\d{2})?/g, "")
+          .replace(/\s*\|\s*\|\s*/g, " | ")
+          .replace(/\s{2,}/g, " ")
+          .replace(/^[.,:;\-|\s]+|[.,:;\-|\s]+$/g, "")
           .trim();
         return { teks: bersihGagal, isSn: false };
       }
@@ -1079,6 +1619,11 @@
 
     // 1. RENDER LANGSUNG SEMUA ELEMEN HALAMAN & PANEL ADMIN (0ms)
     function renderUIUtamaLangsung() {
+      updateBannerMaintenanceHarian();
+      if (!maintBannerInterval) {
+        maintBannerInterval = setInterval(updateBannerMaintenanceHarian, 10000);
+      }
+
       nomorTujuan = normalisasiNomorTujuan(nomorTujuan, detailAdminData.kode_produk || kodeProduk, providerNama) || "-";
       document.getElementById("header-id-trx").innerText = `#${idTrx || "-"}`;
       document.getElementById("det-id-trx").innerText = idTrx || "-";
@@ -1099,7 +1644,9 @@
         document.getElementById("admin-kode-produk-badge").innerText = detailAdminData.kode_produk || kodeProduk || "-";
         const jualInit = detailAdminData.harga > 0 ? detailAdminData.harga : hargaDasarAngka;
         const modalInit = detailAdminData.modal || 0;
-        const labaInit = detailAdminData.laba !== null ? detailAdminData.laba : (modalInit > 0 ? jualInit - modalInit : 0);
+        const labaInit = detailAdminData.laba !== null
+          ? detailAdminData.laba
+          : ((statusAwalTerdeteksi === "SUKSES" && modalInit > 0) ? (jualInit - modalInit) : 0);
         document.getElementById("admin-val-jual").innerText = formatRupiahNominal(jualInit);
         document.getElementById("admin-val-modal").innerText = formatRupiahNominal(modalInit);
         document.getElementById("admin-val-laba").innerText = formatRupiahNominal(labaInit);
@@ -1111,8 +1658,14 @@
     }
 
     function updateBannerStatus(stRaw, snCol, ketCol) {
-      let st = normalisasiStatus(stRaw) || "MEMUAT";
+      const st = normalisasiStatus(stRaw) || "MEMUAT";
       statusSaatIni = st;
+      if (snCol !== undefined && snCol !== null && snCol.toString().trim() !== "") {
+        snPubTerakhir = snCol.toString().trim();
+      }
+      if (ketCol !== undefined && ketCol !== null) {
+        ketPubTerakhir = ketCol.toString();
+      }
 
       const banner = document.getElementById("banner-status");
       const ikonWrap = document.getElementById("banner-ikon-wrap");
@@ -1139,7 +1692,9 @@
         badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30";
         badge.innerText = "MENUNGGU PEMBAYARAN";
         judul.innerText = "Selesaikan Pembayaran QRIS";
-        sub.innerText = "Scan kode QRIS di bawah sebelum batas waktu berakhir.";
+        sub.innerText = getStatusJamMaintenanceWib().active
+          ? "Scan QRIS sekarang; bila lunas di jam maintenance (23:30–00:30 WIB), order tetap dicoba 1x dan jika gagal maintenance otomatis diduplikat pukul 00:30 WIB."
+          : "Scan kode QRIS di bawah sebelum batas waktu berakhir.";
         if (totalBayarAngka > 0) {
           sectionQris.classList.remove("hidden");
           mulaiTimerBayar();
@@ -1153,8 +1708,31 @@
         badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30";
         badge.innerText = "PROSES";
         judul.innerText = "Transaksi Sedang Diproses";
-        sub.innerText = "Pembayaran diterima! Sistem sedang mengisi ke nomor tujuan.";
+        sub.innerText = getStatusJamMaintenanceWib().active
+          ? "Pembayaran diterima! Order tetap dicoba 1x; jika gagal karena maintenance akan diduplikat otomatis pukul 00:30 WIB."
+          : "Pembayaran diterima! Sistem sedang mengisi ke nomor tujuan.";
         sectionQris.classList.add("hidden");
+        hentikanTimer();
+      } else if (isStatusMaintenance(st)) {
+        banner.className = "bg-orange-500/10 border border-orange-500/40 rounded-2xl p-3.5 flex items-center gap-3.5";
+        ikonWrap.className = "w-11 h-11 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center flex-shrink-0";
+        ikon.className = "fas fa-tools text-orange-300 text-lg";
+        badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/20 text-orange-200 border border-orange-400/40";
+        badge.innerText = MAINTENANCE_STATUS_TEXT;
+        judul.innerText = "Pembayaran Diterima (Antrean Maintenance)";
+        sub.innerText = "Menunggu auto-proses dengan ID Transaksi baru pukul 00:30 WIB.";
+        sectionQris.classList.add("hidden");
+        hentikanTimer();
+      } else if (st === MAINTENANCE_REPLACED_STATUS_TEXT) {
+        banner.className = "bg-indigo-500/10 border border-indigo-500/40 rounded-2xl p-3.5 flex items-center gap-3.5";
+        ikonWrap.className = "w-11 h-11 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center flex-shrink-0";
+        ikon.className = "fas fa-random text-indigo-300 text-lg";
+        badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/40";
+        badge.innerText = MAINTENANCE_REPLACED_STATUS_TEXT;
+        judul.innerText = "Dialihkan ke ID Transaksi Baru";
+        sub.innerText = "Silakan klik tombol order baru di bawah untuk memantau status & SN.";
+        sectionQris.classList.add("hidden");
+        hentikanPolling();
         hentikanTimer();
       } else if (st === "SUKSES") {
         banner.className = "bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
@@ -1168,19 +1746,36 @@
         hentikanPolling();
         hentikanTimer();
       } else if (st === "GAGAL") {
+        const ketGab = getKetGabunganMaint(ketCol);
+        const idBaruCek = ekstrakIdBaru(ketGab, idTrx);
+        const isDibatalkan = maintMetaServer.cancelled ||
+          /dibatalkan\s+(?:manual\s+)?(?:oleh\s+)?admin|batal\s+antre/i.test(ketGab);
+        const isAntre = !isDibatalkan && !idBaruCek && (
+          maintMetaServer.queued ||
+          /(antre(?:an)?\s*maintenance|00:30|duplikat\s*otomatis|retry\s*otomatis|pasca\s*maintenance|jam\s*maintenance)/i.test(ketGab)
+        );
         banner.className = "bg-red-500/10 border border-red-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
         ikonWrap.className = "w-11 h-11 rounded-full bg-red-500/20 border border-red-500/30 flex items-center justify-center flex-shrink-0";
         ikon.className = "fas fa-times-circle text-red-400 text-xl";
         badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30";
         badge.innerText = "GAGAL";
-        judul.innerText = "Transaksi Gagal / Kadaluarsa";
-        sub.innerText = "Silakan buat pesanan baru atau hubungi admin.";
+        if (idBaruCek) {
+          judul.innerText = `Gagal (Sudah Diduplikat ke #${idBaruCek})`;
+          sub.innerText = `Order asli tetap GAGAL. Pantau proses & SN pada order baru #${idBaruCek} di bawah.`;
+        } else if (isAntre) {
+          judul.innerText = "Gagal (Masuk Antrean 00:30 WIB)";
+          sub.innerText = "Akan dibuatkan duplikat order baru otomatis pukul 00:30 WIB.";
+        } else {
+          judul.innerText = "Transaksi Gagal / Kadaluarsa";
+          sub.innerText = "Silakan buat pesanan baru atau hubungi admin.";
+        }
         sectionQris.classList.add("hidden");
         hentikanPolling();
         hentikanTimer();
       }
 
       renderInfoPembayaran();
+      renderInfoMaintenance(st, ketCol);
 
       if (isAdminLoggedIn() && ketCol && ketCol.toString().trim() !== "") {
         document.getElementById("admin-raw-log-box").classList.remove("hidden");
@@ -1188,6 +1783,14 @@
       }
 
       tampilkanKotakSn(snCol, ketCol, st);
+
+      // Atur interval polling dinamis (15s saat antre maintenance agar hemat kuota GAS)
+      if (!isStatusTerminal(st) && pollingInterval) {
+        const desiredDelay = isStatusMaintenance(st) ? 15000 : 4000;
+        if (desiredDelay !== pollingDelayAktif) {
+          mulaiPollingStatus(desiredDelay);
+        }
+      }
     }
 
     // 2. KONTROL TAMPILAN KOTAK QRIS
@@ -1248,11 +1851,8 @@
       if (invoiceStr) invoiceAktif = invoiceStr.toString().trim();
 
       if (!qrisStringAktif && !qrImageAktif) {
-        if (paymentUrlAktif) {
-          setQrisBoxGatewayOnly(paymentUrlAktif);
-        } else {
-          setQrisBoxError("Kode QRIS belum tersedia.");
-        }
+        if (paymentUrlAktif) setQrisBoxGatewayOnly(paymentUrlAktif);
+        else setQrisBoxError("Kode QRIS belum tersedia.");
         return;
       }
 
@@ -1303,9 +1903,7 @@
       const pendingRaw = sessionStorage.getItem(`deka_pending_order_${idTrx}`);
       if (pendingRaw || isNewOrderFlag) {
         let pendingData = null;
-        try {
-          pendingData = pendingRaw ? JSON.parse(pendingRaw) : null;
-        } catch (e) {}
+        try { pendingData = pendingRaw ? JSON.parse(pendingRaw) : null; } catch (e) {}
 
         const kProd = pendingData ? pendingData.kode_produk : kodeProduk;
         const nProd = pendingData ? pendingData.nama_produk : namaProduk;
@@ -1318,9 +1916,7 @@
           perbaruiLinkWaBantuan();
         }
 
-        const rawNoWa = (pendingData && pendingData.no_wa !== undefined)
-          ? pendingData.no_wa
-          : noWaPembeli;
+        const rawNoWa = (pendingData && pendingData.no_wa !== undefined) ? pendingData.no_wa : noWaPembeli;
         const noWaKirim = normalisasiNoWa62(rawNoWa);
         if (noWaKirim) {
           noWaPembeli = noWaKirim;
@@ -1330,9 +1926,7 @@
         const waQuery = noWaKirim ? `&no_wa=${encodeURIComponent(noWaKirim)}` : "";
 
         const tot = pendingData ? pendingData.total_bayar : totalBayarAngka;
-        const rawDiskon = (pendingData && pendingData.diskon !== undefined)
-          ? pendingData.diskon
-          : diskonParam;
+        const rawDiskon = (pendingData && pendingData.diskon !== undefined) ? pendingData.diskon : diskonParam;
         const isDiskon = String(rawDiskon || "").trim().toLowerCase() === "ya";
         const diskonQuery = isDiskon ? "&diskon=ya" : "";
 
@@ -1362,13 +1956,9 @@
               const invStr = resJson.invoice || resJson.reference || resJson.ref_id || "";
               const expStr = resJson.expired_at || resJson.expires_at || "";
 
-              if (qrStr || qrImg) {
-                tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
-              } else if (paymentUrlAktif) {
-                setQrisBoxGatewayOnly(paymentUrlAktif);
-              } else {
-                setQrisBoxError("Kode QRIS belum tersedia.");
-              }
+              if (qrStr || qrImg) tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
+              else if (paymentUrlAktif) setQrisBoxGatewayOnly(paymentUrlAktif);
+              else setQrisBoxError("Kode QRIS belum tersedia.");
             } else {
               if (resJson) terapkanInfoPembayaran(resJson);
               setQrisBoxError((resJson && resJson.message) ? resJson.message : "Gagal membuat tagihan QRIS.");
@@ -1382,20 +1972,18 @@
         })();
 
         await sedangCreateOrderPromise;
-        mulaiPollingStatus();
+        mulaiPollingStatus(isStatusMaintenance(statusSaatIni) ? 15000 : 4000);
       } else {
-        // Hanya tampilkan kotak loading QRIS jika memang terdeteksi MENUNGGU PEMBAYARAN
         if (statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
           setQrisBoxLoading();
         }
 
-        // Ambil status & detail admin secara paralel agar lebih cepat
         const tasks = [cekStatusSekarang(false)];
         if (isAdminLoggedIn()) tasks.push(muatDetailAdmin());
         await Promise.allSettled(tasks);
 
         if (!isStatusTerminal(statusSaatIni)) {
-          mulaiPollingStatus();
+          mulaiPollingStatus(isStatusMaintenance(statusSaatIni) ? 15000 : 4000);
         }
       }
     }
@@ -1408,9 +1996,7 @@
     async function cekStatusSekarang(isManualClick) {
       if (!idTrx) return;
       const ikonRef = document.getElementById("ikon-refresh-bayar");
-      if (isManualClick && ikonRef) {
-        ikonRef.classList.add("fa-spin");
-      }
+      if (isManualClick && ikonRef) ikonRef.classList.add("fa-spin");
 
       try {
         const resp = await fetch(`${webAppUrl}?action=getProducts&sub_action=cekStatus&id_trx=${encodeURIComponent(idTrx)}`);
@@ -1418,12 +2004,10 @@
 
         if (data && data.status && data.status !== "NOT_FOUND") {
           terapkanInfoPembayaran(data);
+          terapkanMetaMaintenance(data);
 
-          if (data.kode_produk && !kodeProduk) {
-            kodeProduk = data.kode_produk.toString().trim();
-          }
+          if (data.kode_produk && !kodeProduk) kodeProduk = data.kode_produk.toString().trim();
 
-          // Perbarui nama produk dari server (penting untuk tautan singkat bayar.html?id_trx=XXXX dari WA)
           const produkDariServer = (data.produk || data.nama_produk || "").toString().trim();
           if (produkDariServer && produkDariServer !== "-") {
             namaProduk = produkDariServer;
@@ -1436,6 +2020,7 @@
             providerNama = data.provider.toString().trim();
             document.getElementById("det-provider").innerText = providerNama;
           }
+
           const noDariServer = data.nomor || data.no_hp || "";
           if (noDariServer && noDariServer !== "-") {
             const noNormServer = normalisasiNomorTujuan(noDariServer, kodeProduk, providerNama);
@@ -1448,6 +2033,7 @@
           }
 
           if (data.tanggal) {
+            waktuAwalCached = data.tanggal.toString().trim();
             const tglFmt = formatWaktuStruk(data.tanggal);
             if (tglFmt) document.getElementById("det-waktu-trx").innerText = tglFmt + " WIB";
           }
@@ -1463,13 +2049,9 @@
               const invStr = data.invoice || data.reference || data.ref_id || "";
               const expStr = data.expired_at || data.expires_at || "";
 
-              if (qrStr || qrImg) {
-                tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
-              } else if (paymentUrlAktif) {
-                setQrisBoxGatewayOnly(paymentUrlAktif);
-              } else {
-                setQrisBoxError("QRIS tidak tersedia untuk transaksi ini.");
-              }
+              if (qrStr || qrImg) tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
+              else if (paymentUrlAktif) setQrisBoxGatewayOnly(paymentUrlAktif);
+              else setQrisBoxError("QRIS tidak tersedia untuk transaksi ini.");
             }
           }
         } else if (data && data.status === "NOT_FOUND" && statusSaatIni === "MEMUAT") {
@@ -1485,7 +2067,9 @@
       }
     }
 
-    function mulaiPollingStatus() {
+    function mulaiPollingStatus(delayMs) {
+      const intervalMs = Math.max(4000, Number(delayMs) || 4000);
+      pollingDelayAktif = intervalMs;
       if (pollingInterval) clearInterval(pollingInterval);
       pollingInterval = setInterval(() => {
         if (isStatusTerminal(statusSaatIni)) {
@@ -1493,7 +2077,7 @@
           return;
         }
         cekStatusSekarang(false);
-      }, 4000);
+      }, intervalMs);
     }
 
     function hentikanPolling() {
@@ -1503,7 +2087,7 @@
       }
     }
 
-    // 4. TIMER HITUNG MUNDUR 15 MENIT
+    // 4. TIMER HITUNG MUNDUR 15 MENIT QRIS
     function updateTeksTimer() {
       const sisaMs = expiredTimestamp - Date.now();
       const el = document.getElementById("timer-bayar");
@@ -1515,8 +2099,8 @@
         return;
       }
       const totalDetik = Math.floor(sisaMs / 1000);
-      const menit = Math.floor(totalDetik / 60).toString().padStart(2, "0");
-      const detik = (totalDetik % 60).toString().padStart(2, "0");
+      const menit = pad2(Math.floor(totalDetik / 60));
+      const detik = pad2(totalDetik % 60);
       el.innerText = `${menit}:${detik}`;
     }
 
@@ -1578,22 +2162,16 @@
           link.click();
         } catch (err) {
           const fallbackUrl = qrImageAktif || paymentUrlAktif;
-          if (fallbackUrl) {
-            window.open(fallbackUrl, "_blank", "noopener,noreferrer");
-          } else {
-            alert("Gambar QRIS tidak bisa diekspor langsung. Silakan screenshot layar ini.");
-          }
+          if (fallbackUrl) window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+          else alert("Gambar QRIS tidak bisa diekspor langsung. Silakan screenshot layar ini.");
         }
       };
 
-      if (canvas) {
-        drawAndDownload(canvas);
-      } else if (img && img.src) {
-        drawAndDownload(img);
-      }
+      if (canvas) drawAndDownload(canvas);
+      else if (img && img.src) drawAndDownload(img);
     }
 
-    // 6. FITUR PANEL KONTROL ADMIN DI HALAMAN BAYAR
+    // 6. FITUR PANEL KONTROL ADMIN & KONTROL MAINTENANCE DI HALAMAN BAYAR
     async function muatDetailAdmin() {
       if (!isAdminLoggedIn() || !idTrx) return;
       try {
@@ -1613,9 +2191,9 @@
         }
         if (resJson && resJson.success && resJson.data) {
           detailAdminData = resJson.data;
-          if (detailAdminData.kode_produk && !kodeProduk) {
-            kodeProduk = detailAdminData.kode_produk;
-          }
+          terapkanMetaMaintenance(detailAdminData);
+
+          if (detailAdminData.kode_produk && !kodeProduk) kodeProduk = detailAdminData.kode_produk;
           const gwAdmin = normalisasiGateway(detailAdminData.payment_gateway || detailAdminData.gateway || "", paymentUrlAktif);
           if (gwAdmin) paymentGatewayAktif = gwAdmin;
 
@@ -1624,12 +2202,8 @@
           }
 
           const waDariAdmin = normalisasiNoWa62(detailAdminData.no_wa || detailAdminData.noWa || detailAdminData.wa_pembeli || "");
-          if (waDariAdmin) {
-            noWaPembeli = waDariAdmin;
-            detailAdminData.no_wa = waDariAdmin;
-          } else {
-            detailAdminData.no_wa = "";
-          }
+          noWaPembeli = waDariAdmin || "";
+          detailAdminData.no_wa = waDariAdmin || "";
 
           document.getElementById("admin-kode-produk-badge").innerText = detailAdminData.kode_produk || kodeProduk || "-";
           document.getElementById("admin-val-jual").innerText = formatRupiahNominal(detailAdminData.harga);
@@ -1650,6 +2224,12 @@
             nomorTujuan = noNormAdmin;
             document.getElementById("det-nomor").innerText = nomorTujuan;
           }
+          if (detailAdminData.tanggal && !waktuAwalCached) {
+            waktuAwalCached = detailAdminData.tanggal.toString().trim();
+            const tglFmt = formatWaktuStruk(waktuAwalCached);
+            if (tglFmt) document.getElementById("det-waktu-trx").innerText = tglFmt + " WIB";
+          }
+
           perbaruiLinkWaBantuan();
           renderInfoWaAdmin();
 
@@ -1659,13 +2239,205 @@
 
             const stAdmin = normalisasiStatus(detailAdminData.status || statusSaatIni);
             const boxSn = document.getElementById("box-keterangan-sn");
-            if (isStatusTerminal(stAdmin) && boxSn && boxSn.classList.contains("hidden")) {
-              tampilkanKotakSn(detailAdminData.sn || "", detailAdminData.keterangan, stAdmin);
+            if (isStatusTerminal(stAdmin) && stAdmin !== MAINTENANCE_REPLACED_STATUS_TEXT && boxSn && boxSn.classList.contains("hidden")) {
+              tampilkanKotakSn(detailAdminData.sn || snPubTerakhir || "", detailAdminData.keterangan, stAdmin);
             }
           }
+
           renderInfoPembayaran();
+          const stSync = normalisasiStatus(detailAdminData.status || statusSaatIni);
+          if (stSync === "GAGAL") {
+            updateBannerStatus(stSync, detailAdminData.sn || snPubTerakhir, ketPubTerakhir || detailAdminData.keterangan || "");
+          } else {
+            renderInfoMaintenance(statusSaatIni, ketPubTerakhir || detailAdminData.keterangan || "");
+          }
         }
       } catch (e) {}
+    }
+
+    function setBusyMaintButtons(busy) {
+      document.querySelectorAll("#maint-card-admin-actions button, #admin-maint-btn-grid button").forEach(el => {
+        el.disabled = Boolean(busy);
+      });
+    }
+
+    async function adminJalankanMaintenanceIdIni() {
+      if (!isAdminLoggedIn()) return;
+      const peringatanJam = getStatusJamMaintenanceWib().active
+        ? "\n\nCatatan: Saat ini MASIH jam maintenance (23:30–00:30 WIB)."
+        : "";
+      if (!confirm(`Jalankan transaksi #${idTrx} SEKARANG memakai ID ini (tembak ke server OKEConnect)?${peringatanJam}`)) return;
+
+      const btn = document.getElementById("btn-maint-card-jalankan-id");
+      const oldHtml = btn ? btn.innerHTML : "";
+      setBusyMaintButtons(true);
+      if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Proses...</span>';
+
+      try {
+        if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
+
+        const resp = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminUpdateTrx",
+            token: getAdminToken(),
+            id_trx: idTrx,
+            status: "PROSES",
+            tembak_ulang: true
+          })
+        });
+        const resJson = await resp.json();
+        if (resJson && resJson.auth_error) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
+        }
+        if (resJson && resJson.success) {
+          maintMetaServer.queued = false;
+          localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
+          updateBannerStatus("PROSES", "", detailAdminData.keterangan || ketPubTerakhir);
+          syncStatusParamInUrl("PROSES");
+          mulaiPollingStatus(4000);
+          alert(resJson.message || `Transaksi #${idTrx} berhasil ditembak ke server!`);
+          muatDetailAdmin();
+          cekStatusSekarang(false);
+        } else {
+          alert("Gagal: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
+        }
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      } finally {
+        setBusyMaintButtons(false);
+        if (btn) btn.innerHTML = oldHtml;
+      }
+    }
+
+    async function adminDuplikatDanAlihkanMaintenance() {
+      if (!isAdminLoggedIn()) return;
+      const peringatanJam = getStatusJamMaintenanceWib().active
+        ? "\n\nCatatan: Saat ini MASIH jam maintenance (23:30–00:30 WIB)."
+        : "";
+      if (!confirm(`Buat duplikat #${idTrx} dengan ID Transaksi BARU, langsung PROSES (tembak server), dan ubah #${idTrx} menjadi DIALIHKAN?${peringatanJam}`)) return;
+
+      const btn = document.getElementById("btn-maint-card-duplikat-jalan");
+      const oldHtml = btn ? btn.innerHTML : "";
+      setBusyMaintButtons(true);
+      if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Proses...</span>';
+
+      try {
+        if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
+
+        // 1. Buat ID Baru & langsung tembak PROSES
+        const respDup = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminDuplikatTrx",
+            token: getAdminToken(),
+            id_trx: idTrx,
+            langsung_proses: true
+          })
+        });
+        const resDup = await respDup.json();
+        if (resDup && resDup.auth_error) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
+        }
+        if (!resDup || !resDup.success || !resDup.new_id) {
+          alert("Gagal membuat order baru: " + ((resDup && resDup.message) || "Terjadi kesalahan."));
+          return;
+        }
+
+        const newId = resDup.new_id.toString().trim().toUpperCase();
+        const ketAsli = (detailAdminData.keterangan || ketPubTerakhir || "").toString().trim();
+        const ketDialihkan = (ketAsli ? ketAsli + " | " : "") + `Dialihkan manual admin ke ID Baru: #${newId} (${formatWaktuSekarangWib()})`;
+
+        // 2. Tandai baris lama sebagai DIALIHKAN agar tidak ikut terproses ulang pukul 00:30 WIB
+        const respOld = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminUpdateTrx",
+            token: getAdminToken(),
+            id_trx: idTrx,
+            status: MAINTENANCE_REPLACED_STATUS_TEXT,
+            keterangan: ketDialihkan
+          })
+        });
+        const resOld = await respOld.json();
+        localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
+
+        maintMetaServer.queued = false;
+        maintMetaServer.new_id = newId;
+        detailAdminData.keterangan = ketDialihkan;
+        updateBannerStatus(MAINTENANCE_REPLACED_STATUS_TEXT, "", ketDialihkan);
+        syncStatusParamInUrl(MAINTENANCE_REPLACED_STATUS_TEXT);
+
+        if (!resOld || !resOld.success) {
+          alert(`Order baru #${newId} sudah dibuat & diproses, tetapi status #${idTrx} gagal diubah ke DIALIHKAN otomatis. Ubah manual melalui tombol Edit.`);
+        } else if (confirm(`Order baru #${newId} berhasil dibuat & dijalankan!\nOrder lama #${idTrx} sudah ditandai DIALIHKAN.\n\nBuka halaman order baru #${newId} sekarang?`)) {
+          window.location.href = buatUrlDetailOrder(newId);
+          return;
+        }
+        muatDetailAdmin();
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      } finally {
+        setBusyMaintButtons(false);
+        if (btn) btn.innerHTML = oldHtml;
+      }
+    }
+
+    async function adminBatalkanAntreanMaintenance() {
+      if (!isAdminLoggedIn()) return;
+      if (!confirm(`Batalkan antrean duplikat otomatis 00:30 WIB untuk #${idTrx}?\nStatus dipastikan GAGAL sehingga TIDAK diduplikat otomatis pukul 00:30 WIB.`)) return;
+
+      const btn = document.getElementById("btn-maint-card-batal");
+      const oldHtml = btn ? btn.innerHTML : "";
+      setBusyMaintButtons(true);
+      if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Membatalkan...</span>';
+
+      try {
+        if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
+
+        const ketAsli = (detailAdminData.keterangan || ketPubTerakhir || "").toString().trim();
+        const ketBatal = (ketAsli ? ketAsli + " | " : "") + `Antrean maintenance dibatalkan manual oleh admin (${formatWaktuSekarangWib()})`;
+
+        const resp = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminUpdateTrx",
+            token: getAdminToken(),
+            id_trx: idTrx,
+            status: "GAGAL",
+            keterangan: ketBatal,
+            batal_antre_maintenance: true
+          })
+        });
+        const resJson = await resp.json();
+        if (resJson && resJson.auth_error) {
+          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+          return;
+        }
+        if (resJson && resJson.success) {
+          localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
+          maintMetaServer.queued = false;
+          maintMetaServer.cancelled = true;
+          detailAdminData.keterangan = ketBatal;
+          updateBannerStatus("GAGAL", "", ketBatal);
+          syncStatusParamInUrl("GAGAL");
+          alert(`Antrean maintenance #${idTrx} berhasil dibatalkan (tidak akan diduplikat pukul 00:30 WIB).`);
+          muatDetailAdmin();
+        } else {
+          alert("Gagal membatalkan: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
+        }
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      } finally {
+        setBusyMaintButtons(false);
+        if (btn) btn.innerHTML = oldHtml;
+      }
     }
 
     async function adminTembakProsesLangsung() {
@@ -1676,9 +2448,7 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Menembak ke Server...</span>';
 
       try {
-        if (sedangCreateOrderPromise) {
-          await sedangCreateOrderPromise;
-        }
+        if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
 
         const resp = await fetch(webAppUrl, {
           method: "POST",
@@ -1687,7 +2457,8 @@
             action: "adminUpdateTrx",
             token: getAdminToken(),
             id_trx: idTrx,
-            status: "PROSES"
+            status: "PROSES",
+            tembak_ulang: isTrxAntreMaintenanceSekarang(statusSaatIni, ketPubTerakhir || detailAdminData.keterangan)
           })
         });
         const resJson = await resp.json();
@@ -1696,9 +2467,10 @@
           return;
         }
         if (resJson && resJson.success) {
+          maintMetaServer.queued = false;
           updateBannerStatus("PROSES", "", "");
           syncStatusParamInUrl("PROSES");
-          mulaiPollingStatus();
+          mulaiPollingStatus(4000);
           alert(resJson.message || "Berhasil ditembak ke server (PROSES)!");
           muatDetailAdmin();
         } else {
@@ -1722,9 +2494,18 @@
       document.getElementById("edit-bayar-wa").value = formatNoWaTampil(detailAdminData.no_wa || noWaPembeli);
       document.getElementById("edit-bayar-modal").value = Number(detailAdminData.modal) || 0;
       document.getElementById("edit-bayar-jual").value = Number(detailAdminData.harga) || hargaDasarAngka || totalBayarAngka;
+
+      const sel = document.getElementById("edit-bayar-status");
       const stSelect = (statusSaatIni && statusSaatIni !== "MEMUAT") ? statusSaatIni : "MENUNGGU PEMBAYARAN";
-      document.getElementById("edit-bayar-status").value = stSelect;
-      document.getElementById("edit-bayar-keterangan").value = detailAdminData.keterangan || "";
+      if (!Array.from(sel.options).some(opt => opt.value === stSelect)) {
+        const optExtra = document.createElement("option");
+        optExtra.value = stSelect;
+        optExtra.textContent = stSelect;
+        sel.appendChild(optExtra);
+      }
+      sel.value = stSelect;
+
+      document.getElementById("edit-bayar-keterangan").value = detailAdminData.keterangan || ketPubTerakhir || "";
 
       document.getElementById("modal-edit-bayar").classList.remove("hidden");
       document.getElementById("modal-edit-bayar").classList.add("flex");
@@ -1762,6 +2543,8 @@
         const jualBaru = Number(document.getElementById("edit-bayar-jual").value) || 0;
         const statusBaru = document.getElementById("edit-bayar-status").value;
         const ketBaru = document.getElementById("edit-bayar-keterangan").value;
+        const isAntreSebelum = isTrxAntreMaintenanceSekarang(statusSaatIni, ketPubTerakhir || detailAdminData.keterangan);
+        const isBatalDiKet = /dibatalkan\s+(?:manual\s+)?(?:oleh\s+)?admin|batal\s+antre/i.test(ketBaru);
 
         const resp = await fetch(webAppUrl, {
           method: "POST",
@@ -1775,7 +2558,9 @@
             modal: modalBaru,
             harga_jual: jualBaru,
             status: statusBaru,
-            keterangan: ketBaru
+            keterangan: ketBaru,
+            tembak_ulang: (statusBaru === "PROSES" && isAntreSebelum),
+            batal_antre_maintenance: isBatalDiKet
           })
         });
         const resJson = await resp.json();
@@ -1790,18 +2575,25 @@
           detailAdminData.no_wa = waBaru62;
           detailAdminData.harga = jualBaru;
           detailAdminData.modal = modalBaru;
-          detailAdminData.laba = jualBaru - modalBaru;
+          detailAdminData.laba = (statusBaru === "SUKSES") ? (jualBaru - modalBaru) : 0;
           detailAdminData.keterangan = ketBaru;
+          if (statusBaru !== statusSaatIni || isBatalDiKet) {
+            maintMetaServer.queued = false;
+            if (isBatalDiKet) maintMetaServer.cancelled = true;
+          }
           hargaDasarAngka = jualBaru;
           totalBayarAngka = jualBaru;
           kodeUnikAngka = 0;
           document.getElementById("det-nomor").innerText = nomorTujuan;
+          document.getElementById("admin-val-laba").innerText = formatRupiahNominal(detailAdminData.laba);
           perbaruiLinkWaBantuan();
           renderInfoWaAdmin();
           renderInfoPembayaran();
           updateBannerStatus(statusBaru, "", ketBaru);
           syncStatusParamInUrl(statusBaru);
-          if (!isStatusTerminal(statusBaru)) mulaiPollingStatus();
+          if (!isStatusTerminal(statusBaru)) {
+            mulaiPollingStatus(isStatusMaintenance(statusBaru) ? 15000 : 4000);
+          }
           localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
           tutupModalEditBayar();
           muatDetailAdmin();
@@ -1961,10 +2753,14 @@
       }
     }
 
+    // Perbarui visibilitas banner bila halaman dipulihkan dari bfcache
+    window.addEventListener("pageshow", function() {
+      updateBannerMaintenanceHarian();
+    });
+
     // Jalankan seketika
     renderUIUtamaLangsung();
     inisialisasiAlurPembayaran();
   </script>
 </body>
 </html>
-
