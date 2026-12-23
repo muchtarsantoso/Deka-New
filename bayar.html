@@ -265,12 +265,12 @@
         </div>
       </div>
 
-      <!-- Kotak Total Pembayaran (Support Nominal Unik KPayment + Badge Gateway) -->
+      <!-- Kotak Total Pembayaran (Support Nominal Unik KPayment + Badge Gateway + ADMIN_MANUAL) -->
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <p class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Pembayaran</p>
+              <p id="label-total-bayar" class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Pembayaran</p>
               <span id="badge-gateway-bayar" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase">INDOAPI</span>
             </div>
             <p id="teks-total-bayar" class="text-xl font-extrabold text-blue-400 mt-0.5">Rp 0</p>
@@ -297,7 +297,7 @@
         </div>
       </div>
 
-      <!-- KOTAK QRIS (Disembunyikan Default Sampai Terbukti MENUNGGU PEMBAYARAN) -->
+      <!-- KOTAK QRIS (Disembunyikan Default Sampai Terbukti MENUNGGU PEMBAYARAN via QRIS) -->
       <div id="section-qris" class="hidden bg-gray-800 border border-gray-700 rounded-2xl p-4 space-y-3.5">
         <div class="bg-red-950/40 border border-red-500/30 rounded-xl py-2 px-3 flex items-center justify-center gap-2 text-xs text-red-300 font-semibold">
           <i class="fas fa-hourglass-half text-red-400"></i>
@@ -550,7 +550,6 @@
       const w = getKomponenWib(ref);
       const active = (w.totalMinutes >= MAINTENANCE_START_MIN || w.totalMinutes < MAINTENANCE_END_MIN);
 
-      // Hitung target 00:30 WIB berikutnya
       let targetDate = ref;
       if (w.totalMinutes >= MAINTENANCE_END_MIN) {
         targetDate = new Date(ref.getTime() + 86400000);
@@ -603,7 +602,7 @@
     }
 
     // ==========================================
-    // NORMALISASI NOMOR HP, WA & STATUS
+    // NORMALISASI NOMOR HP, WA, GATEWAY & STATUS
     // ==========================================
     function isProdukPlnTeks(kodeProdukOpt, providerOpt) {
       const k = (kodeProdukOpt || "").toString().trim().toUpperCase();
@@ -644,12 +643,51 @@
 
     function normalisasiGateway(gwRaw, urlFallback) {
       const s = (gwRaw || "").toString().toUpperCase().trim();
+      if (s === "ADMIN_MANUAL" || s.includes("ADMIN_MANUAL") || s === "MANUAL_ADMIN" || s === "MANUAL") return "ADMIN_MANUAL";
+      if (s === "MAINT_RETRY" || s.includes("MAINT_RETRY")) return "MAINT_RETRY";
+      if (s === "GRATIS" || s === "FREE") return "GRATIS";
       if (s.includes("KPAYMENT") || s.includes("K-PAYMENT") || s.includes("KPLAY")) return "KPAYMENT";
       if (s.includes("INDOAPI") || s.includes("INDO_API")) return "INDOAPI";
       const u = (urlFallback || "").toString().toLowerCase();
       if (u.includes("k-play.my.id") || u.includes("kpayment")) return "KPAYMENT";
       if (u.includes("indoapi")) return "INDOAPI";
       return "";
+    }
+
+    function isGatewayNonQris(gw) {
+      return gw === "ADMIN_MANUAL" || gw === "MAINT_RETRY" || gw === "GRATIS";
+    }
+
+    function labelGatewayTampil(gw) {
+      if (gw === "KPAYMENT") return "QRIS KPayment";
+      if (gw === "INDOAPI") return "QRIS IndoApi";
+      if (gw === "ADMIN_MANUAL") return "Order Manual Admin (Tanpa QRIS)";
+      if (gw === "MAINT_RETRY") return "Auto-Retry Pasca Maintenance";
+      if (gw === "GRATIS") return "Order Gratis (Otomatis)";
+      return "-";
+    }
+
+    function labelBadgeGateway(gw) {
+      if (gw === "ADMIN_MANUAL") return "ADMIN MANUAL";
+      if (gw === "MAINT_RETRY") return "MAINT RETRY";
+      if (gw === "GRATIS") return "GRATIS";
+      return gw;
+    }
+
+    function classBadgeGateway(gw) {
+      if (gw === "ADMIN_MANUAL") return "bg-violet-500/20 text-violet-300 border-violet-500/40";
+      if (gw === "MAINT_RETRY") return "bg-orange-500/20 text-orange-300 border-orange-500/40";
+      if (gw === "GRATIS") return "bg-teal-500/20 text-teal-300 border-teal-500/40";
+      if (gw === "KPAYMENT") return "bg-emerald-500/20 text-emerald-300 border-emerald-500/35";
+      return "bg-cyan-500/20 text-cyan-300 border-cyan-500/35";
+    }
+
+    function classTextGateway(gw) {
+      if (gw === "ADMIN_MANUAL") return "font-semibold text-violet-300 text-right";
+      if (gw === "MAINT_RETRY") return "font-semibold text-orange-300 text-right";
+      if (gw === "GRATIS") return "font-semibold text-teal-300 text-right";
+      if (gw === "KPAYMENT") return "font-semibold text-emerald-300 text-right";
+      return "font-semibold text-cyan-300 text-right";
     }
 
     function normalisasiStatus(stRaw) {
@@ -1133,12 +1171,6 @@
       return (/^https?:\/\//i.test(u) || /^data:image\//i.test(u)) ? u : "";
     }
 
-    function labelGatewayTampil(gw) {
-      if (gw === "KPAYMENT") return "QRIS KPayment";
-      if (gw === "INDOAPI") return "QRIS IndoApi";
-      return "-";
-    }
-
     function salinTeks(teks, btnEl) {
       if (!teks) return;
       navigator.clipboard.writeText(teks);
@@ -1158,7 +1190,7 @@
     // Hydrate data awal dari localStorage cache (0ms sebelum fetch selesai)
     let statusAwalTerdeteksi = "MEMUAT";
     if (isNewOrderFlag) {
-      statusAwalTerdeteksi = totalBayarAngka === 0 ? "PROSES" : "MENUNGGU PEMBAYARAN";
+      statusAwalTerdeteksi = (totalBayarAngka === 0 || isGatewayNonQris(paymentGatewayAktif)) ? "PROSES" : "MENUNGGU PEMBAYARAN";
     } else {
       const cacheTrx = cariCacheTransaksiLokal(idTrx);
       if (cacheTrx) {
@@ -1282,7 +1314,6 @@
 
       idBaruTautan = idBaru || "";
 
-      // Reset visibilitas sub-elemen
       schedRow.classList.add("hidden");
       newOrderRow.classList.add("hidden");
       oldOrderRow.classList.add("hidden");
@@ -1297,14 +1328,12 @@
 
       box.classList.remove("hidden");
 
-      // Link order lama bila ada
       if (idLama) {
         oldOrderRow.classList.remove("hidden");
         oldIdText.innerText = `#${idLama}`;
         oldOrderLink.href = buatUrlDetailOrder(idLama);
       }
 
-      // Link order baru bila sudah tersedia
       if (idBaru) {
         newOrderRow.classList.remove("hidden");
         newIdText.innerText = `#${idBaru}`;
@@ -1403,7 +1432,7 @@
     }
 
     // ==========================================
-    // INFO DUAL GATEWAY & NOMINAL UNIK
+    // INFO DUAL GATEWAY, NON-QRIS & NOMINAL UNIK
     // ==========================================
     function terapkanInfoPembayaran(payload) {
       if (!payload || typeof payload !== "object") return;
@@ -1440,7 +1469,10 @@
         hargaDasarAngka = rawTotalBayar;
       }
 
-      if (!isNaN(rawUnique) && rawUnique > 0) {
+      if (isGatewayNonQris(paymentGatewayAktif)) {
+        kodeUnikAngka = 0;
+        if (hargaDasarAngka <= 0 && totalBayarAngka > 0) hargaDasarAngka = totalBayarAngka;
+      } else if (!isNaN(rawUnique) && rawUnique > 0) {
         kodeUnikAngka = Math.abs(rawUnique);
       } else if (hargaDasarAngka > 0 && totalBayarAngka > 0 && hargaDasarAngka !== totalBayarAngka) {
         kodeUnikAngka = Math.abs(hargaDasarAngka - totalBayarAngka);
@@ -1461,6 +1493,13 @@
     }
 
     function renderInfoPembayaran() {
+      const labelTotalEl = document.getElementById("label-total-bayar");
+      if (labelTotalEl) {
+        if (paymentGatewayAktif === "GRATIS") labelTotalEl.innerText = "Total Biaya";
+        else if (isGatewayNonQris(paymentGatewayAktif)) labelTotalEl.innerText = "Total Transaksi";
+        else labelTotalEl.innerText = "Total Pembayaran";
+      }
+
       document.getElementById("teks-total-bayar").innerText = formatRupiah(totalBayarAngka);
 
       const badgeGw = document.getElementById("badge-gateway-bayar");
@@ -1468,24 +1507,22 @@
       const rowDetGw = document.getElementById("row-det-gateway");
       const detGw = document.getElementById("det-gateway");
 
-      if (paymentGatewayAktif && totalBayarAngka > 0) {
-        const clsGw = paymentGatewayAktif === "KPAYMENT"
-          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/35"
-          : "bg-cyan-500/20 text-cyan-300 border-cyan-500/35";
+      const tampilkanGateway = Boolean(paymentGatewayAktif && (totalBayarAngka > 0 || paymentGatewayAktif === "GRATIS"));
+      if (tampilkanGateway) {
+        const clsGw = classBadgeGateway(paymentGatewayAktif);
+        const badgeText = labelBadgeGateway(paymentGatewayAktif);
 
-        badgeGw.innerText = paymentGatewayAktif;
+        badgeGw.innerText = badgeText;
         badgeGw.className = `text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${clsGw}`;
 
         if (badgeAdminGw && isAdminLoggedIn()) {
-          badgeAdminGw.innerText = paymentGatewayAktif;
+          badgeAdminGw.innerText = badgeText;
           badgeAdminGw.className = `text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${clsGw}`;
         }
 
         rowDetGw.classList.remove("hidden");
         detGw.innerText = labelGatewayTampil(paymentGatewayAktif);
-        detGw.className = paymentGatewayAktif === "KPAYMENT"
-          ? "font-semibold text-emerald-300 text-right"
-          : "font-semibold text-cyan-300 text-right";
+        detGw.className = classTextGateway(paymentGatewayAktif);
       } else {
         badgeGw.classList.add("hidden");
         if (badgeAdminGw) badgeAdminGw.classList.add("hidden");
@@ -1499,8 +1536,9 @@
       const teksKodeUnik = document.getElementById("teks-kode-unik");
       const noteTepat = document.getElementById("note-nominal-tepat");
 
-      const selisih = (hargaDasarAngka > 0 && totalBayarAngka > 0) ? (totalBayarAngka - hargaDasarAngka) : 0;
-      const adaUnik = totalBayarAngka > 0 && (kodeUnikAngka > 0 || selisih !== 0);
+      const nonQris = isGatewayNonQris(paymentGatewayAktif);
+      const selisih = (!nonQris && hargaDasarAngka > 0 && totalBayarAngka > 0) ? (totalBayarAngka - hargaDasarAngka) : 0;
+      const adaUnik = !nonQris && totalBayarAngka > 0 && (kodeUnikAngka > 0 || selisih !== 0);
 
       if (adaUnik) {
         boxUnik.classList.remove("hidden");
@@ -1534,7 +1572,7 @@
       const linkGwOnly = document.getElementById("qris-gateway-only-link");
       const linkErrGw = document.getElementById("qris-error-gateway-link");
 
-      if (paymentUrlAktif && statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
+      if (!nonQris && paymentUrlAktif && statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
         btnPayUrl.href = paymentUrlAktif;
         btnPayUrl.classList.remove("hidden");
         if (linkGwOnly) linkGwOnly.href = paymentUrlAktif;
@@ -1547,9 +1585,11 @@
         if (linkErrGw) linkErrGw.classList.add("hidden");
       }
 
-      if (invoiceAktif) {
+      if (!nonQris && invoiceAktif) {
         document.getElementById("info-invoice-qris").classList.remove("hidden");
         document.getElementById("teks-invoice-qris").innerText = `Invoice: ${invoiceAktif}`;
+      } else {
+        document.getElementById("info-invoice-qris").classList.add("hidden");
       }
     }
 
@@ -1565,7 +1605,7 @@
 
       if (!ketRaw) return { teks: "", isSn: false };
 
-      const matchSn = ketRaw.match(/\bSN\s*[:=]\s*([\s\S]+?)(?=(?:\r?\n|\s)*\.\s*Saldo\b|(?:\r?\n|\s)+Saldo\s*[:=]?\s*[\d.,]+\s*(?:[-+=]|@\d|$)|(?:\r?\n|\s)+@\d{1,2}\/\d{1,2}|$)/i);
+      const matchSn = ketRaw.match(/\bSN\s*[:=]\s*([\s\S]+?)(?=(?:\r?\n|\s)*\.\s*Saldo\b|(?:\r?\n|\s)+Saldo\s*[:=]?\s*[\d.,]+\s*([-+=]|@\d|$)|(?:\r?\n|\s)+@\d{1,2}\/\d{1,2}|$)/i);
       if (matchSn && matchSn[1]) {
         const hasilSn = matchSn[1].replace(/[\s.]+$/, "").trim();
         if (hasilSn && hasilSn !== "#N/A" && hasilSn !== "-") {
@@ -1675,6 +1715,8 @@
       const sub = document.getElementById("banner-sub");
       const sectionQris = document.getElementById("section-qris");
 
+      const nonQris = isGatewayNonQris(paymentGatewayAktif);
+
       if (st === "MEMUAT") {
         banner.className = "bg-gray-800/90 border border-gray-700 rounded-2xl p-3.5 flex items-center gap-3.5";
         ikonWrap.className = "w-11 h-11 rounded-full bg-gray-700/70 border border-gray-600 flex items-center justify-center flex-shrink-0";
@@ -1691,15 +1733,22 @@
         ikon.className = "fas fa-clock text-amber-400 text-lg";
         badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30";
         badge.innerText = "MENUNGGU PEMBAYARAN";
-        judul.innerText = "Selesaikan Pembayaran QRIS";
-        sub.innerText = getStatusJamMaintenanceWib().active
-          ? "Scan QRIS sekarang; bila lunas di jam maintenance (23:30–00:30 WIB), order tetap dicoba 1x dan jika gagal maintenance otomatis diduplikat pukul 00:30 WIB."
-          : "Scan kode QRIS di bawah sebelum batas waktu berakhir.";
-        if (totalBayarAngka > 0) {
-          sectionQris.classList.remove("hidden");
-          mulaiTimerBayar();
-        } else {
+        if (nonQris) {
+          judul.innerText = "Menunggu Pembayaran (Tanpa QRIS)";
+          sub.innerText = "Order non-QRIS belum berstatus proses. Hubungi admin atau ubah status ke PROSES dari Panel Admin.";
           sectionQris.classList.add("hidden");
+          hentikanTimer();
+        } else {
+          judul.innerText = "Selesaikan Pembayaran QRIS";
+          sub.innerText = getStatusJamMaintenanceWib().active
+            ? "Scan QRIS sekarang; bila lunas di jam maintenance (23:30–00:30 WIB), order tetap dicoba 1x dan jika gagal maintenance otomatis diduplikat pukul 00:30 WIB."
+            : "Scan kode QRIS di bawah sebelum batas waktu berakhir.";
+          if (totalBayarAngka > 0) {
+            sectionQris.classList.remove("hidden");
+            mulaiTimerBayar();
+          } else {
+            sectionQris.classList.add("hidden");
+          }
         }
       } else if (st === "PROSES") {
         banner.className = "bg-blue-500/10 border border-blue-500/30 rounded-2xl p-3.5 flex items-center gap-3.5";
@@ -1708,9 +1757,19 @@
         badge.className = "inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30";
         badge.innerText = "PROSES";
         judul.innerText = "Transaksi Sedang Diproses";
-        sub.innerText = getStatusJamMaintenanceWib().active
-          ? "Pembayaran diterima! Order tetap dicoba 1x; jika gagal karena maintenance akan diduplikat otomatis pukul 00:30 WIB."
-          : "Pembayaran diterima! Sistem sedang mengisi ke nomor tujuan.";
+        if (paymentGatewayAktif === "ADMIN_MANUAL") {
+          sub.innerText = getStatusJamMaintenanceWib().active
+            ? "Order manual admin (tanpa QRIS) langsung dicoba 1x; jika gagal karena maintenance akan diduplikat otomatis pukul 00:30 WIB."
+            : "Order manual admin (tanpa QRIS) langsung diproses ke nomor tujuan.";
+        } else if (paymentGatewayAktif === "MAINT_RETRY") {
+          sub.innerText = "Transaksi ulang otomatis pasca maintenance sedang diproses ke nomor tujuan.";
+        } else if (paymentGatewayAktif === "GRATIS") {
+          sub.innerText = "Order gratis sedang diproses otomatis ke nomor tujuan.";
+        } else {
+          sub.innerText = getStatusJamMaintenanceWib().active
+            ? "Pembayaran diterima! Order tetap dicoba 1x; jika gagal karena maintenance akan diduplikat otomatis pukul 00:30 WIB."
+            : "Pembayaran diterima! Sistem sedang mengisi ke nomor tujuan.";
+        }
         sectionQris.classList.add("hidden");
         hentikanTimer();
       } else if (isStatusMaintenance(st)) {
@@ -1784,7 +1843,6 @@
 
       tampilkanKotakSn(snCol, ketCol, st);
 
-      // Atur interval polling dinamis (15s saat antre maintenance agar hemat kuota GAS)
       if (!isStatusTerminal(st) && pollingInterval) {
         const desiredDelay = isStatusMaintenance(st) ? 15000 : 4000;
         if (desiredDelay !== pollingDelayAktif) {
@@ -1836,7 +1894,7 @@
       document.getElementById("qris-error-state").classList.remove("hidden");
       document.getElementById("qris-error-msg").innerText = pesan || "Gagal membuat QRIS";
       const errLink = document.getElementById("qris-error-gateway-link");
-      if (paymentUrlAktif) {
+      if (paymentUrlAktif && !isGatewayNonQris(paymentGatewayAktif)) {
         errLink.href = paymentUrlAktif;
         errLink.classList.remove("hidden");
       } else {
@@ -1930,11 +1988,12 @@
         const isDiskon = String(rawDiskon || "").trim().toLowerCase() === "ya";
         const diskonQuery = isDiskon ? "&diskon=ya" : "";
 
-        if (tot > 0) {
+        if (tot > 0 && !isGatewayNonQris(paymentGatewayAktif)) {
           hargaDasarAngka = Math.round(Number(tot) || 0);
           updateBannerStatus("MENUNGGU PEMBAYARAN", "", "");
           setQrisBoxLoading();
         } else {
+          if (tot === 0 && !paymentGatewayAktif) paymentGatewayAktif = "GRATIS";
           updateBannerStatus("PROSES", "", "");
         }
 
@@ -1947,18 +2006,23 @@
 
             if (resJson && resJson.is_free) {
               totalBayarAngka = 0;
+              paymentGatewayAktif = "GRATIS";
               renderInfoPembayaran();
               updateBannerStatus("PROSES", "", "");
             } else if (resJson && resJson.status === "success") {
               terapkanInfoPembayaran(resJson);
-              const qrStr = resJson.qris_string || resJson.qr_string || resJson.qr_content || "";
-              const qrImg = resJson.qr_image || resJson.qr_url || "";
-              const invStr = resJson.invoice || resJson.reference || resJson.ref_id || "";
-              const expStr = resJson.expired_at || resJson.expires_at || "";
+              if (isGatewayNonQris(paymentGatewayAktif)) {
+                updateBannerStatus("PROSES", "", "");
+              } else {
+                const qrStr = resJson.qris_string || resJson.qr_string || resJson.qr_content || "";
+                const qrImg = resJson.qr_image || resJson.qr_url || "";
+                const invStr = resJson.invoice || resJson.reference || resJson.ref_id || "";
+                const expStr = resJson.expired_at || resJson.expires_at || "";
 
-              if (qrStr || qrImg) tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
-              else if (paymentUrlAktif) setQrisBoxGatewayOnly(paymentUrlAktif);
-              else setQrisBoxError("Kode QRIS belum tersedia.");
+                if (qrStr || qrImg) tampilkanKodeQris(qrStr, qrImg, invStr, expStr);
+                else if (paymentUrlAktif) setQrisBoxGatewayOnly(paymentUrlAktif);
+                else setQrisBoxError("Kode QRIS belum tersedia.");
+              }
             } else {
               if (resJson) terapkanInfoPembayaran(resJson);
               setQrisBoxError((resJson && resJson.message) ? resJson.message : "Gagal membuat tagihan QRIS.");
@@ -1974,7 +2038,7 @@
         await sedangCreateOrderPromise;
         mulaiPollingStatus(isStatusMaintenance(statusSaatIni) ? 15000 : 4000);
       } else {
-        if (statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
+        if (statusSaatIni === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0 && !isGatewayNonQris(paymentGatewayAktif)) {
           setQrisBoxLoading();
         }
 
@@ -2042,7 +2106,7 @@
           updateBannerStatus(stBaru, data.sn, data.keterangan);
           syncStatusParamInUrl(stBaru);
 
-          if (stBaru === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0) {
+          if (stBaru === "MENUNGGU PEMBAYARAN" && totalBayarAngka > 0 && !isGatewayNonQris(paymentGatewayAktif)) {
             if (!qrisStringAktif && !qrImageAktif) {
               const qrStr = data.qris_string || data.qr_string || data.qr_content || "";
               const qrImg = data.qr_image || data.qr_url || "";
@@ -2246,7 +2310,7 @@
 
           renderInfoPembayaran();
           const stSync = normalisasiStatus(detailAdminData.status || statusSaatIni);
-          if (stSync === "GAGAL") {
+          if (stSync === "GAGAL" || stSync === "PROSES") {
             updateBannerStatus(stSync, detailAdminData.sn || snPubTerakhir, ketPubTerakhir || detailAdminData.keterangan || "");
           } else {
             renderInfoMaintenance(statusSaatIni, ketPubTerakhir || detailAdminData.keterangan || "");
@@ -2327,7 +2391,6 @@
       try {
         if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
 
-        // 1. Buat ID Baru & langsung tembak PROSES
         const respDup = await fetch(webAppUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2352,7 +2415,6 @@
         const ketAsli = (detailAdminData.keterangan || ketPubTerakhir || "").toString().trim();
         const ketDialihkan = (ketAsli ? ketAsli + " | " : "") + `Dialihkan manual admin ke ID Baru: #${newId} (${formatWaktuSekarangWib()})`;
 
-        // 2. Tandai baris lama sebagai DIALIHKAN agar tidak ikut terproses ulang pukul 00:30 WIB
         const respOld = await fetch(webAppUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2673,7 +2735,7 @@
           if (resJson.new_id) {
             const noDup = normalisasiNomorTujuan(nomorTujuan, detailAdminData.kode_produk || kodeProduk, providerNama);
             const fromQuery = asalHalaman ? `&from=${encodeURIComponent(asalHalaman)}` : "";
-            window.location.href = `bayar.html?id_trx=${encodeURIComponent(resJson.new_id)}&produk=${encodeURIComponent(namaProduk)}&nomor=${encodeURIComponent(noDup)}&total_unik=${hargaDasarAngka || totalBayarAngka}&provider=${encodeURIComponent(providerNama)}&kode_produk=${encodeURIComponent(kodeProduk)}&status=PROSES${fromQuery}`;
+            window.location.href = `bayar.html?id_trx=${encodeURIComponent(resJson.new_id)}&produk=${encodeURIComponent(namaProduk)}&nomor=${encodeURIComponent(noDup)}&total_unik=${hargaDasarAngka || totalBayarAngka}&provider=${encodeURIComponent(providerNama)}&kode_produk=${encodeURIComponent(kodeProduk)}&status=PROSES&gateway=ADMIN_MANUAL${fromQuery}`;
           }
         } else {
           alert("Gagal duplikat: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
@@ -2764,3 +2826,4 @@
   </script>
 </body>
 </html>
+
