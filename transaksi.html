@@ -221,6 +221,10 @@
                         <i class="fas fa-check"></i>
                     </div>
                 </div>
+
+                <p id="note-admin-pembayaran" class="hidden text-[10px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2 mt-2.5 leading-snug">
+                    <i class="fas fa-user-shield mr-1"></i>Mode Admin aktif: saat menekan <b>Pesan Sekarang!</b> Anda bisa memilih langsung <b>PROSES (tanpa QRIS)</b> atau <b>MENUNGGU PEMBAYARAN (QRIS)</b>.
+                </p>
             </div>
         </section>
 
@@ -318,6 +322,7 @@
                             </label>
 
                             <p id="hint-wa" class="hidden text-[10px] text-amber-300 mt-1 leading-snug"></p>
+                            <div id="info-wa-server" class="hidden text-[10px] mt-1.5 leading-snug rounded-lg px-2.5 py-1.5 border"></div>
                         </div>
 
                     </div>
@@ -349,11 +354,92 @@
             </a>
         </nav>
 
+        <!-- Modal Pilihan Mode Transaksi (Khusus Admin) -->
+        <div id="modal-pilihan-admin" class="fixed inset-0 bg-gray-900/90 z-[80] hidden items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-gray-800 border border-emerald-500/40 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative space-y-3.5">
+                <button type="button" id="btn-close-modal-admin" onclick="tutupModalPilihanAdmin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <div class="flex items-center gap-2.5 pr-6">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                        <i class="fas fa-user-shield text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm text-white leading-tight">Pilih Status Order (Admin)</h3>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Langsung tembak ke server atau buat tagihan QRIS</p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Order -->
+                <div class="bg-gray-900/90 border border-gray-700 rounded-xl p-3 space-y-1.5 text-[11px]">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-gray-400">Produk</span>
+                        <span id="adm-modal-produk" class="font-bold text-white text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-gray-400">Nomor / ID Tujuan</span>
+                        <span id="adm-modal-nomor" class="font-mono font-bold text-blue-300 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-gray-400">WA Pembeli</span>
+                        <span id="adm-modal-wa" class="font-mono font-semibold text-emerald-300 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2 pt-1.5 border-t border-gray-700/80">
+                        <span class="text-gray-400">Total Harga</span>
+                        <span id="adm-modal-total" class="font-extrabold text-amber-300 text-right">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Peringatan Maintenance (Tampil otomatis saat 23:30-00:30 WIB) -->
+                <div id="adm-modal-maint-warn" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-xl px-3 py-2 text-[10px] text-amber-100 leading-relaxed">
+                    <i class="fas fa-exclamation-triangle text-amber-300 mr-1"></i>Saat ini sedang jam maintenance (23:30–00:30 WIB). Jika pilih <b>Langsung PROSES</b>, order tetap dicoba 1x ke server dan otomatis diduplikat pukul 00:30 WIB bila gagal karena maintenance.
+                </div>
+
+                <!-- Box Status / Error Inline -->
+                <div id="adm-modal-status-box" class="hidden rounded-xl px-3 py-2.5 text-[11px] leading-relaxed border">
+                    <p id="adm-modal-status-text">-</p>
+                    <a id="adm-modal-cek-link" href="#" class="hidden mt-2 w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-3 rounded-lg text-[11px] flex items-center justify-center gap-1.5 transition">
+                        <i class="fas fa-search"></i>
+                        <span>Cek Status Transaksi Ini</span>
+                    </a>
+                </div>
+
+                <!-- Pilihan Aksi Admin -->
+                <div class="space-y-2 pt-0.5">
+                    <button type="button" id="btn-adm-langsung-proses" onclick="eksekusiAdminLangsungProses()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-3 px-3.5 flex items-center gap-3 text-left transition shadow-lg shadow-emerald-900/30 active:scale-[0.99]">
+                        <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-bolt text-sm"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <span class="block font-bold text-xs leading-tight">Langsung PROSES (Tanpa QRIS)</span>
+                            <span class="block text-[10px] text-emerald-100/90 mt-0.5">Langsung catat &amp; tembak ke server OKEConnect</span>
+                        </div>
+                    </button>
+
+                    <button type="button" id="btn-adm-tunggu-bayar" onclick="eksekusiLanjutQris()" class="w-full bg-blue-600 hover:bg-blue-500 text-white rounded-xl py-3 px-3.5 flex items-center gap-3 text-left transition shadow-lg shadow-blue-900/30 active:scale-[0.99]">
+                        <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-qrcode text-sm"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <span class="block font-bold text-xs leading-tight">MENUNGGU PEMBAYARAN (Buat QRIS)</span>
+                            <span class="block text-[10px] text-blue-100/90 mt-0.5">Lanjut ke halaman QRIS seperti pembeli biasa</span>
+                        </div>
+                    </button>
+
+                    <button type="button" id="btn-adm-batal-modal" onclick="tutupModalPilihanAdmin()" class="w-full bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold text-xs py-2.5 rounded-xl transition">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
         const productsApiUrl = "https://api.deka-web.online/products.php";
+        const riwayatApiUrl = "https://api.deka-web.online/riwayat.php";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v2";
         const BUYER_HISTORY_KEY = "deka_buyer_history_v1";
@@ -369,9 +455,17 @@
         let produkTerpilih = null;
         let tampilkanNomorDiBawahSnapshot = false; // Snapshot saat produk diklik/diganti
         let sedangMemprosesOrder = false;
+        let sedangEksekusiAdmin = false;
+        let pendingAdminOrderDraft = null;
         let waDieditManual = false;
-        let waAutoSource = ""; // "", "nomor", "terakhir"
+        let waAutoSource = ""; // "", "nomor", "terakhir", "server_admin"
         let dropdownOverflowTimer = null;
+
+        // State lookup WA server (Opsi C)
+        let waLookupCache = {};
+        let waLookupTimer = null;
+        let waLookupSeq = 0;
+        let waLookupResultAktif = null;
 
         const PROVIDER_META = [
             { key: "telkomsel", label: "Telkomsel", img: "https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t", placeholder: "0812xxxxxxxx" },
@@ -459,14 +553,30 @@
             return providerParam.toLowerCase().includes("pln");
         }
 
+        function getMinDigitLookupWa() {
+            return isProviderPln() ? 10 : 9;
+        }
+
         function getLabelProviderTampil() {
             const pLower = providerParam.toLowerCase();
             const meta = PROVIDER_META.find(m => pLower.includes(m.key));
             return meta ? meta.label : providerParam;
         }
 
+        function getAdminToken() {
+            return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim();
+        }
+
         function isAdminLoggedIn() {
-            return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim() !== "";
+            return getAdminToken() !== "";
+        }
+
+        function sinkronBadgeAdmin() {
+            const aktif = isAdminLoggedIn();
+            const badge = document.getElementById("badge-admin-trx");
+            const noteAdmin = document.getElementById("note-admin-pembayaran");
+            if (badge) badge.classList.toggle("hidden", !aktif);
+            if (noteAdmin) noteAdmin.classList.toggle("hidden", !aktif);
         }
 
         function formatRupiah(angka) {
@@ -565,7 +675,7 @@
         }
 
         // ==========================================
-        // RIWAYAT NOMOR TUJUAN & AUTO-FILL NOMOR WA (DI SISTEM)
+        // RIWAYAT NOMOR TUJUAN LOKAL & AUTO-FILL WA
         // ==========================================
         function bacaRiwayatPembeli() {
             try {
@@ -629,6 +739,10 @@
                     return { wa: bersihkanWaInput(matchExact.wa), source: "nomor" };
                 }
             }
+            // Saat login Admin, jangan asal menempelkan LAST_WA_KEY pelanggan sebelumnya
+            if (isAdminLoggedIn()) {
+                return { wa: "", source: "" };
+            }
             try {
                 const lastWa = bersihkanWaInput(localStorage.getItem(LAST_WA_KEY) || "");
                 if (lastWa && /^08[1-9]\d{6,12}$/.test(lastWa)) {
@@ -646,7 +760,7 @@
             const cekSama = document.getElementById("cek-wa-sama");
 
             if (!rek.wa) {
-                waAutoSource = "";
+                if (waAutoSource === "terakhir") waAutoSource = "";
                 return;
             }
 
@@ -658,6 +772,189 @@
                 } else if (!isProviderPln() && rek.source === "nomor" && nomorClean && rek.wa !== nomorClean) {
                     cekSama.checked = false;
                 }
+            }
+        }
+
+        // ==========================================
+        // OPSI C: AUTO-LOOKUP NOMOR WA DARI SERVER MYSQL (riwayat.php)
+        // Admin -> full WA auto-fill | Pembeli -> hint tersensor aman
+        // ==========================================
+        function renderInfoWaServer() {
+            const box = document.getElementById("info-wa-server");
+            if (!box) return;
+
+            const cleanNomor = getNomorTujuanBersih();
+            if (!waLookupResultAktif || waLookupResultAktif.nomor !== cleanNomor || !waLookupResultAktif.found || !waLookupResultAktif.has_wa) {
+                box.classList.add("hidden");
+                box.innerHTML = "";
+                return;
+            }
+
+            const inpWa = document.getElementById("input-wa");
+            const waSaatIni = bersihkanWaInput(inpWa ? inpWa.value : "");
+
+            if (waLookupResultAktif.is_admin_data && waLookupResultAktif.no_wa_08) {
+                const waSrv = bersihkanWaInput(waLookupResultAktif.no_wa_08);
+                const idRef = waLookupResultAktif.id_trx ? ` (#${escapeHtml(waLookupResultAktif.id_trx)})` : "";
+                if (waSaatIni === waSrv) {
+                    box.className = "text-[10px] mt-1.5 leading-snug rounded-lg px-2.5 py-1.5 border bg-emerald-500/10 border-emerald-500/35 text-emerald-300";
+                    box.innerHTML = `<i class="fas fa-database mr-1"></i>WA otomatis terisi dari riwayat server${idRef}.`;
+                } else {
+                    box.className = "text-[10px] mt-1.5 leading-snug rounded-lg px-2.5 py-1.5 border bg-blue-500/10 border-blue-500/35 text-blue-200 flex items-center justify-between gap-2";
+                    box.innerHTML = `<span><i class="fas fa-database mr-1 text-blue-400"></i>Riwayat server${idRef}: <b class="font-mono">${escapeHtml(waSrv)}</b></span><button type="button" onclick="pakaiWaServerAdmin()" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-[10px] flex-shrink-0 transition">Pakai</button>`;
+                }
+                return;
+            }
+
+            // Pembeli / publik: hanya info tersensor
+            const waMask = escapeHtml(waLookupResultAktif.wa_masked || "");
+            if (!waMask) {
+                box.classList.add("hidden");
+                box.innerHTML = "";
+                return;
+            }
+
+            if (waSaatIni === "") {
+                box.className = "text-[10px] mt-1.5 leading-snug rounded-lg px-2.5 py-1.5 border bg-emerald-500/10 border-emerald-500/35 text-emerald-200";
+                box.innerHTML = `<i class="fas fa-check-circle text-emerald-400 mr-1"></i>Riwayat WA ditemukan (<b class="font-mono">${waMask}</b>). Boleh dikosongkan untuk kirim ke WA tersebut, atau ketik nomor baru untuk mengganti.`;
+            } else {
+                box.className = "text-[10px] mt-1.5 leading-snug rounded-lg px-2.5 py-1.5 border bg-blue-500/10 border-blue-500/35 text-blue-200 flex items-center justify-between gap-2";
+                box.innerHTML = `<span class="min-w-0"><i class="fas fa-history text-blue-400 mr-1"></i>WA server: <b class="font-mono">${waMask}</b></span><button type="button" onclick="pakaiWaServerPembeli()" class="px-2 py-0.5 rounded bg-emerald-600/30 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-200 hover:text-white font-bold text-[10px] flex-shrink-0 transition">Pakai WA Server</button>`;
+            }
+        }
+
+        function pakaiWaServerAdmin() {
+            if (!waLookupResultAktif || !waLookupResultAktif.no_wa_08) return;
+            const waSrv = bersihkanWaInput(waLookupResultAktif.no_wa_08);
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+            if (inpWa) inpWa.value = waSrv;
+            waDieditManual = false;
+            waAutoSource = "server_admin";
+            if (cekSama) {
+                cekSama.checked = (!isProviderPln() && waSrv === getNomorTujuanBersih());
+            }
+            validasiForm();
+        }
+
+        function pakaiWaServerPembeli() {
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+            if (inpWa) inpWa.value = "";
+            if (cekSama) cekSama.checked = false;
+            waDieditManual = true; // Cegah auto-fill LAST_WA_KEY mengisi ulang
+            waAutoSource = "";
+            validasiForm();
+        }
+
+        function terapkanHasilLookupWa(cleanNomor, data) {
+            if (getNomorTujuanBersih() !== cleanNomor) return;
+            waLookupResultAktif = Object.assign({ nomor: cleanNomor }, data);
+
+            const inpWa = document.getElementById("input-wa");
+            const cekSama = document.getElementById("cek-wa-sama");
+
+            if (data.is_admin_data && data.found && data.has_wa && data.no_wa_08) {
+                const waSrv = bersihkanWaInput(data.no_wa_08);
+                if (!waDieditManual && (inpWa.value.trim() === "" || waAutoSource === "server_admin" || waAutoSource === "terakhir")) {
+                    inpWa.value = waSrv;
+                    waAutoSource = "server_admin";
+                    if (cekSama) {
+                        cekSama.checked = (!isProviderPln() && waSrv === cleanNomor);
+                    }
+                }
+            } else if (data.is_admin_data && (!data.found || !data.has_wa)) {
+                if (!waDieditManual && waAutoSource === "server_admin") {
+                    inpWa.value = "";
+                    waAutoSource = "";
+                    if (cekSama) cekSama.checked = false;
+                    // Cek hanya exact match riwayat lokal perangkat (tanpa LAST_WA_KEY)
+                    const localExact = bacaRiwayatPembeli().find(it => it && it.nomor === cleanNomor && it.wa);
+                    if (localExact && localExact.wa) {
+                        const waLoc = bersihkanWaInput(localExact.wa);
+                        inpWa.value = waLoc;
+                        waAutoSource = "nomor";
+                        if (cekSama) cekSama.checked = (!isProviderPln() && waLoc === cleanNomor);
+                    }
+                }
+            }
+
+            validasiForm();
+        }
+
+        function cekLookupWaOtomatis(nomorRaw, immediate) {
+            clearTimeout(waLookupTimer);
+            const cleanNomor = bersihkanNomorInput(nomorRaw);
+            const minLen = getMinDigitLookupWa();
+
+            if (cleanNomor.length < minLen) {
+                waLookupSeq++;
+                waLookupResultAktif = null;
+                if (waAutoSource === "server_admin" && !waDieditManual) {
+                    const inpWa = document.getElementById("input-wa");
+                    const cekSama = document.getElementById("cek-wa-sama");
+                    if (inpWa) inpWa.value = "";
+                    if (cekSama) cekSama.checked = false;
+                    waAutoSource = "";
+                }
+                renderInfoWaServer();
+                return;
+            }
+
+            const adminMode = isAdminLoggedIn();
+            const cacheKey = (adminMode ? "A|" : "P|") + cleanNomor;
+            if (Object.prototype.hasOwnProperty.call(waLookupCache, cacheKey)) {
+                terapkanHasilLookupWa(cleanNomor, waLookupCache[cacheKey]);
+                return;
+            }
+
+            const jalankanFetch = async () => {
+                const mySeq = ++waLookupSeq;
+                try {
+                    const bodyPayload = {
+                        action: "lookup_wa",
+                        no_hp: cleanNomor
+                    };
+                    if (adminMode) bodyPayload.token = getAdminToken();
+
+                    const resp = await fetch(riwayatApiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(bodyPayload)
+                    });
+                    if (!resp.ok) return;
+                    const json = await resp.json();
+                    if (mySeq !== waLookupSeq || getNomorTujuanBersih() !== cleanNomor) return;
+                    if (!json || !json.ok) return;
+
+                    let isAdminData = adminMode;
+                    if (adminMode && json.auth_error) {
+                        localStorage.removeItem(ADMIN_TOKEN_KEY);
+                        sinkronBadgeAdmin();
+                        isAdminData = false;
+                        renderDaftarProduk();
+                    }
+
+                    const normRes = {
+                        found: Boolean(json.found),
+                        has_wa: Boolean(json.has_wa),
+                        no_wa_08: isAdminData ? bersihkanWaInput(json.no_wa_08 || json.no_wa || "") : "",
+                        wa_masked: (json.wa_masked || "").toString(),
+                        id_trx: (json.id_trx || "").toString(),
+                        tanggal: (json.tanggal || "").toString(),
+                        is_admin_data: isAdminData && Boolean(json.no_wa_08 || json.no_wa)
+                    };
+
+                    const finalKey = (isAdminData ? "A|" : "P|") + cleanNomor;
+                    waLookupCache[finalKey] = normRes;
+                    terapkanHasilLookupWa(cleanNomor, normRes);
+                } catch (e) {}
+            };
+
+            if (immediate) {
+                jalankanFetch();
+            } else {
+                waLookupTimer = setTimeout(jalankanFetch, 450);
             }
         }
 
@@ -743,11 +1040,15 @@
                     cekSama.checked = false;
                 }
             } else {
+                inpWa.value = "";
+                waAutoSource = "";
+                cekSama.checked = false;
                 terapkanAutoFillWa(noClean, false);
             }
 
             tutupDropdownRiwayat();
             validasiForm();
+            cekLookupWaOtomatis(noClean, true);
         }
 
         // Tutup dropdown riwayat jika user klik di luar area input nomor
@@ -805,19 +1106,22 @@
                 if (!tampilkanNomorDiBawahSnapshot) {
                     tutupDropdownRiwayat("bawah");
                 } else {
-                    // Pastikan isi bawah sama dengan atas
                     setNomorTujuanSemua(getNomorTujuanBersih(), "atas");
                 }
 
-                // Auto-fill WA secara diam-diam saat panel baru dibuka bila sebelumnya kosong
                 const nomorSkrg = getNomorTujuanBersih();
                 if (!waDieditManual && document.getElementById("input-wa").value.trim() === "") {
                     terapkanAutoFillWa(nomorSkrg, false);
                 }
 
+                // Pastikan status WA server disegarkan saat panel bawah dibuka
+                if (nomorSkrg.length >= getMinDigitLookupWa()) {
+                    cekLookupWaOtomatis(nomorSkrg, true);
+                }
+
                 panel.classList.add("open");
-                pageWrap.classList.remove("pb-36", "pb-[290px]", "pb-[390px]");
-                pageWrap.classList.add(tampilkanNomorDiBawahSnapshot ? "pb-[390px]" : "pb-[290px]");
+                pageWrap.classList.remove("pb-36", "pb-[290px]", "pb-[325px]", "pb-[390px]", "pb-[425px]");
+                pageWrap.classList.add(tampilkanNomorDiBawahSnapshot ? "pb-[425px]" : "pb-[325px]");
 
                 clearTimeout(dropdownOverflowTimer);
                 dropdownOverflowTimer = setTimeout(() => {
@@ -830,7 +1134,7 @@
                     if (cardEl) {
                         setTimeout(() => {
                             const bar = document.getElementById("sticky-checkout-bar");
-                            const barTop = bar ? bar.getBoundingClientRect().top : (window.innerHeight - 320);
+                            const barTop = bar ? bar.getBoundingClientRect().top : (window.innerHeight - 340);
                             const cardRect = cardEl.getBoundingClientRect();
                             if (cardRect.bottom > barTop - 16) {
                                 window.scrollBy({
@@ -846,7 +1150,7 @@
                 tutupDropdownRiwayat("bawah");
                 panel.classList.remove("dropdown-ready");
                 panel.classList.remove("open");
-                pageWrap.classList.remove("pb-[290px]", "pb-[390px]");
+                pageWrap.classList.remove("pb-[290px]", "pb-[325px]", "pb-[390px]", "pb-[425px]");
                 pageWrap.classList.add("pb-36");
             }
         }
@@ -880,9 +1184,7 @@
         }
 
         function inisialisasiHeaderProvider() {
-            if (isAdminLoggedIn()) {
-                document.getElementById("badge-admin-trx").classList.remove("hidden");
-            }
+            sinkronBadgeAdmin();
             const pLower = providerParam.toLowerCase();
             const meta = PROVIDER_META.find(m => pLower.includes(m.key));
             const labelTampil = meta ? meta.label : providerParam;
@@ -1187,7 +1489,7 @@
         // ==========================================
         // HANDLER INPUT NOMOR TUJUAN (SINKRON 2 ARAH) & NOMOR WA
         // ==========================================
-        function onInputNomorTujuan(sumber) {
+        function onInputNomorTujuan(sumber, immediateLookup) {
             const target = (sumber === "bawah") ? "bawah" : "atas";
             const lawan = (target === "bawah") ? "atas" : "bawah";
             const inp = getNomorInputEl(target);
@@ -1199,7 +1501,16 @@
             // Sinkronkan 2 arah ke kolom pasangannya
             setNomorTujuanSemua(cleanVal, target);
 
-            // Cek secara diam-diam apakah nomor yang diketik cocok persis dengan riwayat sebelumnya
+            // Jika sebelumnya WA terisi otomatis dari server untuk nomor lain (mode Admin), kosongkan agar tidak salah kirim
+            if (waAutoSource === "server_admin" && !waDieditManual && (!waLookupResultAktif || waLookupResultAktif.nomor !== cleanVal)) {
+                const inpWa = document.getElementById("input-wa");
+                const cekSama = document.getElementById("cek-wa-sama");
+                if (inpWa) inpWa.value = "";
+                if (cekSama) cekSama.checked = false;
+                waAutoSource = "";
+            }
+
+            // Cek secara diam-diam apakah nomor yang diketik cocok persis dengan riwayat lokal perangkat
             if (cleanVal.length >= 8) {
                 const exact = bacaRiwayatPembeli().find(it => it && it.nomor === cleanVal && it.wa);
                 if (exact && !waDieditManual) {
@@ -1210,6 +1521,9 @@
             tutupDropdownRiwayat(lawan);
             renderDropdownRiwayat(target);
             validasiForm();
+
+            // Lookup otomatis ke MySQL (Opsi C)
+            cekLookupWaOtomatis(cleanVal, Boolean(immediateLookup));
         }
 
         function hapusNomor(sumber) {
@@ -1220,6 +1534,7 @@
             if (inp) inp.focus();
             tutupDropdownRiwayat(lawan);
             renderDropdownRiwayat(target);
+            cekLookupWaOtomatis("", true);
             validasiForm();
         }
 
@@ -1230,7 +1545,7 @@
                 if (text) {
                     const cleanVal = bersihkanNomorInput(text);
                     setNomorTujuanSemua(cleanVal, null);
-                    onInputNomorTujuan(target);
+                    onInputNomorTujuan(target, true);
                     tutupDropdownRiwayat();
                 }
             } catch (e) {
@@ -1365,11 +1680,13 @@
                 hintWa.classList.add("hidden");
             }
 
+            renderInfoWaServer();
+
             const totalDisplay = document.getElementById("total-harga-display");
             totalDisplay.innerText = produkTerpilih ? formatRupiah(produkTerpilih.harga) : "-";
 
             const btn = document.getElementById("btn-pesan");
-            const valid = !sedangMemprosesOrder && produkTerpilih !== null && cleanNomor.length >= 5 && waOk;
+            const valid = !sedangMemprosesOrder && !sedangEksekusiAdmin && produkTerpilih !== null && cleanNomor.length >= 5 && waOk;
 
             if (valid) {
                 btn.disabled = false;
@@ -1393,26 +1710,44 @@
             return res;
         }
 
-        // PINDAH KE HALAMAN BAYAR SECARA INSTAN (0ms), ANTI DOUBLE-TAP
-        function prosesPesanSekarang() {
-            if (sedangMemprosesOrder) return;
-
+        function susunDraftOrder() {
             const noHp = getNomorTujuanBersih();
-            if (noHp.length < 5 || !produkTerpilih) return;
+            if (noHp.length < 5 || !produkTerpilih) return null;
 
             const samaAktif = !isProviderPln() && document.getElementById("cek-wa-sama").checked;
             const waMentah08 = bersihkanWaInput(samaAktif ? noHp : document.getElementById("input-wa").value);
             const statusWa = cekValiditasWa(waMentah08);
             if (!statusWa.valid) {
                 validasiForm();
-                return;
+                return null;
             }
 
             const noWa08 = statusWa.isEmpty ? "" : statusWa.normalized;
             const noWa62 = noWa08 ? keFormatKHub62(noWa08) : "";
+            const totalBayar = Math.max(0, Math.round(Number(produkTerpilih.harga) || 0));
+            const namaProdukTampil = (produkTerpilih.keterangan_full && produkTerpilih.keterangan_full !== "-")
+                ? produkTerpilih.keterangan_full
+                : produkTerpilih.nama;
 
-            // Simpan ke riwayat lokal perangkat pembeli agar pembelian berikutnya otomatis muncul & terisi
-            simpanRiwayatPembeli(noHp, noWa08, isProviderPln(), getLabelProviderTampil());
+            return {
+                id_trx: buatIdTransaksiUnik(),
+                kode_produk: produkTerpilih.kode,
+                nama_produk: namaProdukTampil,
+                no_hp: noHp,
+                no_wa_08: noWa08,
+                no_wa: noWa62,
+                total_bayar: totalBayar,
+                provider: produkTerpilih.provider || providerParam,
+                diskon: IS_DISKON_VERSION ? "ya" : "",
+                created_at: Date.now()
+            };
+        }
+
+        // Lanjut ke halaman QRIS normal (bayar.html?new_order=1)
+        function lanjutBuatOrderQris(draft) {
+            if (!draft || sedangMemprosesOrder) return;
+
+            simpanRiwayatPembeli(draft.no_hp, draft.no_wa_08, isProviderPln(), getLabelProviderTampil());
 
             sedangMemprosesOrder = true;
             const btn = document.getElementById("btn-pesan");
@@ -1420,36 +1755,210 @@
             btn.className = "bg-gray-700 text-gray-300 font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition shadow-lg cursor-not-allowed flex-shrink-0";
             btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Memproses...</span>`;
 
-            const idTrx = buatIdTransaksiUnik();
-            const totalBayar = Math.max(0, Math.round(Number(produkTerpilih.harga) || 0));
-            const namaProdukTampil = (produkTerpilih.keterangan_full && produkTerpilih.keterangan_full !== "-")
-                ? produkTerpilih.keterangan_full
-                : produkTerpilih.nama;
-
             const pendingPayload = {
-                id_trx: idTrx,
-                kode_produk: produkTerpilih.kode,
-                nama_produk: namaProdukTampil,
-                no_hp: noHp,
-                no_wa: noWa62,
-                total_bayar: totalBayar,
-                provider: produkTerpilih.provider || providerParam,
-                diskon: IS_DISKON_VERSION ? "ya" : "",
-                created_at: Date.now()
+                id_trx: draft.id_trx,
+                kode_produk: draft.kode_produk,
+                nama_produk: draft.nama_produk,
+                no_hp: draft.no_hp,
+                no_wa: draft.no_wa,
+                total_bayar: draft.total_bayar,
+                provider: draft.provider,
+                diskon: draft.diskon,
+                created_at: draft.created_at
             };
 
-            sessionStorage.setItem(`deka_pending_order_${idTrx}`, JSON.stringify(pendingPayload));
+            sessionStorage.setItem(`deka_pending_order_${draft.id_trx}`, JSON.stringify(pendingPayload));
 
-            const diskonUrlParam = IS_DISKON_VERSION ? "&diskon=ya" : "";
-            const waUrlParam = noWa62 ? `&no_wa=${encodeURIComponent(noWa62)}` : "";
-            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(idTrx)}&produk=${encodeURIComponent(namaProdukTampil)}&nomor=${encodeURIComponent(noHp)}&total_unik=${totalBayar}&provider=${encodeURIComponent(pendingPayload.provider)}&kode_produk=${encodeURIComponent(produkTerpilih.kode)}${waUrlParam}${diskonUrlParam}&new_order=1`;
+            const diskonUrlParam = draft.diskon === "ya" ? "&diskon=ya" : "";
+            const waUrlParam = draft.no_wa ? `&no_wa=${encodeURIComponent(draft.no_wa)}` : "";
+            const targetUrl = `bayar.html?id_trx=${encodeURIComponent(draft.id_trx)}&produk=${encodeURIComponent(draft.nama_produk)}&nomor=${encodeURIComponent(draft.no_hp)}&total_unik=${draft.total_bayar}&provider=${encodeURIComponent(draft.provider)}&kode_produk=${encodeURIComponent(draft.kode_produk)}${waUrlParam}${diskonUrlParam}&new_order=1`;
             window.location.href = targetUrl;
+        }
+
+        // ==========================================
+        // MODAL PILIHAN MODE TRANSAKSI (KHUSUS ADMIN)
+        // ==========================================
+        function setTombolModalAdminState(busyProses, disableActionsOnly) {
+            const btnProses = document.getElementById("btn-adm-langsung-proses");
+            const btnQris = document.getElementById("btn-adm-tunggu-bayar");
+            const btnBatal = document.getElementById("btn-adm-batal-modal");
+            const btnClose = document.getElementById("btn-close-modal-admin");
+
+            if (btnProses) {
+                btnProses.disabled = Boolean(busyProses || disableActionsOnly);
+                btnProses.classList.toggle("opacity-60", btnProses.disabled);
+                btnProses.classList.toggle("cursor-not-allowed", btnProses.disabled);
+                if (busyProses) {
+                    btnProses.innerHTML = `<div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0"><i class="fas fa-spinner fa-spin text-sm"></i></div><div class="min-w-0 flex-1"><span class="block font-bold text-xs leading-tight">Menembak ke Server...</span><span class="block text-[10px] text-emerald-100/90 mt-0.5">Jangan tutup halaman sampai selesai</span></div>`;
+                } else {
+                    btnProses.innerHTML = `<div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0"><i class="fas fa-bolt text-sm"></i></div><div class="min-w-0 flex-1"><span class="block font-bold text-xs leading-tight">Langsung PROSES (Tanpa QRIS)</span><span class="block text-[10px] text-emerald-100/90 mt-0.5">Langsung catat &amp; tembak ke server OKEConnect</span></div>`;
+                }
+            }
+            if (btnQris) {
+                btnQris.disabled = Boolean(busyProses || disableActionsOnly);
+                btnQris.classList.toggle("opacity-60", btnQris.disabled);
+                btnQris.classList.toggle("cursor-not-allowed", btnQris.disabled);
+            }
+            if (btnBatal) {
+                btnBatal.disabled = Boolean(busyProses);
+                btnBatal.classList.toggle("opacity-60", btnBatal.disabled);
+                btnBatal.innerText = disableActionsOnly ? "Tutup" : "Batal";
+            }
+            if (btnClose) {
+                btnClose.disabled = Boolean(busyProses);
+                btnClose.classList.toggle("opacity-50", btnClose.disabled);
+            }
+        }
+
+        function bukaModalPilihanAdmin(draft) {
+            pendingAdminOrderDraft = draft;
+
+            document.getElementById("adm-modal-produk").innerText = draft.nama_produk;
+            document.getElementById("adm-modal-nomor").innerText = draft.no_hp;
+            document.getElementById("adm-modal-total").innerText = formatRupiah(draft.total_bayar);
+
+            const waEl = document.getElementById("adm-modal-wa");
+            if (draft.no_wa_08) {
+                const suffix = (waAutoSource === "server_admin") ? " (server)" : "";
+                waEl.innerText = draft.no_wa_08 + suffix;
+                waEl.className = "font-mono font-semibold text-emerald-300 text-right";
+            } else if (waLookupResultAktif && waLookupResultAktif.nomor === draft.no_hp && waLookupResultAktif.found && waLookupResultAktif.wa_masked) {
+                waEl.innerText = `${waLookupResultAktif.wa_masked} (server)`;
+                waEl.className = "font-mono font-semibold text-emerald-300 text-right";
+            } else {
+                waEl.innerText = "Tidak diisi (opsional)";
+                waEl.className = "font-medium text-gray-400 text-right";
+            }
+
+            document.getElementById("adm-modal-maint-warn").classList.toggle("hidden", !isJamMaintenanceWib());
+
+            const statusBox = document.getElementById("adm-modal-status-box");
+            const cekLink = document.getElementById("adm-modal-cek-link");
+            statusBox.classList.add("hidden");
+            cekLink.classList.add("hidden");
+
+            setTombolModalAdminState(false, false);
+
+            const modal = document.getElementById("modal-pilihan-admin");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function tutupModalPilihanAdmin(paksaTutup) {
+            if (sedangEksekusiAdmin && !paksaTutup) return;
+            const modal = document.getElementById("modal-pilihan-admin");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+            pendingAdminOrderDraft = null;
+            validasiForm();
+        }
+
+        function eksekusiLanjutQris() {
+            if (sedangEksekusiAdmin || !pendingAdminOrderDraft) return;
+            const draft = pendingAdminOrderDraft;
+            tutupModalPilihanAdmin(true);
+            lanjutBuatOrderQris(draft);
+        }
+
+        async function eksekusiAdminLangsungProses() {
+            if (sedangEksekusiAdmin || !pendingAdminOrderDraft) return;
+            const token = getAdminToken();
+            if (!token) {
+                sinkronBadgeAdmin();
+                tutupModalPilihanAdmin(true);
+                alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+                return;
+            }
+
+            const draft = pendingAdminOrderDraft;
+            simpanRiwayatPembeli(draft.no_hp, draft.no_wa_08, isProviderPln(), getLabelProviderTampil());
+
+            sedangEksekusiAdmin = true;
+            const statusBox = document.getElementById("adm-modal-status-box");
+            const statusText = document.getElementById("adm-modal-status-text");
+            const cekLink = document.getElementById("adm-modal-cek-link");
+            statusBox.classList.add("hidden");
+            cekLink.classList.add("hidden");
+            setTombolModalAdminState(true, false);
+
+            try {
+                const resp = await fetch(webAppUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "addTransactionAdmin",
+                        token: token,
+                        id_trx: draft.id_trx,
+                        kode_produk: draft.kode_produk,
+                        nama_produk: draft.nama_produk,
+                        no_hp: draft.no_hp,
+                        no_wa: draft.no_wa,
+                        total_bayar: draft.total_bayar,
+                        diskon: draft.diskon
+                    })
+                });
+                const resJson = await resp.json();
+
+                if (resJson && resJson.auth_error) {
+                    localStorage.removeItem(ADMIN_TOKEN_KEY);
+                    sinkronBadgeAdmin();
+                    sedangEksekusiAdmin = false;
+                    tutupModalPilihanAdmin(true);
+                    renderDaftarProduk();
+                    alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+                    return;
+                }
+
+                if (resJson && (resJson.success || resJson.status === "success")) {
+                    const stFinal = (resJson.status_trx || "PROSES").toString().toUpperCase().trim();
+                    const targetUrl = `bayar.html?id_trx=${encodeURIComponent(draft.id_trx)}&produk=${encodeURIComponent(draft.nama_produk)}&nomor=${encodeURIComponent(draft.no_hp)}&total_unik=${draft.total_bayar}&provider=${encodeURIComponent(draft.provider)}&kode_produk=${encodeURIComponent(draft.kode_produk)}&status=${encodeURIComponent(stFinal)}&gateway=ADMIN_MANUAL`;
+                    pendingAdminOrderDraft = null;
+                    window.location.href = targetUrl;
+                    return;
+                }
+
+                statusBox.className = "rounded-xl px-3 py-2.5 text-[11px] leading-relaxed border bg-red-500/15 border-red-500/40 text-red-200";
+                statusText.innerText = (resJson && resJson.message) ? resJson.message : "Gagal memproses order manual admin.";
+                statusBox.classList.remove("hidden");
+                sedangEksekusiAdmin = false;
+                setTombolModalAdminState(false, false);
+            } catch (err) {
+                // Jangan izinkan tembak ulang membabi-buta karena request mungkin sudah masuk ke GAS/OKEConnect
+                statusBox.className = "rounded-xl px-3 py-2.5 text-[11px] leading-relaxed border bg-amber-500/15 border-amber-500/40 text-amber-100";
+                statusText.innerText = `Koneksi terputus saat menunggu balasan server. Transaksi #${draft.id_trx} mungkin sudah tercatat & berjalan — cek statusnya dulu agar tidak dobel order.`;
+                cekLink.href = `bayar.html?id_trx=${encodeURIComponent(draft.id_trx)}&produk=${encodeURIComponent(draft.nama_produk)}&nomor=${encodeURIComponent(draft.no_hp)}&total_unik=${draft.total_bayar}&provider=${encodeURIComponent(draft.provider)}&kode_produk=${encodeURIComponent(draft.kode_produk)}&status=PROSES`;
+                cekLink.classList.remove("hidden");
+                statusBox.classList.remove("hidden");
+                sedangEksekusiAdmin = false;
+                setTombolModalAdminState(false, true);
+            }
+        }
+
+        // KLIK TOMBOL "PESAN SEKARANG!"
+        function prosesPesanSekarang() {
+            if (sedangMemprosesOrder || sedangEksekusiAdmin) return;
+            const draft = susunDraftOrder();
+            if (!draft) return;
+
+            // Khusus Admin & produk berbayar: munculkan modal pilihan langsung PROSES / MENUNGGU PEMBAYARAN
+            if (isAdminLoggedIn() && draft.total_bayar > 0) {
+                bukaModalPilihanAdmin(draft);
+                return;
+            }
+
+            // Pembeli biasa atau produk Gratis (Rp 0)
+            lanjutBuatOrderQris(draft);
         }
 
         // Reset state tombol jika user menekan tombol Back di HP (bfcache)
         window.addEventListener("pageshow", function() {
             sedangMemprosesOrder = false;
+            sedangEksekusiAdmin = false;
+            tutupModalPilihanAdmin(true);
             bersihkanCacheOrderLama();
+            sinkronBadgeAdmin();
             updateBannerMaintenance();
             setNomorTujuanSemua(getNomorTujuanBersih(), "atas");
             sinkronPanelInputBawah(false);
