@@ -917,6 +917,32 @@
                 applySiteTheme(ev.newValue || "default");
             }
         });
+        let temaSyncSedangJalan = false;
+
+        async function syncSiteThemeFromServer() {
+            if (temaSyncSedangJalan) return;
+            temaSyncSedangJalan = true;
+            try {
+                const resp = await fetch(`${webAppUrl}?action=getSiteTheme&_t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+                const json = await resp.json();
+                if (json && json.site_theme) {
+                    const serverTheme = normalizeSiteTheme(json.site_theme);
+                    if (serverTheme !== getSavedSiteTheme()) {
+                        saveSiteTheme(serverTheme);
+                    }
+                }
+            } catch (e) {} finally {
+                temaSyncSedangJalan = false;
+            }
+        }
+
+        document.addEventListener("visibilitychange", function() {
+            if (document.visibilityState === "visible") {
+                syncSiteThemeFromServer();
+            }
+        });
 
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
         const productsApiUrl = "https://api.deka-web.online/products.php";
@@ -2433,10 +2459,12 @@
             lanjutBuatOrderQris(draft);
         }
 
-        // Reset state tombol jika user menekan tombol Back di HP (bfcache)
+                // Reset state tombol jika user menekan tombol Back di HP (bfcache)
         window.addEventListener("pageshow", function() {
             applySiteTheme(getSavedSiteTheme());
+            syncSiteThemeFromServer();
             sedangMemprosesOrder = false;
+
             sedangEksekusiAdmin = false;
             tutupModalPilihanAdmin(true);
             bersihkanCacheOrderLama();
@@ -2447,12 +2475,19 @@
             validasiForm();
         });
 
-        applySiteTheme(getSavedSiteTheme());
+                applySiteTheme(getSavedSiteTheme());
+        syncSiteThemeFromServer();
+        setInterval(() => {
+            if (document.visibilityState === "visible") {
+                syncSiteThemeFromServer();
+            }
+        }, 30000);
         bersihkanCacheOrderLama();
         inisialisasiHeaderProvider();
         updateBannerMaintenance();
         setInterval(updateBannerMaintenance, 10000);
         muatProdukInstan();
+
     </script>
 </body>
 </html>
