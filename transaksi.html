@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
     <title>Transaksi - DeKa Reload</title>
+    <script>
+        (function () {
+            try {
+                var t = (localStorage.getItem("deka_site_theme_v1") || "default").toLowerCase().trim();
+                if (t === "doom" || t === "ironman") {
+                    document.documentElement.setAttribute("data-theme", t);
+                    var mc = document.querySelector('meta[name="theme-color"]');
+                    if (mc) mc.setAttribute("content", t === "doom" ? "#0f1614" : "#1b0b0e");
+                }
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -68,6 +81,424 @@
         }
         .maint-banner-active {
             animation: maintGlowPulse 1.15s ease-in-out infinite;
+        }
+
+        /* =========================================================
+           SISTEM TEMA (DEFAULT / DOCTOR DOOM / IRON MAN)
+           ========================================================= */
+        :root {
+            --bg-page: #111827;
+        }
+
+        html[data-theme="doom"] {
+            --bg-page: #0f1614;
+            --bg-container: rgba(15, 22, 20, 0.32);
+            --bg-header: rgba(15, 22, 20, 0.88);
+            --bg-card: rgba(26, 35, 33, 0.88);
+            --bg-card-inner: rgba(17, 25, 23, 0.90);
+            --bg-card-hover: rgba(34, 47, 44, 0.94);
+            --bg-image: url("bg-doom.jpg");
+            --bg-overlay: linear-gradient(180deg, rgba(12, 20, 17, 0.56) 0%, rgba(15, 22, 20, 0.70) 55%, rgba(9, 15, 13, 0.86) 100%);
+            --border-subtle: rgba(148, 163, 184, 0.30);
+            --border-strong: rgba(148, 163, 184, 0.50);
+            --text-primary: #f1f5f9;
+            --text-heading: #ecfdf5;
+            --text-muted: #9eb0a9;
+            --accent: #34d399;
+            --accent-soft: rgba(16, 185, 129, 0.16);
+            --accent-border: rgba(52, 211, 153, 0.55);
+            --accent-glow: rgba(16, 185, 129, 0.30);
+            --btn-primary-bg: #047857;
+            --btn-primary-hover: #059669;
+            --btn-primary-text: #ffffff;
+            --btn-primary-shadow: rgba(16, 185, 129, 0.38);
+            --btn-secondary-bg: #0369a1;
+            --btn-secondary-hover: #0284c7;
+            --btn-disabled-bg: rgba(30, 41, 38, 0.92);
+            --btn-disabled-text: #7c8f88;
+            --selected-bg: linear-gradient(135deg, rgba(6, 78, 59, 0.96), rgba(4, 120, 87, 0.95));
+            --selected-border: #34d399;
+            --selected-shadow: rgba(16, 185, 129, 0.36);
+            --selected-sub: #d1fae5;
+            --selected-badge-bg: rgba(6, 78, 59, 0.90);
+            --selected-badge-border: rgba(110, 231, 183, 0.45);
+            --selected-note-bg: rgba(2, 44, 34, 0.65);
+            --input-bg: rgba(16, 24, 22, 0.94);
+            --input-border: rgba(148, 163, 184, 0.38);
+            --input-focus: #34d399;
+            --pay-box-bg: rgba(6, 78, 59, 0.40);
+            --pay-box-border: #10b981;
+            --pay-box-sub: #a7f3d0;
+            --dropdown-bg: rgba(20, 29, 27, 0.97);
+            --modal-bg: rgba(22, 31, 29, 0.97);
+            --modal-backdrop: rgba(8, 14, 12, 0.82);
+            --sticky-bg: rgba(13, 20, 18, 0.92);
+            --nav-active: #34d399;
+            --nav-inactive: #9eb0a9;
+            --badge-step-bg: #047857;
+            --badge-step-text: #ffffff;
+            --chip-tempel-bg: rgba(16, 185, 129, 0.18);
+            --chip-tempel-border: rgba(52, 211, 153, 0.45);
+            --chip-tempel-text: #6ee7b7;
+            --accent-check: #10b981;
+        }
+
+        html[data-theme="ironman"] {
+            --bg-page: #1b0b0e;
+            --bg-container: rgba(27, 11, 14, 0.32);
+            --bg-header: rgba(27, 11, 14, 0.88);
+            --bg-card: rgba(42, 17, 21, 0.88);
+            --bg-card-inner: rgba(29, 12, 15, 0.90);
+            --bg-card-hover: rgba(58, 22, 28, 0.94);
+            --bg-image: url("bg-ironman.jpg");
+            --bg-overlay: linear-gradient(180deg, rgba(24, 9, 12, 0.54) 0%, rgba(27, 11, 14, 0.70) 55%, rgba(16, 6, 8, 0.86) 100%);
+            --border-subtle: rgba(234, 179, 8, 0.32);
+            --border-strong: rgba(243, 201, 105, 0.58);
+            --text-primary: #f8f1e7;
+            --text-heading: #f3c969;
+            --text-muted: #cbb5a7;
+            --accent: #22d3ee;
+            --accent-soft: rgba(34, 211, 238, 0.15);
+            --accent-border: rgba(34, 211, 238, 0.56);
+            --accent-glow: rgba(34, 211, 238, 0.30);
+            --btn-primary-bg: #0e7490;
+            --btn-primary-hover: #0891b2;
+            --btn-primary-text: #ffffff;
+            --btn-primary-shadow: rgba(34, 211, 238, 0.36);
+            --btn-secondary-bg: #b45309;
+            --btn-secondary-hover: #d97706;
+            --btn-disabled-bg: rgba(53, 22, 27, 0.92);
+            --btn-disabled-text: #a58f83;
+            --selected-bg: linear-gradient(135deg, rgba(14, 116, 144, 0.96), rgba(8, 145, 178, 0.94));
+            --selected-border: #22d3ee;
+            --selected-shadow: rgba(34, 211, 238, 0.34);
+            --selected-sub: #cffafe;
+            --selected-badge-bg: rgba(22, 78, 99, 0.90);
+            --selected-badge-border: rgba(103, 232, 249, 0.45);
+            --selected-note-bg: rgba(12, 46, 58, 0.65);
+            --input-bg: rgba(28, 11, 14, 0.94);
+            --input-border: rgba(243, 201, 105, 0.38);
+            --input-focus: #22d3ee;
+            --pay-box-bg: rgba(14, 116, 144, 0.28);
+            --pay-box-border: #22d3ee;
+            --pay-box-sub: #a5f3fc;
+            --dropdown-bg: rgba(36, 14, 18, 0.97);
+            --modal-bg: rgba(38, 15, 19, 0.97);
+            --modal-backdrop: rgba(18, 6, 9, 0.84);
+            --sticky-bg: rgba(25, 10, 13, 0.92);
+            --nav-active: #22d3ee;
+            --nav-inactive: #cbb5a7;
+            --badge-step-bg: #0e7490;
+            --badge-step-text: #ffffff;
+            --chip-tempel-bg: rgba(34, 211, 238, 0.16);
+            --chip-tempel-border: rgba(34, 211, 238, 0.45);
+            --chip-tempel-text: #67e8f9;
+            --accent-check: #22d3ee;
+        }
+
+        /* Background gambar mobile-safe (tidak glitch saat scroll di iOS/Android) */
+        html[data-theme="doom"],
+        html[data-theme="ironman"] {
+            background-color: var(--bg-page);
+            min-height: 100%;
+        }
+        html[data-theme="doom"] body,
+        html[data-theme="ironman"] body {
+            background-color: transparent !important;
+            color: var(--text-primary) !important;
+            position: relative;
+            z-index: 0;
+            min-height: 100vh;
+        }
+        html[data-theme="doom"] body::before,
+        html[data-theme="ironman"] body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background-color: var(--bg-page);
+            background-image: var(--bg-overlay), var(--bg-image);
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+        }
+
+        html[data-theme] #page-wrapper {
+            background-color: var(--bg-container) !important;
+        }
+
+        /* Header & Bottom Nav */
+        html[data-theme] header {
+            background-color: var(--bg-header) !important;
+            border-bottom-color: var(--border-subtle) !important;
+        }
+        html[data-theme] header a {
+            background-color: var(--bg-card) !important;
+            border-color: var(--border-subtle) !important;
+            color: var(--text-primary) !important;
+        }
+        html[data-theme] header a:hover {
+            background-color: var(--bg-card-hover) !important;
+            border-color: var(--accent-border) !important;
+        }
+        html[data-theme] #judul-header,
+        html[data-theme] #nama-provider-card,
+        html[data-theme] section h3 {
+            color: var(--text-heading) !important;
+        }
+        html[data-theme] nav {
+            background-color: var(--sticky-bg) !important;
+            border-top-color: var(--border-subtle) !important;
+        }
+        html[data-theme] nav a.text-blue-500 {
+            color: var(--nav-active) !important;
+        }
+        html[data-theme] nav a.text-gray-400 {
+            color: var(--nav-inactive) !important;
+        }
+
+        /* Kartu & Step Badge */
+        html[data-theme] section > div.bg-gray-800 {
+            background-color: var(--bg-card) !important;
+            border-color: var(--border-subtle) !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        html[data-theme="doom"] section > div.bg-gray-800 {
+            box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(203, 213, 225, 0.12);
+        }
+        html[data-theme="ironman"] section > div.bg-gray-800 {
+            box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(243, 201, 105, 0.16);
+        }
+        html[data-theme] section > div.bg-gray-800 .bg-gray-900.border-gray-700 {
+            background-color: var(--bg-card-inner) !important;
+            border-color: var(--border-strong) !important;
+        }
+        html[data-theme] span.rounded-full.bg-blue-600 {
+            background-color: var(--badge-step-bg) !important;
+            color: var(--badge-step-text) !important;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Input Nomor & WA */
+        html[data-theme] #input-nomor-atas,
+        html[data-theme] #input-nomor-bawah,
+        html[data-theme] #input-wa.border-gray-600 {
+            background-color: var(--input-bg) !important;
+            border-color: var(--input-border) !important;
+            color: var(--text-primary) !important;
+        }
+        html[data-theme] #input-wa.border-amber-500\/80 {
+            background-color: var(--input-bg) !important;
+            color: var(--text-primary) !important;
+        }
+        html[data-theme] #input-nomor-atas:focus,
+        html[data-theme] #input-nomor-bawah:focus,
+        html[data-theme] #input-wa.border-gray-600:focus {
+            border-color: var(--input-focus) !important;
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+        html[data-theme] #input-nomor-atas::placeholder,
+        html[data-theme] #input-nomor-bawah::placeholder,
+        html[data-theme] #input-wa::placeholder {
+            color: var(--text-muted) !important;
+            opacity: 0.72;
+        }
+        html[data-theme] #btn-clear-nomor-atas,
+        html[data-theme] #btn-clear-nomor-bawah,
+        html[data-theme] #btn-clear-wa {
+            background-color: var(--bg-card-hover) !important;
+            color: var(--text-primary) !important;
+        }
+        html[data-theme] button.bg-blue-600\/20 {
+            background-color: var(--chip-tempel-bg) !important;
+            border-color: var(--chip-tempel-border) !important;
+            color: var(--chip-tempel-text) !important;
+        }
+        html[data-theme] button.bg-blue-600\/20:hover {
+            background-color: var(--btn-primary-bg) !important;
+            color: #ffffff !important;
+        }
+        html[data-theme] #cek-wa-sama {
+            accent-color: var(--accent-check);
+        }
+
+        /* Dropdown Riwayat Nomor */
+        html[data-theme] #dropdown-riwayat-atas,
+        html[data-theme] #dropdown-riwayat-bawah {
+            background-color: var(--dropdown-bg) !important;
+            border-color: var(--border-strong) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        html[data-theme] #dropdown-riwayat-atas > div:first-child,
+        html[data-theme] #dropdown-riwayat-bawah > div:first-child {
+            background-color: var(--bg-header) !important;
+            border-bottom-color: var(--border-subtle) !important;
+        }
+        html[data-theme] #list-riwayat-atas > div:hover,
+        html[data-theme] #list-riwayat-bawah > div:hover {
+            background-color: var(--bg-card-hover) !important;
+        }
+        html[data-theme] #list-riwayat-atas .bg-gray-900,
+        html[data-theme] #list-riwayat-bawah .bg-gray-900 {
+            background-color: var(--bg-card-inner) !important;
+            border-color: var(--border-subtle) !important;
+            color: var(--text-muted) !important;
+        }
+
+        /* Filter Kategori & Kartu Produk */
+        html[data-theme] #filter-kategori button.bg-blue-600 {
+            background-color: var(--btn-primary-bg) !important;
+            border-color: var(--accent) !important;
+            color: var(--btn-primary-text) !important;
+            box-shadow: 0 0 12px var(--accent-glow) !important;
+        }
+        html[data-theme] #filter-kategori button.bg-gray-900 {
+            background-color: var(--bg-card-inner) !important;
+            border-color: var(--border-subtle) !important;
+            color: var(--text-primary) !important;
+        }
+        html[data-theme] #filter-kategori button.bg-gray-900:hover {
+            border-color: var(--accent-border) !important;
+        }
+
+        html[data-theme] .produk-card.bg-gray-900\/90 {
+            background-color: var(--bg-card-inner) !important;
+            border-color: var(--border-subtle) !important;
+        }
+        html[data-theme] .produk-card.bg-gray-900\/90:hover {
+            background-color: var(--bg-card-hover) !important;
+            border-color: var(--accent-border) !important;
+        }
+        html[data-theme] .produk-card.bg-gray-900\/90 h4 {
+            color: var(--text-primary) !important;
+        }
+        html[data-theme] .produk-card.bg-gray-900\/90 .text-blue-400 {
+            color: var(--accent) !important;
+        }
+        html[data-theme] .produk-card.bg-gray-900\/90 .text-gray-300 {
+            color: var(--text-muted) !important;
+        }
+        html[data-theme] .produk-card.bg-blue-600 {
+            background: var(--selected-bg) !important;
+            border-color: var(--selected-border) !important;
+            box-shadow: 0 10px 26px -6px var(--selected-shadow) !important;
+        }
+        html[data-theme] .produk-card.bg-blue-600 .text-blue-100,
+        html[data-theme] .produk-card.bg-blue-600 .text-blue-200,
+        html[data-theme] .produk-card.bg-blue-600 .text-blue-50 {
+            color: var(--selected-sub) !important;
+        }
+        html[data-theme] .produk-card.bg-blue-600 .bg-blue-800\/80 {
+            background-color: var(--selected-badge-bg) !important;
+            border-color: var(--selected-badge-border) !important;
+        }
+        html[data-theme] .produk-card.bg-blue-600 .bg-blue-950\/50 {
+            background-color: var(--selected-note-bg) !important;
+            border-color: var(--selected-badge-border) !important;
+        }
+
+        /* Langkah 3: Kotak Pembayaran QRIS (Ikon QR Wajib Latar Putih Polos) */
+        html[data-theme] div.bg-blue-950\/40.border-blue-500 {
+            background-color: var(--pay-box-bg) !important;
+            border-color: var(--pay-box-border) !important;
+        }
+        html[data-theme] div.bg-blue-950\/40.border-blue-500 .text-blue-300 {
+            color: var(--pay-box-sub) !important;
+        }
+        html[data-theme] div.bg-blue-950\/40.border-blue-500 .bg-blue-500 {
+            background-color: var(--btn-primary-bg) !important;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .qris-safe-icon {
+            background-color: #ffffff !important;
+        }
+        .qris-safe-icon i {
+            color: #111827 !important;
+        }
+
+        /* Sticky Checkout Bar */
+        html[data-theme] #sticky-checkout-bar {
+            background-color: var(--sticky-bg) !important;
+            border-top-color: var(--border-subtle) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        html[data-theme] #panel-input-bawah > div > div {
+            border-bottom-color: var(--border-subtle) !important;
+        }
+        html[data-theme] #info-tujuan-mini {
+            background-color: var(--bg-card-inner) !important;
+            border-color: var(--border-subtle) !important;
+        }
+        html[data-theme] #btn-pesan:not(:disabled) {
+            background-color: var(--btn-primary-bg) !important;
+            color: var(--btn-primary-text) !important;
+            box-shadow: 0 6px 20px -4px var(--btn-primary-shadow) !important;
+        }
+        html[data-theme] #btn-pesan:not(:disabled):hover {
+            background-color: var(--btn-primary-hover) !important;
+        }
+        html[data-theme] #btn-pesan:disabled {
+            background-color: var(--btn-disabled-bg) !important;
+            color: var(--btn-disabled-text) !important;
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Modal Pilihan Admin */
+        html[data-theme] #modal-pilihan-admin {
+            background-color: var(--modal-backdrop) !important;
+        }
+        html[data-theme] #modal-pilihan-admin > div {
+            background-color: var(--modal-bg) !important;
+            border-color: var(--border-strong) !important;
+        }
+        html[data-theme] #modal-pilihan-admin h3 {
+            color: var(--text-heading) !important;
+        }
+        html[data-theme] #modal-pilihan-admin .bg-gray-900\/90 {
+            background-color: var(--bg-card-inner) !important;
+            border-color: var(--border-subtle) !important;
+        }
+        html[data-theme] #btn-adm-langsung-proses {
+            background-color: var(--btn-primary-bg) !important;
+        }
+        html[data-theme] #btn-adm-langsung-proses:hover {
+            background-color: var(--btn-primary-hover) !important;
+        }
+        html[data-theme] #btn-adm-tunggu-bayar {
+            background-color: var(--btn-secondary-bg) !important;
+        }
+        html[data-theme] #btn-adm-tunggu-bayar:hover {
+            background-color: var(--btn-secondary-hover) !important;
+        }
+        html[data-theme] #btn-adm-batal-modal {
+            background-color: var(--bg-card-hover) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Kontras Teks Umum & Aksen (Jangan timpa status merah/amber/hijau WA) */
+        html[data-theme] .text-blue-400,
+        html[data-theme] #indikator-sync {
+            color: var(--accent) !important;
+        }
+        html[data-theme] .text-blue-300 {
+            color: var(--pay-box-sub) !important;
+        }
+        html[data-theme] .text-gray-400 {
+            color: var(--text-muted) !important;
+        }
+        html[data-theme] .text-gray-300,
+        html[data-theme] .text-gray-200 {
+            color: var(--text-primary) !important;
+        }
+        html[data-theme] #total-harga-display {
+            color: var(--text-heading) !important;
         }
     </style>
 </head>
@@ -209,7 +640,7 @@
 
                 <div class="bg-blue-950/40 border-2 border-blue-500 rounded-xl p-3 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center flex-shrink-0">
+                        <div class="qris-safe-icon w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-qrcode text-gray-900 text-xl"></i>
                         </div>
                         <div class="min-w-0">
@@ -437,6 +868,56 @@
     </div>
 
     <script>
+        // ==========================================
+        // MANAJEMEN TEMA WEBSITE (DEFAULT / DOOM / IRONMAN)
+        // ==========================================
+        const SITE_THEME_KEY = "deka_site_theme_v1";
+
+        function normalizeSiteTheme(themeName) {
+            const val = (themeName || "").toString().toLowerCase().trim();
+            return (val === "doom" || val === "ironman") ? val : "default";
+        }
+
+        function getSavedSiteTheme() {
+            try {
+                return normalizeSiteTheme(localStorage.getItem(SITE_THEME_KEY));
+            } catch (e) {
+                return "default";
+            }
+        }
+
+        function applySiteTheme(themeName) {
+            const theme = normalizeSiteTheme(themeName);
+            if (theme === "default") {
+                document.documentElement.removeAttribute("data-theme");
+            } else {
+                document.documentElement.setAttribute("data-theme", theme);
+            }
+            const metaColor = document.querySelector('meta[name="theme-color"]');
+            if (metaColor) {
+                metaColor.setAttribute(
+                    "content",
+                    theme === "doom" ? "#0f1614" : (theme === "ironman" ? "#1b0b0e" : "#111827")
+                );
+            }
+            return theme;
+        }
+
+        function saveSiteTheme(themeName) {
+            const theme = normalizeSiteTheme(themeName);
+            try {
+                localStorage.setItem(SITE_THEME_KEY, theme);
+            } catch (e) {}
+            // Titik integrasi backend Google Sheets / Apps Script bila nanti dibutuhkan
+            return applySiteTheme(theme);
+        }
+
+        window.addEventListener("storage", function(ev) {
+            if (ev.key === SITE_THEME_KEY) {
+                applySiteTheme(ev.newValue || "default");
+            }
+        });
+
         const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
         const productsApiUrl = "https://api.deka-web.online/products.php";
         const riwayatApiUrl = "https://api.deka-web.online/riwayat.php";
@@ -1954,6 +2435,7 @@
 
         // Reset state tombol jika user menekan tombol Back di HP (bfcache)
         window.addEventListener("pageshow", function() {
+            applySiteTheme(getSavedSiteTheme());
             sedangMemprosesOrder = false;
             sedangEksekusiAdmin = false;
             tutupModalPilihanAdmin(true);
@@ -1965,6 +2447,7 @@
             validasiForm();
         });
 
+        applySiteTheme(getSavedSiteTheme());
         bersihkanCacheOrderLama();
         inisialisasiHeaderProvider();
         updateBannerMaintenance();
