@@ -5,14 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111827">
   <title>DeKa Reload - Top Up &amp; Payment</title>
-  <script>
+    <script>
     (function () {
       try {
         var t = (localStorage.getItem("deka_site_theme_v1") || "default").toLowerCase().trim();
-        if (t === "doom" || t === "ironman") {
+        var themeColors = {
+          doom: "#0f1614",
+          ironman: "#1b0b0e",
+          nika: "#f4f5f9",
+          sanji: "#14120b",
+          barca: "#0b1530"
+        };
+        if (themeColors[t]) {
           document.documentElement.setAttribute("data-theme", t);
           var mc = document.querySelector('meta[name="theme-color"]');
-          if (mc) mc.setAttribute("content", t === "doom" ? "#0f1614" : "#1b0b0e");
+          if (mc) mc.setAttribute("content", themeColors[t]);
         }
       } catch (e) {}
     })();
@@ -135,18 +142,150 @@
       --badge-step-bg: #0e7490;
       --badge-step-text: #ffffff;
       --admin-panel-border: rgba(243, 201, 105, 0.50);
-      --admin-panel-title: #f3c969;
+            --admin-panel-title: #f3c969;
       --card-inset: rgba(243, 201, 105, 0.16);
+    }
+
+    html[data-theme="nika"] {
+      --bg-page: #f4f5f9;
+      --bg-container: rgba(255, 255, 255, 0.24);
+      --bg-header: rgba(255, 255, 255, 0.90);
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-inner: rgba(244, 245, 250, 0.94);
+      --bg-card-hover: rgba(235, 238, 248, 0.97);
+      --bg-image: url("bg-nika.png");
+      --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(248, 249, 252, 0.68) 55%, rgba(241, 245, 249, 0.86) 100%);
+      --border-subtle: rgba(100, 116, 139, 0.28);
+      --border-strong: rgba(124, 58, 237, 0.44);
+      --text-primary: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #475569;
+      --accent: #7c3aed;
+      --accent-soft: rgba(124, 58, 237, 0.12);
+      --accent-border: rgba(124, 58, 237, 0.52);
+      --accent-glow: rgba(124, 58, 237, 0.24);
+      --btn-primary-bg: #6d28d9;
+      --btn-primary-hover: #7c3aed;
+      --btn-primary-text: #ffffff;
+      --btn-primary-shadow: rgba(109, 40, 217, 0.30);
+      --btn-secondary-bg: #b91c1c;
+      --btn-secondary-hover: #dc2626;
+      --btn-disabled-bg: rgba(226, 232, 240, 0.94);
+      --btn-disabled-text: #64748b;
+      --input-bg: rgba(255, 255, 255, 0.96);
+      --input-border: rgba(100, 116, 139, 0.38);
+      --input-focus: #7c3aed;
+      --dropdown-bg: rgba(255, 255, 255, 0.98);
+      --modal-bg: rgba(255, 255, 255, 0.98);
+      --modal-backdrop: rgba(15, 23, 42, 0.55);
+      --sticky-bg: rgba(255, 255, 255, 0.94);
+      --nav-active: #6d28d9;
+      --nav-inactive: #64748b;
+      --badge-step-bg: #6d28d9;
+      --badge-step-text: #ffffff;
+      --admin-panel-border: rgba(124, 58, 237, 0.42);
+      --admin-panel-title: #6d28d9;
+      --card-inset: rgba(255, 255, 255, 0.78);
+    }
+
+    html[data-theme="sanji"] {
+      --bg-page: #14120b;
+      --bg-container: rgba(20, 18, 11, 0.32);
+      --bg-header: rgba(20, 18, 11, 0.88);
+      --bg-card: rgba(34, 29, 14, 0.88);
+      --bg-card-inner: rgba(22, 19, 9, 0.90);
+      --bg-card-hover: rgba(48, 41, 19, 0.94);
+      --bg-image: url("bg-sanji.png");
+      --bg-overlay: linear-gradient(180deg, rgba(20, 17, 8, 0.50) 0%, rgba(20, 18, 11, 0.68) 55%, rgba(12, 10, 5, 0.86) 100%);
+      --border-subtle: rgba(250, 204, 21, 0.28);
+      --border-strong: rgba(253, 224, 71, 0.54);
+      --text-primary: #fefce8;
+      --text-heading: #fde047;
+      --text-muted: #cbbd92;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.16);
+      --accent-border: rgba(250, 204, 21, 0.56);
+      --accent-glow: rgba(250, 204, 21, 0.28);
+      --btn-primary-bg: #eab308;
+      --btn-primary-hover: #facc15;
+      --btn-primary-text: #111827;
+      --btn-primary-shadow: rgba(250, 204, 21, 0.34);
+      --btn-secondary-bg: #c2410c;
+      --btn-secondary-hover: #ea580c;
+      --btn-disabled-bg: rgba(42, 36, 17, 0.92);
+      --btn-disabled-text: #9e916b;
+      --input-bg: rgba(22, 19, 9, 0.94);
+      --input-border: rgba(250, 204, 21, 0.36);
+      --input-focus: #facc15;
+      --dropdown-bg: rgba(30, 26, 12, 0.97);
+      --modal-bg: rgba(32, 27, 13, 0.97);
+      --modal-backdrop: rgba(12, 10, 5, 0.86);
+      --sticky-bg: rgba(19, 16, 8, 0.92);
+      --nav-active: #facc15;
+      --nav-inactive: #cbbd92;
+      --badge-step-bg: #eab308;
+      --badge-step-text: #111827;
+      --admin-panel-border: rgba(250, 204, 21, 0.48);
+      --admin-panel-title: #fde047;
+      --card-inset: rgba(250, 204, 21, 0.14);
+    }
+
+    html[data-theme="barca"] {
+      --bg-page: #0b1530;
+      --bg-container: rgba(11, 21, 48, 0.32);
+      --bg-header: rgba(11, 21, 48, 0.88);
+      --bg-card: rgba(18, 28, 60, 0.88);
+      --bg-card-inner: rgba(12, 20, 44, 0.90);
+      --bg-card-hover: rgba(38, 20, 52, 0.94);
+      --bg-image: url("bg-barca.png");
+      --bg-overlay: linear-gradient(180deg, rgba(11, 21, 48, 0.54) 0%, rgba(18, 12, 34, 0.68) 55%, rgba(28, 7, 20, 0.86) 100%);
+      --border-subtle: rgba(165, 0, 68, 0.45);
+      --border-strong: rgba(237, 187, 0, 0.55);
+      --text-primary: #f8fafc;
+      --text-heading: #edbb00;
+      --text-muted: #b8c4e0;
+      --accent: #edbb00;
+      --accent-soft: rgba(237, 187, 0, 0.16);
+      --accent-border: rgba(237, 187, 0, 0.56);
+      --accent-glow: rgba(237, 187, 0, 0.28);
+      --btn-primary-bg: #004d98;
+      --btn-primary-hover: #0a66c2;
+      --btn-primary-text: #ffffff;
+      --btn-primary-shadow: rgba(0, 77, 152, 0.42);
+      --btn-secondary-bg: #a50044;
+      --btn-secondary-hover: #c40054;
+      --btn-disabled-bg: rgba(24, 34, 66, 0.92);
+      --btn-disabled-text: #8b9bbd;
+      --input-bg: rgba(12, 20, 44, 0.94);
+      --input-border: rgba(237, 187, 0, 0.36);
+      --input-focus: #edbb00;
+      --dropdown-bg: rgba(15, 24, 52, 0.97);
+      --modal-bg: rgba(17, 26, 56, 0.97);
+      --modal-backdrop: rgba(8, 14, 32, 0.86);
+      --sticky-bg: rgba(11, 19, 42, 0.92);
+      --nav-active: #edbb00;
+      --nav-inactive: #b8c4e0;
+      --badge-step-bg: #a50044;
+      --badge-step-text: #ffffff;
+      --admin-panel-border: rgba(237, 187, 0, 0.50);
+      --admin-panel-title: #edbb00;
+      --card-inset: rgba(237, 187, 0, 0.16);
     }
 
     /* Background gambar mobile-safe (tidak glitch saat scroll di iOS/Android) */
     html[data-theme="doom"],
-    html[data-theme="ironman"] {
+    html[data-theme="ironman"],
+    html[data-theme="nika"],
+    html[data-theme="sanji"],
+    html[data-theme="barca"] {
       background-color: var(--bg-page);
       min-height: 100%;
     }
     html[data-theme="doom"] body,
-    html[data-theme="ironman"] body {
+    html[data-theme="ironman"] body,
+    html[data-theme="nika"] body,
+    html[data-theme="sanji"] body,
+    html[data-theme="barca"] body {
       background-color: transparent !important;
       color: var(--text-primary) !important;
       position: relative;
@@ -154,7 +293,10 @@
       min-height: 100vh;
     }
     html[data-theme="doom"] body::before,
-    html[data-theme="ironman"] body::before {
+    html[data-theme="ironman"] body::before,
+    html[data-theme="nika"] body::before,
+    html[data-theme="sanji"] body::before,
+    html[data-theme="barca"] body::before {
       content: "";
       position: fixed;
       inset: 0;
@@ -533,10 +675,126 @@
     html[data-theme] .text-gray-200 {
       color: var(--text-primary) !important;
     }
-    html[data-theme] #modal-detail-trx-admin #det-trx-id,
+        html[data-theme] #modal-detail-trx-admin #det-trx-id,
     html[data-theme] #list-riwayat span.font-mono.bg-gray-900 {
       border-color: var(--border-subtle) !important;
     }
+
+    /* Penyesuaian Kontras Terang Khusus Tema Luffy Nika (Putih) */
+    html[data-theme="nika"] #carousel-banner-wrap {
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.22), 0 0 0 1px var(--card-inset);
+    }
+    html[data-theme="nika"] #grid-produk-utama a > div,
+    html[data-theme="nika"] #card-info-layanan {
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.16), inset 0 1px 0 var(--card-inset);
+    }
+    html[data-theme="nika"] #grid-produk-utama a > span {
+      text-shadow: 0 1px 5px rgba(255, 255, 255, 0.94);
+    }
+    html[data-theme="nika"] #modal-login-admin > div,
+    html[data-theme="nika"] #modal-pg-admin > div,
+    html[data-theme="nika"] #modal-tema > div,
+    html[data-theme="nika"] #modal-detail-struk-lap > div,
+    html[data-theme="nika"] #modal-detail-trx-admin > div,
+    html[data-theme="nika"] #modal-edit-trx > div,
+    html[data-theme="nika"] #modal-duplikat-trx > div,
+    html[data-theme="nika"] #modal-hapus-trx > div,
+    html[data-theme="nika"] #modal-panduan > div,
+    html[data-theme="nika"] #modal-password > div {
+      box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.26), inset 0 1px 0 var(--card-inset);
+    }
+    html[data-theme="nika"] .text-white,
+    html[data-theme="nika"] .text-gray-100 {
+      color: #0f172a !important;
+    }
+    html[data-theme="nika"] .text-emerald-400,
+    html[data-theme="nika"] .text-emerald-300,
+    html[data-theme="nika"] .text-green-400,
+    html[data-theme="nika"] .text-green-300 {
+      color: #047857 !important;
+    }
+    html[data-theme="nika"] .text-amber-400,
+    html[data-theme="nika"] .text-amber-300,
+    html[data-theme="nika"] .text-amber-200,
+    html[data-theme="nika"] .text-yellow-400,
+    html[data-theme="nika"] .text-yellow-300 {
+      color: #b45309 !important;
+    }
+    html[data-theme="nika"] .text-amber-100\/85 {
+      color: #78350f !important;
+    }
+    html[data-theme="nika"] .text-red-400,
+    html[data-theme="nika"] .text-red-300,
+    html[data-theme="nika"] .text-red-200 {
+      color: #b91c1c !important;
+    }
+    html[data-theme="nika"] .text-cyan-400,
+    html[data-theme="nika"] .text-cyan-300 {
+      color: #0e7490 !important;
+    }
+    html[data-theme="nika"] .text-sky-400,
+    html[data-theme="nika"] .text-sky-300 {
+      color: #0369a1 !important;
+    }
+    html[data-theme="nika"] .text-indigo-400,
+    html[data-theme="nika"] .text-indigo-300 {
+      color: #4338ca !important;
+    }
+    html[data-theme="nika"] .text-purple-300,
+    html[data-theme="nika"] .text-purple-200 {
+      color: #6d28d9 !important;
+    }
+    html[data-theme="nika"] .text-blue-200 {
+      color: #1e40af !important;
+    }
+    /* Pertahankan teks putih pada tombol solid, badge aktif, dan tab aktif */
+    html[data-theme="nika"] #btn-submit-login,
+    html[data-theme="nika"] #lap-struk-link-bayar,
+    html[data-theme="nika"] #btn-simpan-edit-trx,
+    html[data-theme="nika"] #btn-dup-pending,
+    html[data-theme="nika"] #btn-dup-proses,
+    html[data-theme="nika"] #btn-konfirmasi-hapus-trx,
+    html[data-theme="nika"] #btn-tg-save-all.bg-sky-600,
+    html[data-theme="nika"] #btn-wa-save-all.bg-green-600,
+    html[data-theme="nika"] #modal-panduan button.bg-blue-600,
+    html[data-theme="nika"] #modal-password button.bg-blue-600,
+    html[data-theme="nika"] #tab-lap-hariIni.bg-blue-600,
+    html[data-theme="nika"] #tab-lap-tigaPuluhHari.bg-blue-600,
+    html[data-theme="nika"] #tab-lap-bulanan.bg-blue-600,
+    html[data-theme="nika"] #tg-filter-tabs button.bg-sky-600,
+    html[data-theme="nika"] #wa-filter-tabs button.bg-green-600,
+    html[data-theme="nika"] #modal-panduan span.rounded-full.bg-blue-600,
+    html[data-theme="nika"] .theme-option-card.is-active .rounded-full,
+    html[data-theme="nika"] #banner-maint-pill,
+    html[data-theme="nika"] #det-btn-edit:hover,
+    html[data-theme="nika"] #det-btn-duplikat:hover,
+    html[data-theme="nika"] #det-btn-struk:hover,
+    html[data-theme="nika"] #det-btn-hapus:hover,
+    html[data-theme="nika"] #lap-struk-btn-hapus:hover,
+    html[data-theme="nika"] #modal-panduan a.hover\:bg-green-600:hover,
+    html[data-theme="nika"] #tg-list-templates button.hover\:bg-sky-600:hover,
+    html[data-theme="nika"] #wa-list-templates button.hover\:bg-green-600:hover {
+      color: #ffffff !important;
+    }
+    html[data-theme="nika"] #det-btn-cek:hover {
+      color: #111827 !important;
+    }
+    /* Pertahankan teks terang di dalam banner merah maintenance & toast gelap */
+    html[data-theme="nika"] #banner-maint-title,
+    html[data-theme="nika"] #banner-maint-desc,
+    html[data-theme="nika"] #banner-maint-meta,
+    html[data-theme="nika"] #banner-maint-icon,
+    html[data-theme="nika"] #banner-maintenance-card button {
+      color: #fef3c7 !important;
+    }
+    html[data-theme="nika"] #toast-deka.bg-emerald-950\/95 { color: #d1fae5 !important; }
+    html[data-theme="nika"] #toast-deka.bg-red-950\/95 { color: #fecaca !important; }
+    html[data-theme="nika"] #toast-deka.bg-amber-950\/95 { color: #fde68a !important; }
+    html[data-theme="nika"] #toast-deka.bg-gray-800\/95 { color: #dbeafe !important; }
+    html[data-theme="nika"] #toast-deka .text-emerald-400 { color: #34d399 !important; }
+    html[data-theme="nika"] #toast-deka .text-red-400 { color: #f87171 !important; }
+    html[data-theme="nika"] #toast-deka .text-amber-400 { color: #fbbf24 !important; }
+    html[data-theme="nika"] #toast-deka .text-blue-400 { color: #60a5fa !important; }
   </style>
 </head>
 <body class="bg-gray-900 text-white flex justify-center">
@@ -691,23 +949,14 @@
       </div>
     </section>
 
-    <!-- Banner Promo Slider -->
+       <!-- Banner Promo Slider -->
     <section class="p-4 pt-3">
       <div id="carousel-banner-wrap" class="relative w-full overflow-hidden rounded-2xl shadow-lg h-36 border border-gray-700">
-        <div id="carousel-inner" class="flex transition-transform duration-500 ease-in-out w-full h-full">
-          <div class="w-full h-full flex-shrink-0">
-            <img src="banner1.png" alt="Flash Sale Kuota" class="w-full h-full object-cover">
-          </div>
-          <div class="w-full h-full flex-shrink-0">
-            <img src="banner2.png" alt="Top Up E-Wallet" class="w-full h-full object-cover">
-          </div>
-        </div>
-        <div class="absolute bottom-2 w-full flex justify-center gap-1.5 z-10">
-          <span class="w-2 h-2 rounded-full bg-white/80 transition-all dot-indicator shadow"></span>
-          <span class="w-2 h-2 rounded-full bg-white/30 transition-all dot-indicator shadow"></span>
-        </div>
+        <div id="carousel-inner" class="flex transition-transform duration-500 ease-in-out w-full h-full"></div>
+        <div id="carousel-dots" class="absolute bottom-2 w-full flex justify-center gap-1.5 z-10"></div>
       </div>
     </section>
+
 
     <!-- Menu Utama / Category Grid -->
     <section class="px-4 py-2">
@@ -797,7 +1046,7 @@
           <i class="fas fa-shield-alt text-xl text-blue-400"></i>
           <div>
             <h4 class="font-bold text-xs">Transaksi Aman &amp; Terpercaya</h4>
-            <p class="text-[10px] text-gray-400">Didukung sistem otomatis 24 jam nonstop (saat maintenance 23:30–00:30 WIB order tetap dicoba 1x; gagal maintenance otomatis diulang pukul 00:30 WIB).</p>
+            <p class="text-[10px] text-gray-400">Didukung sistem otomatis 24 jam nonstop (maintenance 23:40–00:20).</p>
           </div>
         </div>
         <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan." target="_blank" class="border-t border-gray-700 pt-3 flex items-center justify-between group">
@@ -825,9 +1074,9 @@
       </button>
     </nav>
 
-    <!-- MODAL PEMILIH TEMA WEBSITE -->
+        <!-- MODAL PEMILIH TEMA WEBSITE -->
     <div id="modal-tema" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
-      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center flex-shrink-0">
@@ -888,7 +1137,7 @@
             </span>
           </button>
 
-          <!-- Iron Man -->
+                    <!-- Iron Man -->
           <button type="button" id="btn-tema-ironman" onclick="pilihTemaWebsite('ironman')" class="theme-option-card w-full text-left bg-gray-900 border border-gray-700 rounded-2xl p-3 flex items-center justify-between gap-3 transition active:scale-[0.99]">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-11 h-11 rounded-xl border border-amber-400/50 flex-shrink-0 overflow-hidden flex flex-col">
@@ -907,13 +1156,73 @@
               <i class="fas fa-check"></i>
             </span>
           </button>
+
+          <!-- Luffy Nika -->
+          <button type="button" id="btn-tema-nika" onclick="pilihTemaWebsite('nika')" class="theme-option-card w-full text-left bg-gray-900 border border-gray-700 rounded-2xl p-3 flex items-center justify-between gap-3 transition active:scale-[0.99]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl border border-purple-400/60 flex-shrink-0 overflow-hidden flex flex-col">
+                <div class="flex-1 bg-[#f4f5f9]"></div>
+                <div class="h-3.5 flex">
+                  <div class="flex-1 bg-[#6d28d9]"></div>
+                  <div class="flex-1 bg-[#dc2626]"></div>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <span class="block font-bold text-sm text-white leading-tight">Luffy Nika</span>
+                <span class="block text-[10px] text-gray-400 mt-0.5">Putih mutiara ungu merah + bg-nika.png</span>
+              </div>
+            </div>
+            <span id="tema-check-nika" class="w-6 h-6 rounded-full border border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 text-[10px] transition">
+              <i class="fas fa-check"></i>
+            </span>
+          </button>
+
+          <!-- Sanji -->
+          <button type="button" id="btn-tema-sanji" onclick="pilihTemaWebsite('sanji')" class="theme-option-card w-full text-left bg-gray-900 border border-gray-700 rounded-2xl p-3 flex items-center justify-between gap-3 transition active:scale-[0.99]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl border border-yellow-400/60 flex-shrink-0 overflow-hidden flex flex-col">
+                <div class="flex-1 bg-[#14120b]"></div>
+                <div class="h-3.5 flex">
+                  <div class="flex-1 bg-[#eab308]"></div>
+                  <div class="flex-1 bg-[#c2410c]"></div>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <span class="block font-bold text-sm text-white leading-tight">Sanji</span>
+                <span class="block text-[10px] text-gray-400 mt-0.5">Kuning emas hitam api + bg-sanji.png</span>
+              </div>
+            </div>
+            <span id="tema-check-sanji" class="w-6 h-6 rounded-full border border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 text-[10px] transition">
+              <i class="fas fa-check"></i>
+            </span>
+          </button>
+
+          <!-- Barca -->
+          <button type="button" id="btn-tema-barca" onclick="pilihTemaWebsite('barca')" class="theme-option-card w-full text-left bg-gray-900 border border-gray-700 rounded-2xl p-3 flex items-center justify-between gap-3 transition active:scale-[0.99]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl border border-amber-400/60 flex-shrink-0 overflow-hidden flex flex-col">
+                <div class="flex-1 bg-[#0b1530]"></div>
+                <div class="h-3.5 flex">
+                  <div class="flex-1 bg-[#a50044]"></div>
+                  <div class="flex-1 bg-[#edbb00]"></div>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <span class="block font-bold text-sm text-white leading-tight">Barca</span>
+                <span class="block text-[10px] text-gray-400 mt-0.5">Biru merah garnet emas + bg-barca.png</span>
+              </div>
+            </div>
+            <span id="tema-check-barca" class="w-6 h-6 rounded-full border border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 text-[10px] transition">
+              <i class="fas fa-check"></i>
+            </span>
+          </button>
         </div>
 
                 <div id="tema-feedback-box" class="hidden mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
 
         <p class="mt-4 pt-3 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
           <i class="fas fa-globe text-blue-400 mt-0.5 flex-shrink-0"></i>
-          <span>Tersimpan global di server &amp; otomatis diterapkan ke <b>semua perangkat</b> pengunjung. Pastikan file <b>bg-doom.jpg</b> dan <b>bg-ironman.jpg</b> berada di folder yang sama dengan <b>index.html</b>.</span>
+          <span>Tersimpan global di server &amp; otomatis diterapkan ke <b>semua perangkat</b> pengunjung. Pastikan file <b>bg-doom.jpg</b>, <b>bg-ironman.jpg</b>, <b>bg-nika.png</b>, <b>bg-sanji.png</b>, dan <b>bg-barca.png</b> berada di folder yang sama dengan <b>index.html</b>.</span>
         </p>
       </div>
     </div>
@@ -1627,7 +1936,7 @@
     const MAINTENANCE_STATUS_TEXT = "MENUNGGU PROSES (MAINTENANCE)";
     const MAINTENANCE_REPLACED_STATUS_TEXT = "DIALIHKAN";
 
-    const SITE_THEME_META = {
+        const SITE_THEME_META = {
       default: {
         label: "Default",
         badgeLabel: "Default",
@@ -1645,6 +1954,24 @@
         badgeLabel: "Iron Man",
         metaColor: "#1b0b0e",
         badgeCls: "bg-cyan-500/20 text-cyan-300 border-cyan-500/35"
+      },
+      nika: {
+        label: "Luffy Nika",
+        badgeLabel: "Nika",
+        metaColor: "#f4f5f9",
+        badgeCls: "bg-purple-500/20 text-purple-300 border-purple-500/35"
+      },
+      sanji: {
+        label: "Sanji",
+        badgeLabel: "Sanji",
+        metaColor: "#14120b",
+        badgeCls: "bg-yellow-500/20 text-yellow-300 border-yellow-500/35"
+      },
+      barca: {
+        label: "Barca",
+        badgeLabel: "Barca",
+        metaColor: "#0b1530",
+        badgeCls: "bg-rose-500/20 text-amber-300 border-rose-500/35"
       }
     };
 
@@ -1695,9 +2022,9 @@
     // ====================================================================
     // MANAJEMEN TEMA WEBSITE (DEFAULT / DOCTOR DOOM / IRON MAN)
     // ====================================================================
-    function normalizeSiteTheme(themeName) {
+        function normalizeSiteTheme(themeName) {
       const val = (themeName || "").toString().toLowerCase().trim();
-      return (val === "doom" || val === "ironman") ? val : "default";
+      return (val === "doom" || val === "ironman" || val === "nika" || val === "sanji" || val === "barca") ? val : "default";
     }
 
     function getSavedSiteTheme() {
@@ -1718,15 +2045,30 @@
         badgeMenu.className = "text-[9px] border px-1.5 py-0.5 rounded uppercase flex-shrink-0 " + meta.badgeCls;
       }
 
-      const activeLabel = document.getElementById("tema-active-label");
+            const activeLabel = document.getElementById("tema-active-label");
       if (activeLabel) {
         activeLabel.textContent = meta.label;
-        activeLabel.className = theme === "doom"
-          ? "text-emerald-300"
-          : (theme === "ironman" ? "text-cyan-300" : "text-blue-400");
+        const activeLabelMap = {
+          doom: "text-emerald-300",
+          ironman: "text-cyan-300",
+          nika: "text-purple-300",
+          sanji: "text-yellow-300",
+          barca: "text-amber-300",
+          default: "text-blue-400"
+        };
+        activeLabel.className = activeLabelMap[theme] || "text-blue-400";
       }
 
-      ["default", "doom", "ironman"].forEach(id => {
+      const checkBgMap = {
+        doom: "bg-emerald-500 border-emerald-400 text-white",
+        ironman: "bg-cyan-500 border-cyan-400 text-white",
+        nika: "bg-purple-600 border-purple-400 text-white",
+        sanji: "bg-yellow-500 border-yellow-300 text-gray-900",
+        barca: "bg-[#a50044] border-[#edbb00] text-white",
+        default: "bg-blue-600 border-blue-500 text-white"
+      };
+
+      ["default", "doom", "ironman", "nika", "sanji", "barca"].forEach(id => {
         const isActive = id === theme;
         const card = document.getElementById("btn-tema-" + id);
         const check = document.getElementById("tema-check-" + id);
@@ -1736,9 +2078,7 @@
         }
         if (check) {
           if (isActive) {
-            const checkBg = id === "doom"
-              ? "bg-emerald-500 border-emerald-400 text-white"
-              : (id === "ironman" ? "bg-cyan-500 border-cyan-400 text-white" : "bg-blue-600 border-blue-500 text-white");
+            const checkBg = checkBgMap[id] || checkBgMap.default;
             check.className = `w-6 h-6 rounded-full border flex items-center justify-center flex-shrink-0 text-[10px] transition ${checkBg}`;
           } else {
             check.className = "w-6 h-6 rounded-full border border-gray-600 text-transparent flex items-center justify-center flex-shrink-0 text-[10px] transition";
@@ -1823,7 +2163,7 @@
       }
 
       temaSedangGanti = true;
-      const btns = ["default", "doom", "ironman"]
+            const btns = ["default", "doom", "ironman", "nika", "sanji", "barca"]
         .map(id => document.getElementById("btn-tema-" + id))
         .filter(Boolean);
       btns.forEach(b => { b.disabled = true; b.classList.add("opacity-70"); });
@@ -2346,22 +2686,52 @@
       el.classList.remove(displayType);
     }
 
-    // ====================================================================
+       // ====================================================================
     // CAROUSEL BANNER PROMO
     // ====================================================================
+    let carouselTimer = null;
+
     function mulaiCarousel() {
       const inner = document.getElementById("carousel-inner");
-      const dots = document.querySelectorAll(".dot-indicator");
-      if (!inner || !dots.length) return;
-      const total = dots.length;
+      const dotsWrap = document.getElementById("carousel-dots");
+      if (!inner || !dotsWrap) return;
+
+      const daftarBanner = [
+        { src: "banner1.png", alt: "Top Up Cepat DeKa Reload" },
+        { src: "banner2.png", alt: "Top Up E-Wallet" },
+        { src: "banner3.png", alt: "Paket Data Hemat" },
+        { src: "banner4.png", alt: "Isi Pulsa Instan" },
+        { src: "banner5.png", alt: "Token PLN 24 Jam" },
+        { src: "banner6.png", alt: "Bayar Pakai QRIS" },
+        { src: "banner7.png", alt: "Notifikasi WA Real-Time" },
+        { src: "banner8.png", alt: "Aman & Terpercaya" },
+        { src: "banner9.png", alt: "Bantuan CS Admin" },
+        { src: "banner10.png", alt: "Info Maintenance Harian" }
+      ];
+
+      inner.innerHTML = daftarBanner.map(b => `
+        <div class="w-full h-full flex-shrink-0">
+          <img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt)}" class="w-full h-full object-cover object-center">
+        </div>
+      `).join("");
+
+      dotsWrap.innerHTML = daftarBanner.map((_, idx) => `
+        <span class="w-1.5 h-1.5 rounded-full transition-all dot-indicator shadow ${idx === 0 ? "bg-white/90 w-3" : "bg-white/35"}"></span>
+      `).join("");
+
+      const dots = dotsWrap.querySelectorAll(".dot-indicator");
+      const total = daftarBanner.length;
       if (total <= 1) return;
 
-      setInterval(() => {
+      carouselIndex = 0;
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
         carouselIndex = (carouselIndex + 1) % total;
         inner.style.transform = `translateX(-${carouselIndex * 100}%)`;
         dots.forEach((dot, idx) => {
-          dot.classList.toggle("bg-white/80", idx === carouselIndex);
-          dot.classList.toggle("bg-white/30", idx !== carouselIndex);
+          dot.classList.toggle("bg-white/90", idx === carouselIndex);
+          dot.classList.toggle("w-3", idx === carouselIndex);
+          dot.classList.toggle("bg-white/35", idx !== carouselIndex);
         });
       }, 4200);
     }
@@ -4502,4 +4872,5 @@
   </script>
 </body>
 </html>
+
 
