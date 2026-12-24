@@ -869,6 +869,32 @@
         applySiteTheme(ev.newValue || "default");
       }
     });
+    let temaSyncSedangJalan = false;
+
+    async function syncSiteThemeFromServer() {
+      if (temaSyncSedangJalan) return;
+      temaSyncSedangJalan = true;
+      try {
+        const resp = await fetch(`${webAppUrl}?action=getSiteTheme&_t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        const json = await resp.json();
+        if (json && json.site_theme) {
+          const serverTheme = normalizeSiteTheme(json.site_theme);
+          if (serverTheme !== getSavedSiteTheme()) {
+            saveSiteTheme(serverTheme);
+          }
+        }
+      } catch (e) {} finally {
+        temaSyncSedangJalan = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") {
+        syncSiteThemeFromServer();
+      }
+    });
 
     const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
     const LAPORAN_PHP_URL = "https://api.deka-web.online/laporan.php";
@@ -3206,16 +3232,24 @@
       }
     }
 
-    // Perbarui tema & visibilitas banner bila halaman dipulihkan dari bfcache
+        // Perbarui tema & visibilitas banner bila halaman dipulihkan dari bfcache
     window.addEventListener("pageshow", function() {
       applySiteTheme(getSavedSiteTheme());
+      syncSiteThemeFromServer();
       updateBannerMaintenanceHarian();
     });
 
     // Jalankan seketika
     applySiteTheme(getSavedSiteTheme());
+    syncSiteThemeFromServer();
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        syncSiteThemeFromServer();
+      }
+    }, 30000);
     renderUIUtamaLangsung();
     inisialisasiAlurPembayaran();
+
   </script>
 </body>
 </html>
