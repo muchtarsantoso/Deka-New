@@ -633,7 +633,7 @@
 
               <div class="border-t border-gray-700/80 my-1"></div>
 
-              <button id="menu-item-tema" onclick="bukaModalTema()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
+              <button id="menu-item-tema" onclick="bukaModalTema()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
                 <span class="flex items-center gap-3">
                   <i class="fas fa-palette w-4 text-center text-amber-400"></i>
                   <span>Tema Website</span>
@@ -909,9 +909,11 @@
           </button>
         </div>
 
+                <div id="tema-feedback-box" class="hidden mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
+
         <p class="mt-4 pt-3 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
-          <i class="fas fa-info-circle text-blue-400 mt-0.5 flex-shrink-0"></i>
-          <span>Tersimpan di browser perangkat ini (<code class="text-gray-200">localStorage</code>). Pastikan file <b>bg-doom.jpg</b> dan <b>bg-ironman.jpg</b> berada di folder yang sama dengan <b>index.html</b>.</span>
+          <i class="fas fa-globe text-blue-400 mt-0.5 flex-shrink-0"></i>
+          <span>Tersimpan global di server &amp; otomatis diterapkan ke <b>semua perangkat</b> pengunjung. Pastikan file <b>bg-doom.jpg</b> dan <b>bg-ironman.jpg</b> berada di folder yang sama dengan <b>index.html</b>.</span>
         </p>
       </div>
     </div>
@@ -1667,9 +1669,14 @@
     let toastTimer = null;
     let carouselIndex = 0;
 
-    // State Payment Gateway
+        // State Payment Gateway
     let pgConfigState = null;
     let pgSedangGanti = false;
+
+    // State Tema Website Global
+    let serverSiteThemeState = null;
+    let temaSedangGanti = false;
+    let temaSyncSedangJalan = false;
 
     // State Template Telegram Admin
     let tgData = null;
@@ -1756,29 +1763,98 @@
       return theme;
     }
 
-    function saveSiteTheme(themeName) {
+        function saveSiteTheme(themeName) {
       const theme = normalizeSiteTheme(themeName);
       try {
         localStorage.setItem(SITE_THEME_KEY, theme);
       } catch (e) {}
-      // Titik integrasi backend Google Sheets / Apps Script bila nanti dibutuhkan
       return applySiteTheme(theme);
+    }
+
+    async function syncSiteThemeFromServer() {
+      if (temaSyncSedangJalan || temaSedangGanti) return;
+      temaSyncSedangJalan = true;
+      try {
+        const resp = await fetch(`${webAppUrl}?action=getSiteTheme&_t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        const json = await resp.json();
+        if (json && json.site_theme) {
+          const serverTheme = normalizeSiteTheme(json.site_theme);
+          serverSiteThemeState = serverTheme;
+          if (serverTheme !== getSavedSiteTheme()) {
+            saveSiteTheme(serverTheme);
+          } else {
+            syncThemeUI(serverTheme);
+          }
+        }
+      } catch (e) {
+        // Tetap gunakan cache localStorage bila koneksi gagal
+      } finally {
+        temaSyncSedangJalan = false;
+      }
     }
 
     function bukaModalTema() {
       tutupMenuUtama();
+      if (!isAdminLoggedIn()) return bukaModalLogin();
+      tampilFeedbackBox("tema-feedback-box", "");
       syncThemeUI(getSavedSiteTheme());
       tampilkanModal("modal-tema");
+      syncSiteThemeFromServer();
     }
 
     function tutupModalTema() {
       sembunyikanModal("modal-tema");
     }
 
-    function pilihTemaWebsite(themeName) {
-      const aktif = saveSiteTheme(themeName);
-      const meta = SITE_THEME_META[aktif] || SITE_THEME_META.default;
-      showToast(`Tema diubah ke ${meta.label}.`, "success");
+    async function pilihTemaWebsite(themeName) {
+      if (!isAdminLoggedIn()) {
+        tutupModalTema();
+        return bukaModalLogin();
+      }
+      if (temaSedangGanti) return;
+
+      const targetTheme = normalizeSiteTheme(themeName);
+      const meta = SITE_THEME_META[targetTheme] || SITE_THEME_META.default;
+      if (serverSiteThemeState && targetTheme === serverSiteThemeState) {
+        tampilFeedbackBox("tema-feedback-box", `Tema ${meta.label} sudah aktif di semua perangkat.`, "info");
+        return;
+      }
+
+      temaSedangGanti = true;
+      const btns = ["default", "doom", "ironman"]
+        .map(id => document.getElementById("btn-tema-" + id))
+        .filter(Boolean);
+      btns.forEach(b => { b.disabled = true; b.classList.add("opacity-70"); });
+      tampilFeedbackBox("tema-feedback-box", `Menyimpan tema ${meta.label} ke server global...`, "info");
+
+      try {
+        const res = await postGas({
+          action: "adminSetSiteTheme",
+          token: getAdminToken(),
+          theme: targetTheme
+        });
+        if (res && res.auth_error) {
+          tutupModalTema();
+          tanganiAuthError();
+          return;
+        }
+        if (res && res.success) {
+          const aktif = saveSiteTheme(res.site_theme || targetTheme);
+          serverSiteThemeState = aktif;
+          const metaAktif = SITE_THEME_META[aktif] || meta;
+          tampilFeedbackBox("tema-feedback-box", res.message || `Tema diubah ke ${metaAktif.label} untuk semua perangkat.`, "success");
+          showToast(`Tema global: ${metaAktif.label}`, "success");
+        } else {
+          tampilFeedbackBox("tema-feedback-box", (res && res.message) || "Gagal menyimpan tema ke server.", "error");
+        }
+      } catch (e) {
+        tampilFeedbackBox("tema-feedback-box", "Koneksi ke server gagal saat mengganti tema.", "error");
+      } finally {
+        temaSedangGanti = false;
+        btns.forEach(b => { b.disabled = false; b.classList.remove("opacity-70"); });
+      }
     }
 
     window.addEventListener("storage", function(ev) {
@@ -1787,10 +1863,17 @@
       }
     });
 
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") {
+        syncSiteThemeFromServer();
+      }
+    });
+
     window.addEventListener("pageshow", function() {
       applySiteTheme(getSavedSiteTheme());
       perbaruiUIStatusAdmin();
       updateBannerMaintenance();
+      syncSiteThemeFromServer();
     });
 
     // ====================================================================
@@ -2197,7 +2280,8 @@
         warning: "bg-amber-500/15 border-amber-500/40 text-amber-200",
         info: "bg-blue-500/15 border-blue-500/40 text-blue-200"
       };
-      const marginCls = elId === "pg-feedback-box" ? "mt-3.5 p-2.5" : "p-3";
+            const marginCls = (elId === "pg-feedback-box" || elId === "tema-feedback-box") ? "mt-3.5 p-2.5" : "p-3";
+
       box.className = `${marginCls} rounded-xl text-[11px] font-semibold border leading-relaxed whitespace-pre-line ${styles[tipe] || styles.info}`;
       box.textContent = pesan;
     }
@@ -2324,6 +2408,7 @@
       toggleHidden("menu-item-pg", admin);
       toggleHidden("menu-item-telegram", admin);
       toggleHidden("menu-item-wa", admin);
+      toggleHidden("menu-item-tema", admin);
       toggleHidden("badge-menu-riwayat", admin);
       toggleHidden("menu-divider-logout", admin);
       toggleHidden("menu-item-logout", admin);
@@ -2446,6 +2531,10 @@
           const bulat = bulatkanSaldoRibuanBawah(res.sisa_saldo || "");
           if (bulat) localStorage.setItem(ADMIN_SALDO_CACHE_KEY, bulat);
           if (res.active_gateway) localStorage.setItem(ADMIN_PG_CACHE_KEY, res.active_gateway);
+          if (res.site_theme) {
+            serverSiteThemeState = normalizeSiteTheme(res.site_theme);
+            saveSiteTheme(serverSiteThemeState);
+          }
           document.getElementById("login-password").value = "";
           tutupModalLogin();
           perbaruiUIStatusAdmin();
@@ -4377,8 +4466,14 @@
     // ====================================================================
     // INISIALISASI AWAL HALAMAN
     // ====================================================================
-    function inisialisasiHalaman() {
+        function inisialisasiHalaman() {
       applySiteTheme(getSavedSiteTheme());
+      syncSiteThemeFromServer();
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          syncSiteThemeFromServer();
+        }
+      }, 30000);
       mulaiCarousel();
       updateBannerMaintenance();
       setInterval(updateBannerMaintenance, 1000);
