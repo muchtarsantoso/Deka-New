@@ -5,14 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111827">
   <title>Detail Transaksi - DeKa Reload</title>
-  <script>
+    <script>
     (function () {
       try {
         var t = (localStorage.getItem("deka_site_theme_v1") || "default").toLowerCase().trim();
-        if (t === "doom" || t === "ironman") {
+        var themeColors = {
+          doom: "#0f1614",
+          ironman: "#1b0b0e",
+          nika: "#f4f5f9",
+          sanji: "#14120b",
+          barca: "#0b1530"
+        };
+        if (themeColors[t]) {
           document.documentElement.setAttribute("data-theme", t);
           var mc = document.querySelector('meta[name="theme-color"]');
-          if (mc) mc.setAttribute("content", t === "doom" ? "#0f1614" : "#1b0b0e");
+          if (mc) mc.setAttribute("content", themeColors[t]);
         }
       } catch (e) {}
     })();
@@ -132,18 +139,132 @@
       --modal-bg: rgba(38, 15, 19, 0.97);
       --modal-backdrop: rgba(18, 6, 9, 0.86);
       --admin-panel-border: rgba(243, 201, 105, 0.50);
-      --admin-panel-title: #f3c969;
+            --admin-panel-title: #f3c969;
       --card-inset: rgba(243, 201, 105, 0.16);
+    }
+
+    html[data-theme="nika"] {
+      --bg-page: #f4f5f9;
+      --bg-container: rgba(255, 255, 255, 0.24);
+      --bg-header: rgba(255, 255, 255, 0.90);
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-inner: rgba(244, 245, 250, 0.94);
+      --bg-card-hover: rgba(235, 238, 248, 0.97);
+      --bg-image: url("bg-nika.png");
+      --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(248, 249, 252, 0.68) 55%, rgba(241, 245, 249, 0.86) 100%);
+      --border-subtle: rgba(100, 116, 139, 0.28);
+      --border-strong: rgba(124, 58, 237, 0.44);
+      --text-primary: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #475569;
+      --accent: #7c3aed;
+      --accent-soft: rgba(124, 58, 237, 0.12);
+      --accent-border: rgba(124, 58, 237, 0.52);
+      --accent-glow: rgba(124, 58, 237, 0.24);
+      --btn-primary-bg: #6d28d9;
+      --btn-primary-hover: #7c3aed;
+      --btn-primary-text: #ffffff;
+      --btn-primary-shadow: rgba(109, 40, 217, 0.30);
+      --btn-secondary-bg: #b91c1c;
+      --btn-secondary-hover: #dc2626;
+      --btn-disabled-bg: rgba(226, 232, 240, 0.94);
+      --btn-disabled-text: #64748b;
+      --input-bg: rgba(255, 255, 255, 0.96);
+      --input-border: rgba(100, 116, 139, 0.38);
+      --input-focus: #7c3aed;
+      --modal-bg: rgba(255, 255, 255, 0.98);
+      --modal-backdrop: rgba(15, 23, 42, 0.55);
+      --admin-panel-border: rgba(124, 58, 237, 0.42);
+      --admin-panel-title: #6d28d9;
+      --card-inset: rgba(255, 255, 255, 0.78);
+    }
+
+    html[data-theme="sanji"] {
+      --bg-page: #14120b;
+      --bg-container: rgba(20, 18, 11, 0.32);
+      --bg-header: rgba(20, 18, 11, 0.88);
+      --bg-card: rgba(34, 29, 14, 0.88);
+      --bg-card-inner: rgba(22, 19, 9, 0.90);
+      --bg-card-hover: rgba(48, 41, 19, 0.94);
+      --bg-image: url("bg-sanji.png");
+      --bg-overlay: linear-gradient(180deg, rgba(20, 17, 8, 0.50) 0%, rgba(20, 18, 11, 0.68) 55%, rgba(12, 10, 5, 0.86) 100%);
+      --border-subtle: rgba(250, 204, 21, 0.28);
+      --border-strong: rgba(253, 224, 71, 0.54);
+      --text-primary: #fefce8;
+      --text-heading: #fde047;
+      --text-muted: #cbbd92;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.16);
+      --accent-border: rgba(250, 204, 21, 0.56);
+      --accent-glow: rgba(250, 204, 21, 0.28);
+      --btn-primary-bg: #eab308;
+      --btn-primary-hover: #facc15;
+      --btn-primary-text: #111827;
+      --btn-primary-shadow: rgba(250, 204, 21, 0.34);
+      --btn-secondary-bg: #c2410c;
+      --btn-secondary-hover: #ea580c;
+      --btn-disabled-bg: rgba(42, 36, 17, 0.92);
+      --btn-disabled-text: #9e916b;
+      --input-bg: rgba(22, 19, 9, 0.94);
+      --input-border: rgba(250, 204, 21, 0.36);
+      --input-focus: #facc15;
+      --modal-bg: rgba(32, 27, 13, 0.97);
+      --modal-backdrop: rgba(12, 10, 5, 0.86);
+      --admin-panel-border: rgba(250, 204, 21, 0.48);
+      --admin-panel-title: #fde047;
+      --card-inset: rgba(250, 204, 21, 0.14);
+    }
+
+    html[data-theme="barca"] {
+      --bg-page: #0b1530;
+      --bg-container: rgba(11, 21, 48, 0.32);
+      --bg-header: rgba(11, 21, 48, 0.88);
+      --bg-card: rgba(18, 28, 60, 0.88);
+      --bg-card-inner: rgba(12, 20, 44, 0.90);
+      --bg-card-hover: rgba(38, 20, 52, 0.94);
+      --bg-image: url("bg-barca.png");
+      --bg-overlay: linear-gradient(180deg, rgba(11, 21, 48, 0.54) 0%, rgba(18, 12, 34, 0.68) 55%, rgba(28, 7, 20, 0.86) 100%);
+      --border-subtle: rgba(165, 0, 68, 0.45);
+      --border-strong: rgba(237, 187, 0, 0.55);
+      --text-primary: #f8fafc;
+      --text-heading: #edbb00;
+      --text-muted: #b8c4e0;
+      --accent: #edbb00;
+      --accent-soft: rgba(237, 187, 0, 0.16);
+      --accent-border: rgba(237, 187, 0, 0.56);
+      --accent-glow: rgba(237, 187, 0, 0.28);
+      --btn-primary-bg: #004d98;
+      --btn-primary-hover: #0a66c2;
+      --btn-primary-text: #ffffff;
+      --btn-primary-shadow: rgba(0, 77, 152, 0.42);
+      --btn-secondary-bg: #a50044;
+      --btn-secondary-hover: #c40054;
+      --btn-disabled-bg: rgba(24, 34, 66, 0.92);
+      --btn-disabled-text: #8b9bbd;
+      --input-bg: rgba(12, 20, 44, 0.94);
+      --input-border: rgba(237, 187, 0, 0.36);
+      --input-focus: #edbb00;
+      --modal-bg: rgba(17, 26, 56, 0.97);
+      --modal-backdrop: rgba(8, 14, 32, 0.86);
+      --admin-panel-border: rgba(237, 187, 0, 0.50);
+      --admin-panel-title: #edbb00;
+      --card-inset: rgba(237, 187, 0, 0.16);
     }
 
     /* Background gambar mobile-safe (tidak glitch saat scroll di iOS/Android) */
     html[data-theme="doom"],
-    html[data-theme="ironman"] {
+    html[data-theme="ironman"],
+    html[data-theme="nika"],
+    html[data-theme="sanji"],
+    html[data-theme="barca"] {
       background-color: var(--bg-page);
       min-height: 100%;
     }
     html[data-theme="doom"] body,
-    html[data-theme="ironman"] body {
+    html[data-theme="ironman"] body,
+    html[data-theme="nika"] body,
+    html[data-theme="sanji"] body,
+    html[data-theme="barca"] body {
       background-color: transparent !important;
       color: var(--text-primary) !important;
       position: relative;
@@ -151,7 +272,10 @@
       min-height: 100vh;
     }
     html[data-theme="doom"] body::before,
-    html[data-theme="ironman"] body::before {
+    html[data-theme="ironman"] body::before,
+    html[data-theme="nika"] body::before,
+    html[data-theme="sanji"] body::before,
+    html[data-theme="barca"] body::before {
       content: "";
       position: fixed;
       inset: 0;
@@ -359,10 +483,117 @@
       border-color: var(--input-focus) !important;
       box-shadow: 0 0 0 2px var(--accent-soft);
     }
-    html[data-theme] #modal-edit-bayar button.bg-gray-700 {
+        html[data-theme] #modal-edit-bayar button.bg-gray-700 {
       background-color: var(--bg-card-hover) !important;
       border: 1px solid var(--border-subtle);
       color: var(--text-primary) !important;
+    }
+
+    /* Penyesuaian Banner & Kontras Terang Khusus Tema Luffy Nika (Putih) */
+    html[data-theme="nika"] #page-wrapper > div > div.bg-gray-800,
+    html[data-theme="nika"] #panel-kontrol-admin,
+    html[data-theme="nika"] #banner-status,
+    html[data-theme="nika"] #box-info-maintenance,
+    html[data-theme="nika"] #banner-maintenance-harian {
+      box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.16), inset 0 1px 0 var(--card-inset);
+    }
+    html[data-theme="nika"] #banner-status.bg-amber-500\/10 {
+      background-color: rgba(254, 243, 199, 0.94) !important;
+    }
+    html[data-theme="nika"] #banner-status.bg-blue-500\/10,
+    html[data-theme="nika"] #box-info-maintenance.bg-blue-500\/10 {
+      background-color: rgba(219, 234, 254, 0.94) !important;
+    }
+    html[data-theme="nika"] #banner-status.bg-orange-500\/10,
+    html[data-theme="nika"] #box-info-maintenance.bg-orange-500\/10,
+    html[data-theme="nika"] #banner-maintenance-harian {
+      background-color: rgba(255, 237, 213, 0.94) !important;
+    }
+    html[data-theme="nika"] #banner-status.bg-indigo-500\/10,
+    html[data-theme="nika"] #box-info-maintenance.bg-indigo-500\/10,
+    html[data-theme="nika"] #maint-card-new-order-row {
+      background-color: rgba(224, 231, 255, 0.94) !important;
+    }
+    html[data-theme="nika"] #banner-status.bg-emerald-500\/10 {
+      background-color: rgba(209, 250, 229, 0.94) !important;
+    }
+    html[data-theme="nika"] #banner-status.bg-red-500\/10,
+    html[data-theme="nika"] #box-info-maintenance.bg-red-500\/10,
+    html[data-theme="nika"] #section-qris > div.bg-red-950\/40 {
+      background-color: rgba(254, 226, 226, 0.94) !important;
+    }
+    html[data-theme="nika"] .text-white,
+    html[data-theme="nika"] .text-gray-100 {
+      color: #0f172a !important;
+    }
+    html[data-theme="nika"] .text-emerald-400,
+    html[data-theme="nika"] .text-emerald-300,
+    html[data-theme="nika"] .text-green-400 {
+      color: #047857 !important;
+    }
+    html[data-theme="nika"] .text-amber-400,
+    html[data-theme="nika"] .text-amber-300,
+    html[data-theme="nika"] .text-amber-200 {
+      color: #b45309 !important;
+    }
+    html[data-theme="nika"] .text-amber-100\/85 {
+      color: #78350f !important;
+    }
+    html[data-theme="nika"] .text-orange-300,
+    html[data-theme="nika"] .text-orange-200 {
+      color: #c2410c !important;
+    }
+    html[data-theme="nika"] .text-orange-100\/90 {
+      color: #7c2d12 !important;
+    }
+    html[data-theme="nika"] .text-red-400,
+    html[data-theme="nika"] .text-red-300,
+    html[data-theme="nika"] .text-red-200,
+    html[data-theme="nika"] .text-red-100\/85 {
+      color: #b91c1c !important;
+    }
+    html[data-theme="nika"] .text-cyan-300 {
+      color: #0e7490 !important;
+    }
+    html[data-theme="nika"] .text-indigo-300,
+    html[data-theme="nika"] .text-indigo-200 {
+      color: #4338ca !important;
+    }
+    html[data-theme="nika"] .text-indigo-100\/85 {
+      color: #312e81 !important;
+    }
+    html[data-theme="nika"] .text-blue-300,
+    html[data-theme="nika"] .text-blue-100\/85 {
+      color: #1d4ed8 !important;
+    }
+    html[data-theme="nika"] .text-violet-300 {
+      color: #6d28d9 !important;
+    }
+    html[data-theme="nika"] .text-teal-300 {
+      color: #0f766e !important;
+    }
+    /* Pertahankan teks putih pada tombol solid */
+    html[data-theme="nika"] #btn-admin-tembak-proses,
+    html[data-theme="nika"] #btn-cek-pembayaran,
+    html[data-theme="nika"] a[href="index.html"].bg-blue-600,
+    html[data-theme="nika"] #btn-simpan-edit-bayar,
+    html[data-theme="nika"] #btn-simpan-qris:not(:disabled),
+    html[data-theme="nika"] #btn-maint-card-jalankan-id,
+    html[data-theme="nika"] #btn-maint-card-duplikat-jalan,
+    html[data-theme="nika"] #maint-card-new-order-link,
+    html[data-theme="nika"] #admin-link-chat-wa:hover,
+    html[data-theme="nika"] #btn-buka-payment-url:hover,
+    html[data-theme="nika"] #btn-maint-card-batal:hover,
+    html[data-theme="nika"] #btn-admin-duplikat:hover,
+    html[data-theme="nika"] #btn-admin-hapus:hover,
+    html[data-theme="nika"] button.hover\:bg-blue-600:hover,
+    html[data-theme="nika"] button.hover\:bg-emerald-600:hover,
+    html[data-theme="nika"] button.hover\:bg-indigo-600:hover,
+    html[data-theme="nika"] button.hover\:bg-red-600:hover {
+      color: #ffffff !important;
+    }
+    html[data-theme="nika"] #btn-admin-cek-h2h:hover {
+      color: #111827 !important;
     }
   </style>
 </head>
@@ -825,9 +1056,9 @@
     // ==========================================
     const SITE_THEME_KEY = "deka_site_theme_v1";
 
-    function normalizeSiteTheme(themeName) {
+        function normalizeSiteTheme(themeName) {
       const val = (themeName || "").toString().toLowerCase().trim();
-      return (val === "doom" || val === "ironman") ? val : "default";
+      return (val === "doom" || val === "ironman" || val === "nika" || val === "sanji" || val === "barca") ? val : "default";
     }
 
     function getSavedSiteTheme() {
@@ -845,12 +1076,17 @@
       } else {
         document.documentElement.setAttribute("data-theme", theme);
       }
+      const metaColors = {
+        default: "#111827",
+        doom: "#0f1614",
+        ironman: "#1b0b0e",
+        nika: "#f4f5f9",
+        sanji: "#14120b",
+        barca: "#0b1530"
+      };
       const metaColor = document.querySelector('meta[name="theme-color"]');
       if (metaColor) {
-        metaColor.setAttribute(
-          "content",
-          theme === "doom" ? "#0f1614" : (theme === "ironman" ? "#1b0b0e" : "#111827")
-        );
+        metaColor.setAttribute("content", metaColors[theme] || "#111827");
       }
       return theme;
     }
@@ -3253,4 +3489,5 @@
   </script>
 </body>
 </html>
+
 
