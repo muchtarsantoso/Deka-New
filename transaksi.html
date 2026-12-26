@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111827">
     <title>Transaksi - DeKa Reload</title>
-        <script>
+            <script>
         (function () {
             try {
                 var t = (localStorage.getItem("deka_site_theme_v1") || "default").toLowerCase().trim();
@@ -16,10 +16,39 @@
                     sanji: "#14120b",
                     barca: "#0b1530"
                 };
-                if (themeColors[t]) {
-                    document.documentElement.setAttribute("data-theme", t);
+                var activeTheme = themeColors[t] ? t : "default";
+                if (themeColors[activeTheme]) {
+                    document.documentElement.setAttribute("data-theme", activeTheme);
                     var mc = document.querySelector('meta[name="theme-color"]');
-                    if (mc) mc.setAttribute("content", themeColors[t]);
+                    if (mc) mc.setAttribute("content", themeColors[activeTheme]);
+                }
+                var bgRaw = localStorage.getItem("deka_site_bg_v1");
+                if (bgRaw) {
+                    var bgMap = JSON.parse(bgRaw);
+                    var entry = bgMap && bgMap[activeTheme];
+                    if (entry && typeof entry === "object") {
+                        var root = document.documentElement;
+                        var url = (entry.url || "").toString().trim();
+                        var safeUrl = url && !/[\s"'()<>{};\\]/.test(url) && (/^https?:\/\/.+/i.test(url) || (/^[a-zA-Z0-9._\-\/]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(url) && url.indexOf("..") === -1));
+                        if (safeUrl) {
+                            root.setAttribute("data-has-custom-bg", "1");
+                            root.style.setProperty("--bg-image", 'url("' + url + '")');
+                        }
+                        if (entry.position) root.style.setProperty("--bg-pos", entry.position);
+                        if (entry.size === "contain" || entry.size === "cover") root.style.setProperty("--bg-size", entry.size);
+                        if (entry.overlay !== null && entry.overlay !== undefined && entry.overlay !== "") {
+                            var pct = Math.max(0, Math.min(85, Math.round(Number(entry.overlay))));
+                            if (!isNaN(pct)) {
+                                var a = pct / 100;
+                                var isLight = (entry.overlay_mode === "light") || (entry.overlay_mode !== "dark" && activeTheme === "nika");
+                                var rgb = isLight ? "248, 250, 252" : "10, 14, 20";
+                                var ov = pct === 0
+                                    ? "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)"
+                                    : "linear-gradient(180deg, rgba(" + rgb + "," + Math.max(0, a - 0.14).toFixed(2) + ") 0%, rgba(" + rgb + "," + a.toFixed(2) + ") 55%, rgba(" + rgb + "," + Math.min(0.95, a + 0.16).toFixed(2) + ") 100%)";
+                                root.style.setProperty("--bg-overlay", ov);
+                            }
+                        }
+                    }
                 }
             } catch (e) {}
         })();
@@ -104,7 +133,7 @@
             --bg-card: rgba(26, 35, 33, 0.88);
             --bg-card-inner: rgba(17, 25, 23, 0.90);
             --bg-card-hover: rgba(34, 47, 44, 0.94);
-            --bg-image: url("bg-doom.jpg");
+            --bg-image: url("assets/bg/bg-doom.jpg");
             --bg-overlay: linear-gradient(180deg, rgba(12, 20, 17, 0.56) 0%, rgba(15, 22, 20, 0.70) 55%, rgba(9, 15, 13, 0.86) 100%);
             --border-subtle: rgba(148, 163, 184, 0.30);
             --border-strong: rgba(148, 163, 184, 0.50);
@@ -157,7 +186,7 @@
             --bg-card: rgba(42, 17, 21, 0.88);
             --bg-card-inner: rgba(29, 12, 15, 0.90);
             --bg-card-hover: rgba(58, 22, 28, 0.94);
-            --bg-image: url("bg-ironman.jpg");
+            --bg-image: url("assets/bg/bg-ironman.jpg");
             --bg-overlay: linear-gradient(180deg, rgba(24, 9, 12, 0.54) 0%, rgba(27, 11, 14, 0.70) 55%, rgba(16, 6, 8, 0.86) 100%);
             --border-subtle: rgba(234, 179, 8, 0.32);
             --border-strong: rgba(243, 201, 105, 0.58);
@@ -210,7 +239,7 @@
             --bg-card: rgba(255, 255, 255, 0.88);
             --bg-card-inner: rgba(244, 245, 250, 0.94);
             --bg-card-hover: rgba(235, 238, 248, 0.97);
-            --bg-image: url("bg-nika.png");
+            --bg-image: url("assets/bg/bg-nika.png");
             --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(248, 249, 252, 0.68) 55%, rgba(241, 245, 249, 0.86) 100%);
             --border-subtle: rgba(100, 116, 139, 0.28);
             --border-strong: rgba(124, 58, 237, 0.44);
@@ -263,7 +292,8 @@
             --bg-card: rgba(34, 29, 14, 0.88);
             --bg-card-inner: rgba(22, 19, 9, 0.90);
             --bg-card-hover: rgba(48, 41, 19, 0.94);
-            --bg-image: url("bg-sanji.png");
+            --bg-image: url("assets/bg/bg-sanji.png");
+
             --bg-overlay: linear-gradient(180deg, rgba(20, 17, 8, 0.50) 0%, rgba(20, 18, 11, 0.68) 55%, rgba(12, 10, 5, 0.86) 100%);
             --border-subtle: rgba(250, 204, 21, 0.28);
             --border-strong: rgba(253, 224, 71, 0.54);
@@ -316,7 +346,7 @@
             --bg-card: rgba(18, 28, 60, 0.88);
             --bg-card-inner: rgba(12, 20, 44, 0.90);
             --bg-card-hover: rgba(38, 20, 52, 0.94);
-            --bg-image: url("bg-barca.png");
+            --bg-image: url("assets/bg/bg-barca.png");
             --bg-overlay: linear-gradient(180deg, rgba(11, 21, 48, 0.54) 0%, rgba(18, 12, 34, 0.68) 55%, rgba(28, 7, 20, 0.86) 100%);
             --border-subtle: rgba(165, 0, 68, 0.45);
             --border-strong: rgba(237, 187, 0, 0.55);
@@ -362,12 +392,35 @@
             --accent-check: #edbb00;
         }
 
+                /* Default theme saat memakai custom background */
+        html[data-has-custom-bg="1"]:not([data-theme]) {
+            --bg-page: #111827;
+            --bg-container: rgba(17, 24, 39, 0.30);
+            --bg-overlay: linear-gradient(180deg, rgba(10, 14, 20, 0.48) 0%, rgba(17, 24, 39, 0.65) 55%, rgba(10, 14, 20, 0.84) 100%);
+        }
+        html[data-has-custom-bg="1"]:not([data-theme]) #page-wrapper {
+            background-color: var(--bg-container) !important;
+        }
+        html[data-has-custom-bg="1"]:not([data-theme]) header,
+        html[data-has-custom-bg="1"]:not([data-theme]) #sticky-checkout-bar,
+        html[data-has-custom-bg="1"]:not([data-theme]) nav {
+            background-color: rgba(17, 24, 39, 0.88) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        html[data-has-custom-bg="1"]:not([data-theme]) section > div.bg-gray-800 {
+            background-color: rgba(31, 41, 55, 0.86) !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
         /* Background gambar mobile-safe (tidak glitch saat scroll di iOS/Android) */
         html[data-theme="doom"],
         html[data-theme="ironman"],
         html[data-theme="nika"],
         html[data-theme="sanji"],
-        html[data-theme="barca"] {
+        html[data-theme="barca"],
+        html[data-has-custom-bg="1"] {
             background-color: var(--bg-page);
             min-height: 100%;
         }
@@ -375,18 +428,26 @@
         html[data-theme="ironman"] body,
         html[data-theme="nika"] body,
         html[data-theme="sanji"] body,
-        html[data-theme="barca"] body {
+        html[data-theme="barca"] body,
+        html[data-has-custom-bg="1"] body {
             background-color: transparent !important;
-            color: var(--text-primary) !important;
             position: relative;
             z-index: 0;
             min-height: 100vh;
+        }
+        html[data-theme="doom"] body,
+        html[data-theme="ironman"] body,
+        html[data-theme="nika"] body,
+        html[data-theme="sanji"] body,
+        html[data-theme="barca"] body {
+            color: var(--text-primary) !important;
         }
         html[data-theme="doom"] body::before,
         html[data-theme="ironman"] body::before,
         html[data-theme="nika"] body::before,
         html[data-theme="sanji"] body::before,
-        html[data-theme="barca"] body::before {
+        html[data-theme="barca"] body::before,
+        html[data-has-custom-bg="1"] body::before {
             content: "";
             position: fixed;
             inset: 0;
@@ -396,8 +457,8 @@
             pointer-events: none;
             background-color: var(--bg-page);
             background-image: var(--bg-overlay), var(--bg-image);
-            background-size: cover;
-            background-position: center center;
+            background-size: var(--bg-size, cover);
+            background-position: var(--bg-pos, center center);
             background-repeat: no-repeat;
         }
 
@@ -783,7 +844,7 @@
         <section class="px-4 pt-4">
             <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5 flex items-center gap-3.5 shadow-lg">
                 <div class="w-12 h-12 rounded-xl bg-gray-900 border border-gray-700 overflow-hidden flex items-center justify-center flex-shrink-0">
-                    <img id="img-provider" src="logo.png" alt="Provider" class="w-full h-full object-cover">
+                    <img id="img-provider" src="assets/logo.png" alt="Provider" class="w-full h-full object-cover">
                 </div>
                 <div class="min-w-0">
                     <h2 id="nama-provider-card" class="font-bold text-base text-white truncate">-</h2>
@@ -1036,7 +1097,7 @@
                 <i class="fas fa-home text-lg"></i>
                 <span class="text-[10px] font-medium">Beranda</span>
             </a>
-            <a href="index.html" class="flex flex-col items-center gap-1 text-blue-500">
+            <a href="index.html?open=riwayat" class="flex flex-col items-center gap-1 text-blue-500">
                 <i class="fas fa-history text-lg"></i>
                 <span class="text-[10px] font-medium">Riwayat Transaksi</span>
             </a>
@@ -1128,9 +1189,11 @@
         // ==========================================
         // MANAJEMEN TEMA WEBSITE (DEFAULT / DOOM / IRONMAN)
         // ==========================================
+                const API_SETTINGS_URL = "https://api.deka-web.online/api_settings.php";
         const SITE_THEME_KEY = "deka_site_theme_v1";
+        const SITE_BG_KEY = "deka_site_bg_v1";
 
-                function normalizeSiteTheme(themeName) {
+        function normalizeSiteTheme(themeName) {
             const val = (themeName || "").toString().toLowerCase().trim();
             return (val === "doom" || val === "ironman" || val === "nika" || val === "sanji" || val === "barca") ? val : "default";
         }
@@ -1141,6 +1204,68 @@
             } catch (e) {
                 return "default";
             }
+        }
+
+        function normalisasiBgUrlClient(rawUrl) {
+            const s = (rawUrl || "").toString().trim();
+            if (!s || /[\s"'()<>{};\\]/.test(s)) return "";
+            const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/i);
+            if (m1 && m1[1]) return "https://lh3.googleusercontent.com/d/" + m1[1];
+            const m2 = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]{10,})/i);
+            if (m2 && m2[1]) return "https://lh3.googleusercontent.com/d/" + m2[1];
+            if (/^https?:\/\/.+/i.test(s)) return s;
+            if (/^[a-zA-Z0-9._\-\/]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(s) && s.indexOf("..") === -1) return s;
+            return "";
+        }
+
+        function getSavedSiteBgConfig() {
+            try {
+                const raw = localStorage.getItem(SITE_BG_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function applySiteBgForTheme(themeName, bgConfigOpt) {
+            const theme = normalizeSiteTheme(themeName);
+            const cfg = (bgConfigOpt && typeof bgConfigOpt === "object") ? bgConfigOpt : getSavedSiteBgConfig();
+            const entry = cfg[theme];
+            const root = document.documentElement;
+            root.removeAttribute("data-has-custom-bg");
+            root.style.removeProperty("--bg-image");
+            root.style.removeProperty("--bg-pos");
+            root.style.removeProperty("--bg-size");
+            root.style.removeProperty("--bg-overlay");
+            if (entry && typeof entry === "object") {
+                const safeUrl = normalisasiBgUrlClient(entry.url || "");
+                if (safeUrl) {
+                    root.setAttribute("data-has-custom-bg", "1");
+                    root.style.setProperty("--bg-image", `url("${safeUrl}")`);
+                }
+                if (entry.position) root.style.setProperty("--bg-pos", entry.position);
+                if (entry.size === "contain" || entry.size === "cover") root.style.setProperty("--bg-size", entry.size);
+                if (entry.overlay !== null && entry.overlay !== undefined && entry.overlay !== "") {
+                    let pct = Number(entry.overlay);
+                    if (isFinite(pct)) {
+                        pct = Math.max(0, Math.min(85, Math.round(pct)));
+                        const a = pct / 100;
+                        const isLight = (entry.overlay_mode === "light") || (entry.overlay_mode !== "dark" && theme === "nika");
+                        const rgb = isLight ? "248, 250, 252" : "10, 14, 20";
+                        const ov = pct === 0
+                            ? "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)"
+                            : `linear-gradient(180deg, rgba(${rgb}, ${Math.max(0, a - 0.14).toFixed(2)}) 0%, rgba(${rgb}, ${a.toFixed(2)}) 55%, rgba(${rgb}, ${Math.min(0.95, a + 0.16).toFixed(2)}) 100%)`;
+                        root.style.setProperty("--bg-overlay", ov);
+                    }
+                }
+            }
+        }
+
+        function saveSiteBgConfig(bgConfigObj) {
+            const clean = (bgConfigObj && typeof bgConfigObj === "object" && !Array.isArray(bgConfigObj)) ? bgConfigObj : {};
+            try { localStorage.setItem(SITE_BG_KEY, JSON.stringify(clean)); } catch (e) {}
+            applySiteBgForTheme(getSavedSiteTheme(), clean);
         }
 
         function applySiteTheme(themeName) {
@@ -1162,6 +1287,7 @@
             if (metaColor) {
                 metaColor.setAttribute("content", metaColors[theme] || "#111827");
             }
+            applySiteBgForTheme(theme, getSavedSiteBgConfig());
             return theme;
         }
 
@@ -1170,13 +1296,14 @@
             try {
                 localStorage.setItem(SITE_THEME_KEY, theme);
             } catch (e) {}
-            // Titik integrasi backend Google Sheets / Apps Script bila nanti dibutuhkan
             return applySiteTheme(theme);
         }
 
         window.addEventListener("storage", function(ev) {
             if (ev.key === SITE_THEME_KEY) {
                 applySiteTheme(ev.newValue || "default");
+            } else if (ev.key === SITE_BG_KEY) {
+                applySiteBgForTheme(getSavedSiteTheme(), getSavedSiteBgConfig());
             }
         });
         let temaSyncSedangJalan = false;
@@ -1185,14 +1312,20 @@
             if (temaSyncSedangJalan) return;
             temaSyncSedangJalan = true;
             try {
-                const resp = await fetch(`${webAppUrl}?action=getSiteTheme&_t=${Date.now()}`, {
+                const resp = await fetch(`${API_SETTINGS_URL}?action=public&_t=${Date.now()}`, {
                     cache: "no-store"
                 });
                 const json = await resp.json();
-                if (json && json.site_theme) {
-                    const serverTheme = normalizeSiteTheme(json.site_theme);
+                const settings = (json && json.ok && json.settings && typeof json.settings === "object") ? json.settings : null;
+                if (settings && settings.site_theme) {
+                    const serverTheme = normalizeSiteTheme(settings.site_theme);
                     if (serverTheme !== getSavedSiteTheme()) {
                         saveSiteTheme(serverTheme);
+                    }
+                }
+                if (settings && settings.site_bg && typeof settings.site_bg === "object" && !Array.isArray(settings.site_bg)) {
+                    if (JSON.stringify(getSavedSiteBgConfig()) !== JSON.stringify(settings.site_bg)) {
+                        saveSiteBgConfig(settings.site_bg);
                     }
                 }
             } catch (e) {} finally {
@@ -1206,10 +1339,11 @@
             }
         });
 
-        const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+                const API_TRANSAKSI_URL = "https://api.deka-web.online/api_transaksi.php";
         const productsApiUrl = "https://api.deka-web.online/products.php";
         const riwayatApiUrl = "https://api.deka-web.online/riwayat.php";
         const ADMIN_TOKEN_KEY = "deka_admin_session_token";
+        const ADMIN_GAS_TOKEN_KEY = "deka_admin_gas_token";
         const ALL_PRODUCTS_CACHE_KEY = "deka_all_products_cache_v2";
         const BUYER_HISTORY_KEY = "deka_buyer_history_v1";
         const LAST_WA_KEY = "deka_last_wa_used_v1";
@@ -1237,16 +1371,16 @@
         let waLookupResultAktif = null;
 
         const PROVIDER_META = [
-            { key: "telkomsel", label: "Telkomsel", img: "https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t", placeholder: "0812xxxxxxxx" },
-            { key: "indosat", label: "Indosat", img: "https://lh3.googleusercontent.com/d/1WJ7ZccDWmHxvHV5ZFxxdLXEqITYYR3zf", placeholder: "0857xxxxxxxx" },
-            { key: "by.u", label: "By.U", img: "https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd", placeholder: "0851xxxxxxxx" },
-            { key: "byu", label: "By.U", img: "https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd", placeholder: "0851xxxxxxxx" },
-            { key: "xl", label: "XL", img: "https://lh3.googleusercontent.com/d/1CWc5DlujKGcijDWRzNKRsgdByemL6JuO", placeholder: "0817xxxxxxxx" },
-            { key: "axis", label: "AXIS", img: "https://lh3.googleusercontent.com/d/1IrFIrT35QEJx6NPsHdsSnbDkjFHS5R83", placeholder: "0838xxxxxxxx" },
-            { key: "tri", label: "Tri", img: "https://lh3.googleusercontent.com/d/1xLOcIFwS-E5cpw7TxRGlouV7cOZqUHC8", placeholder: "0896xxxxxxxx" },
-            { key: "smartfren", label: "Smartfren", img: "https://lh3.googleusercontent.com/d/1cWa6gihDQaBJYNfjFdnOujiIweoeZp2l", placeholder: "0881xxxxxxxx" },
-            { key: "pln", label: "Token PLN", img: "https://lh3.googleusercontent.com/d/1tyTu0mvaYjKG1ZgPF750mOBAKM6qpHzS", placeholder: "Masukkan ID Pelanggan / No. Meter PLN" },
-            { key: "wallet", label: "Top Up E-Wallet", img: "https://lh3.googleusercontent.com/d/15ja1tqi18l__WEiSYn8VB-D8SDeWeauo", placeholder: "08xxxxxxxxxx (Nomor Akun E-Wallet)" }
+            { key: "telkomsel", label: "Telkomsel", img: "assets/icons/telkomsel.png", placeholder: "0812xxxxxxxx" },
+            { key: "indosat", label: "Indosat", img: "assets/icons/indosat.png", placeholder: "0857xxxxxxxx" },
+            { key: "by.u", label: "By.U", img: "assets/icons/byu.png", placeholder: "0851xxxxxxxx" },
+            { key: "byu", label: "By.U", img: "assets/icons/byu.png", placeholder: "0851xxxxxxxx" },
+            { key: "xl", label: "XL", img: "assets/icons/xl.png", placeholder: "0817xxxxxxxx" },
+            { key: "axis", label: "AXIS", img: "assets/icons/axis.png", placeholder: "0838xxxxxxxx" },
+            { key: "tri", label: "Tri", img: "assets/icons/tri.png", placeholder: "0896xxxxxxxx" },
+            { key: "smartfren", label: "Smartfren", img: "assets/icons/smartfren.png", placeholder: "0881xxxxxxxx" },
+            { key: "pln", label: "Token PLN", img: "assets/icons/pln.png", placeholder: "Masukkan ID Pelanggan / No. Meter PLN" },
+            { key: "wallet", label: "Top Up E-Wallet", img: "assets/icons/ewallet.png", placeholder: "08xxxxxxxxxx (Nomor Akun E-Wallet)" }
         ];
 
         // ==========================================
@@ -1334,6 +1468,10 @@
 
         function getAdminToken() {
             return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim();
+        }
+
+        function getAdminGasToken() {
+            return (localStorage.getItem(ADMIN_GAS_TOKEN_KEY) || "").trim();
         }
 
         function isAdminLoggedIn() {
@@ -1684,11 +1822,17 @@
                         action: "lookup_wa",
                         no_hp: cleanNomor
                     };
-                    if (adminMode) bodyPayload.token = getAdminToken();
+                    const reqHeaders = { "Content-Type": "application/json" };
+                    if (adminMode) {
+                        const admTok = getAdminToken();
+                        bodyPayload.token = admTok;
+                        if (admTok) reqHeaders["Authorization"] = "Bearer " + admTok;
+                    }
 
                     const resp = await fetch(riwayatApiUrl, {
                         method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        credentials: adminMode ? "include" : "same-origin",
+                        headers: reqHeaders,
                         body: JSON.stringify(bodyPayload)
                     });
                     if (!resp.ok) return;
@@ -1957,7 +2101,7 @@
             const pLower = providerParam.toLowerCase();
             const meta = PROVIDER_META.find(m => pLower.includes(m.key));
             const labelTampil = meta ? meta.label : providerParam;
-            const imgUrl = meta ? meta.img : "logo.png";
+            const imgUrl = meta ? meta.img : "assets/logo.png";
             const placeholder = meta ? meta.placeholder : "081xxxxxxxxx";
 
             document.title = `Isi ${labelTampil} - DeKa Reload`;
@@ -2637,6 +2781,7 @@
             if (!token) {
                 sinkronBadgeAdmin();
                 tutupModalPilihanAdmin(true);
+                renderDaftarProduk();
                 alert("Sesi admin berakhir. Silakan login kembali di beranda.");
                 return;
             }
@@ -2653,9 +2798,13 @@
             setTombolModalAdminState(true, false);
 
             try {
-                const resp = await fetch(webAppUrl, {
+                const resp = await fetch(API_TRANSAKSI_URL, {
                     method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
                     body: JSON.stringify({
                         action: "addTransactionAdmin",
                         token: token,
@@ -2668,10 +2817,12 @@
                         diskon: draft.diskon
                     })
                 });
-                const resJson = await resp.json();
+                let resJson = null;
+                try { resJson = await resp.json(); } catch (e) {}
 
-                if (resJson && resJson.auth_error) {
+                if (resp.status === 401 || (resJson && resJson.auth_error)) {
                     localStorage.removeItem(ADMIN_TOKEN_KEY);
+                    localStorage.removeItem(ADMIN_GAS_TOKEN_KEY);
                     sinkronBadgeAdmin();
                     sedangEksekusiAdmin = false;
                     tutupModalPilihanAdmin(true);
@@ -2694,7 +2845,7 @@
                 sedangEksekusiAdmin = false;
                 setTombolModalAdminState(false, false);
             } catch (err) {
-                // Jangan izinkan tembak ulang membabi-buta karena request mungkin sudah masuk ke GAS/OKEConnect
+                // Jangan izinkan tembak ulang membabi-buta karena request mungkin sudah masuk ke server K-Play/OKEConnect
                 statusBox.className = "rounded-xl px-3 py-2.5 text-[11px] leading-relaxed border bg-amber-500/15 border-amber-500/40 text-amber-100";
                 statusText.innerText = `Koneksi terputus saat menunggu balasan server. Transaksi #${draft.id_trx} mungkin sudah tercatat & berjalan — cek statusnya dulu agar tidak dobel order.`;
                 cekLink.href = `bayar.html?id_trx=${encodeURIComponent(draft.id_trx)}&produk=${encodeURIComponent(draft.nama_produk)}&nomor=${encodeURIComponent(draft.no_hp)}&total_unik=${draft.total_bayar}&provider=${encodeURIComponent(draft.provider)}&kode_produk=${encodeURIComponent(draft.kode_produk)}&status=PROSES`;
