@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111827">
   <title>Detail Transaksi - DeKa Reload</title>
-    <script>
+      <script>
     (function () {
       try {
         var t = (localStorage.getItem("deka_site_theme_v1") || "default").toLowerCase().trim();
@@ -16,10 +16,39 @@
           sanji: "#14120b",
           barca: "#0b1530"
         };
-        if (themeColors[t]) {
-          document.documentElement.setAttribute("data-theme", t);
+        var activeTheme = themeColors[t] ? t : "default";
+        if (themeColors[activeTheme]) {
+          document.documentElement.setAttribute("data-theme", activeTheme);
           var mc = document.querySelector('meta[name="theme-color"]');
-          if (mc) mc.setAttribute("content", themeColors[t]);
+          if (mc) mc.setAttribute("content", themeColors[activeTheme]);
+        }
+        var bgRaw = localStorage.getItem("deka_site_bg_v1");
+        if (bgRaw) {
+          var bgMap = JSON.parse(bgRaw);
+          var entry = bgMap && bgMap[activeTheme];
+          if (entry && typeof entry === "object") {
+            var root = document.documentElement;
+            var url = (entry.url || "").toString().trim();
+            var safeUrl = url && !/[\s"'()<>{};\\]/.test(url) && (/^https?:\/\/.+/i.test(url) || (/^[a-zA-Z0-9._\-\/]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(url) && url.indexOf("..") === -1));
+            if (safeUrl) {
+              root.setAttribute("data-has-custom-bg", "1");
+              root.style.setProperty("--bg-image", 'url("' + url + '")');
+            }
+            if (entry.position) root.style.setProperty("--bg-pos", entry.position);
+            if (entry.size === "contain" || entry.size === "cover") root.style.setProperty("--bg-size", entry.size);
+            if (entry.overlay !== null && entry.overlay !== undefined && entry.overlay !== "") {
+              var pct = Math.max(0, Math.min(85, Math.round(Number(entry.overlay))));
+              if (!isNaN(pct)) {
+                var a = pct / 100;
+                var isLight = (entry.overlay_mode === "light") || (entry.overlay_mode !== "dark" && activeTheme === "nika");
+                var rgb = isLight ? "248, 250, 252" : "10, 14, 20";
+                var ov = pct === 0
+                  ? "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)"
+                  : "linear-gradient(180deg, rgba(" + rgb + "," + Math.max(0, a - 0.14).toFixed(2) + ") 0%, rgba(" + rgb + "," + a.toFixed(2) + ") 55%, rgba(" + rgb + "," + Math.min(0.95, a + 0.16).toFixed(2) + ") 100%)";
+                root.style.setProperty("--bg-overlay", ov);
+              }
+            }
+          }
         }
       } catch (e) {}
     })();
@@ -78,7 +107,7 @@
       --bg-card: rgba(26, 35, 33, 0.88);
       --bg-card-inner: rgba(17, 25, 23, 0.90);
       --bg-card-hover: rgba(34, 47, 44, 0.94);
-      --bg-image: url("bg-doom.jpg");
+      --bg-image: url("assets/bg/bg-doom.jpg");
       --bg-overlay: linear-gradient(180deg, rgba(12, 20, 17, 0.56) 0%, rgba(15, 22, 20, 0.70) 55%, rgba(9, 15, 13, 0.86) 100%);
       --border-subtle: rgba(148, 163, 184, 0.30);
       --border-strong: rgba(148, 163, 184, 0.50);
@@ -114,7 +143,7 @@
       --bg-card: rgba(42, 17, 21, 0.88);
       --bg-card-inner: rgba(29, 12, 15, 0.90);
       --bg-card-hover: rgba(58, 22, 28, 0.94);
-      --bg-image: url("bg-ironman.jpg");
+      --bg-image: url("assets/bg/bg-ironman.jpg");
       --bg-overlay: linear-gradient(180deg, rgba(24, 9, 12, 0.54) 0%, rgba(27, 11, 14, 0.70) 55%, rgba(16, 6, 8, 0.86) 100%);
       --border-subtle: rgba(234, 179, 8, 0.32);
       --border-strong: rgba(243, 201, 105, 0.58);
@@ -150,7 +179,7 @@
       --bg-card: rgba(255, 255, 255, 0.88);
       --bg-card-inner: rgba(244, 245, 250, 0.94);
       --bg-card-hover: rgba(235, 238, 248, 0.97);
-      --bg-image: url("bg-nika.png");
+      --bg-image: url("assets/bg/bg-nika.png");
       --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(248, 249, 252, 0.68) 55%, rgba(241, 245, 249, 0.86) 100%);
       --border-subtle: rgba(100, 116, 139, 0.28);
       --border-strong: rgba(124, 58, 237, 0.44);
@@ -186,7 +215,7 @@
       --bg-card: rgba(34, 29, 14, 0.88);
       --bg-card-inner: rgba(22, 19, 9, 0.90);
       --bg-card-hover: rgba(48, 41, 19, 0.94);
-      --bg-image: url("bg-sanji.png");
+      --bg-image: url("assets/bg/bg-sanji.png");
       --bg-overlay: linear-gradient(180deg, rgba(20, 17, 8, 0.50) 0%, rgba(20, 18, 11, 0.68) 55%, rgba(12, 10, 5, 0.86) 100%);
       --border-subtle: rgba(250, 204, 21, 0.28);
       --border-strong: rgba(253, 224, 71, 0.54);
@@ -222,7 +251,7 @@
       --bg-card: rgba(18, 28, 60, 0.88);
       --bg-card-inner: rgba(12, 20, 44, 0.90);
       --bg-card-hover: rgba(38, 20, 52, 0.94);
-      --bg-image: url("bg-barca.png");
+      --bg-image: url("assets/bg/bg-barca.png");
       --bg-overlay: linear-gradient(180deg, rgba(11, 21, 48, 0.54) 0%, rgba(18, 12, 34, 0.68) 55%, rgba(28, 7, 20, 0.86) 100%);
       --border-subtle: rgba(165, 0, 68, 0.45);
       --border-strong: rgba(237, 187, 0, 0.55);
@@ -251,12 +280,34 @@
       --card-inset: rgba(237, 187, 0, 0.16);
     }
 
+        /* Default theme saat memakai custom background */
+    html[data-has-custom-bg="1"]:not([data-theme]) {
+      --bg-page: #111827;
+      --bg-container: rgba(17, 24, 39, 0.30);
+      --bg-overlay: linear-gradient(180deg, rgba(10, 14, 20, 0.48) 0%, rgba(17, 24, 39, 0.65) 55%, rgba(10, 14, 20, 0.84) 100%);
+    }
+    html[data-has-custom-bg="1"]:not([data-theme]) #page-wrapper {
+      background-color: var(--bg-container) !important;
+    }
+    html[data-has-custom-bg="1"]:not([data-theme]) header {
+      background-color: rgba(17, 24, 39, 0.88) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html[data-has-custom-bg="1"]:not([data-theme]) #page-wrapper > div > div.bg-gray-800,
+    html[data-has-custom-bg="1"]:not([data-theme]) #panel-kontrol-admin {
+      background-color: rgba(31, 41, 55, 0.86) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
     /* Background gambar mobile-safe (tidak glitch saat scroll di iOS/Android) */
     html[data-theme="doom"],
     html[data-theme="ironman"],
     html[data-theme="nika"],
     html[data-theme="sanji"],
-    html[data-theme="barca"] {
+    html[data-theme="barca"],
+    html[data-has-custom-bg="1"] {
       background-color: var(--bg-page);
       min-height: 100%;
     }
@@ -264,18 +315,26 @@
     html[data-theme="ironman"] body,
     html[data-theme="nika"] body,
     html[data-theme="sanji"] body,
-    html[data-theme="barca"] body {
+    html[data-theme="barca"] body,
+    html[data-has-custom-bg="1"] body {
       background-color: transparent !important;
-      color: var(--text-primary) !important;
       position: relative;
       z-index: 0;
       min-height: 100vh;
+    }
+    html[data-theme="doom"] body,
+    html[data-theme="ironman"] body,
+    html[data-theme="nika"] body,
+    html[data-theme="sanji"] body,
+    html[data-theme="barca"] body {
+      color: var(--text-primary) !important;
     }
     html[data-theme="doom"] body::before,
     html[data-theme="ironman"] body::before,
     html[data-theme="nika"] body::before,
     html[data-theme="sanji"] body::before,
-    html[data-theme="barca"] body::before {
+    html[data-theme="barca"] body::before,
+    html[data-has-custom-bg="1"] body::before {
       content: "";
       position: fixed;
       inset: 0;
@@ -285,8 +344,8 @@
       pointer-events: none;
       background-color: var(--bg-page);
       background-image: var(--bg-overlay), var(--bg-image);
-      background-size: cover;
-      background-position: center center;
+      background-size: var(--bg-size, cover);
+      background-position: var(--bg-pos, center center);
       background-repeat: no-repeat;
     }
 
@@ -1054,9 +1113,11 @@
     // ==========================================
     // MANAJEMEN TEMA WEBSITE (DEFAULT / DOOM / IRONMAN)
     // ==========================================
+    const API_SETTINGS_URL = "https://api.deka-web.online/api_settings.php";
     const SITE_THEME_KEY = "deka_site_theme_v1";
+    const SITE_BG_KEY = "deka_site_bg_v1";
 
-        function normalizeSiteTheme(themeName) {
+    function normalizeSiteTheme(themeName) {
       const val = (themeName || "").toString().toLowerCase().trim();
       return (val === "doom" || val === "ironman" || val === "nika" || val === "sanji" || val === "barca") ? val : "default";
     }
@@ -1067,6 +1128,68 @@
       } catch (e) {
         return "default";
       }
+    }
+
+    function normalisasiBgUrlClient(rawUrl) {
+      const s = (rawUrl || "").toString().trim();
+      if (!s || /[\s"'()<>{};\\]/.test(s)) return "";
+      const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/i);
+      if (m1 && m1[1]) return "https://lh3.googleusercontent.com/d/" + m1[1];
+      const m2 = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]{10,})/i);
+      if (m2 && m2[1]) return "https://lh3.googleusercontent.com/d/" + m2[1];
+      if (/^https?:\/\/.+/i.test(s)) return s;
+      if (/^[a-zA-Z0-9._\-\/]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(s) && s.indexOf("..") === -1) return s;
+      return "";
+    }
+
+    function getSavedSiteBgConfig() {
+      try {
+        const raw = localStorage.getItem(SITE_BG_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function applySiteBgForTheme(themeName, bgConfigOpt) {
+      const theme = normalizeSiteTheme(themeName);
+      const cfg = (bgConfigOpt && typeof bgConfigOpt === "object") ? bgConfigOpt : getSavedSiteBgConfig();
+      const entry = cfg[theme];
+      const root = document.documentElement;
+      root.removeAttribute("data-has-custom-bg");
+      root.style.removeProperty("--bg-image");
+      root.style.removeProperty("--bg-pos");
+      root.style.removeProperty("--bg-size");
+      root.style.removeProperty("--bg-overlay");
+      if (entry && typeof entry === "object") {
+        const safeUrl = normalisasiBgUrlClient(entry.url || "");
+        if (safeUrl) {
+          root.setAttribute("data-has-custom-bg", "1");
+          root.style.setProperty("--bg-image", `url("${safeUrl}")`);
+        }
+        if (entry.position) root.style.setProperty("--bg-pos", entry.position);
+        if (entry.size === "contain" || entry.size === "cover") root.style.setProperty("--bg-size", entry.size);
+        if (entry.overlay !== null && entry.overlay !== undefined && entry.overlay !== "") {
+          let pct = Number(entry.overlay);
+          if (isFinite(pct)) {
+            pct = Math.max(0, Math.min(85, Math.round(pct)));
+            const a = pct / 100;
+            const isLight = (entry.overlay_mode === "light") || (entry.overlay_mode !== "dark" && theme === "nika");
+            const rgb = isLight ? "248, 250, 252" : "10, 14, 20";
+            const ov = pct === 0
+              ? "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)"
+              : `linear-gradient(180deg, rgba(${rgb}, ${Math.max(0, a - 0.14).toFixed(2)}) 0%, rgba(${rgb}, ${a.toFixed(2)}) 55%, rgba(${rgb}, ${Math.min(0.95, a + 0.16).toFixed(2)}) 100%)`;
+            root.style.setProperty("--bg-overlay", ov);
+          }
+        }
+      }
+    }
+
+    function saveSiteBgConfig(bgConfigObj) {
+      const clean = (bgConfigObj && typeof bgConfigObj === "object" && !Array.isArray(bgConfigObj)) ? bgConfigObj : {};
+      try { localStorage.setItem(SITE_BG_KEY, JSON.stringify(clean)); } catch (e) {}
+      applySiteBgForTheme(getSavedSiteTheme(), clean);
     }
 
     function applySiteTheme(themeName) {
@@ -1088,6 +1211,7 @@
       if (metaColor) {
         metaColor.setAttribute("content", metaColors[theme] || "#111827");
       }
+      applySiteBgForTheme(theme, getSavedSiteBgConfig());
       return theme;
     }
 
@@ -1096,13 +1220,14 @@
       try {
         localStorage.setItem(SITE_THEME_KEY, theme);
       } catch (e) {}
-      // Titik integrasi backend Google Sheets / Apps Script bila nanti dibutuhkan
       return applySiteTheme(theme);
     }
 
     window.addEventListener("storage", function(ev) {
       if (ev.key === SITE_THEME_KEY) {
         applySiteTheme(ev.newValue || "default");
+      } else if (ev.key === SITE_BG_KEY) {
+        applySiteBgForTheme(getSavedSiteTheme(), getSavedSiteBgConfig());
       }
     });
     let temaSyncSedangJalan = false;
@@ -1111,14 +1236,20 @@
       if (temaSyncSedangJalan) return;
       temaSyncSedangJalan = true;
       try {
-        const resp = await fetch(`${webAppUrl}?action=getSiteTheme&_t=${Date.now()}`, {
+        const resp = await fetch(`${API_SETTINGS_URL}?action=public&_t=${Date.now()}`, {
           cache: "no-store"
         });
         const json = await resp.json();
-        if (json && json.site_theme) {
-          const serverTheme = normalizeSiteTheme(json.site_theme);
+        const settings = (json && json.ok && json.settings && typeof json.settings === "object") ? json.settings : null;
+        if (settings && settings.site_theme) {
+          const serverTheme = normalizeSiteTheme(settings.site_theme);
           if (serverTheme !== getSavedSiteTheme()) {
             saveSiteTheme(serverTheme);
+          }
+        }
+        if (settings && settings.site_bg && typeof settings.site_bg === "object" && !Array.isArray(settings.site_bg)) {
+          if (JSON.stringify(getSavedSiteBgConfig()) !== JSON.stringify(settings.site_bg)) {
+            saveSiteBgConfig(settings.site_bg);
           }
         }
       } catch (e) {} finally {
@@ -1132,10 +1263,11 @@
       }
     });
 
-    const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+        const API_TRANSAKSI_URL = "https://api.deka-web.online/api_transaksi.php";
     const LAPORAN_PHP_URL = "https://api.deka-web.online/laporan.php";
 
     const ADMIN_TOKEN_KEY = "deka_admin_session_token";
+    const ADMIN_GAS_TOKEN_KEY = "deka_admin_gas_token";
     const RIWAYAT_PUBLIC_CACHE_KEY = "deka_riwayat_public_cache_v2";
     const RIWAYAT_ADMIN_CACHE_KEY = "deka_riwayat_admin_cache_v1";
     const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
@@ -1556,8 +1688,42 @@
       return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim();
     }
 
-    function isAdminLoggedIn() {
+    function getAdminGasToken() {
+      return (localStorage.getItem(ADMIN_GAS_TOKEN_KEY) || "").trim();
+    }
+
+        function isAdminLoggedIn() {
       return getAdminToken() !== "";
+    }
+
+    function getPhpAuthHeaders(isJson = true) {
+      const headers = {};
+      if (isJson) headers["Content-Type"] = "application/json";
+      const tok = getAdminToken();
+      if (tok) headers["Authorization"] = "Bearer " + tok;
+      return headers;
+    }
+
+    async function postTrxApi(payload) {
+      const bodyObj = Object.assign({}, payload || {});
+      const tok = getAdminToken();
+      if (tok && !bodyObj.token) bodyObj.token = tok;
+      const resp = await fetch(API_TRANSAKSI_URL, {
+        method: "POST",
+        credentials: "include",
+        headers: getPhpAuthHeaders(true),
+        body: JSON.stringify(bodyObj)
+      });
+      let json = null;
+      try { json = await resp.json(); } catch (e) {}
+      if (resp.status === 401 || (json && json.auth_error)) {
+        return {
+          success: false,
+          auth_error: true,
+          message: (json && json.message) || "Sesi admin berakhir. Silakan login kembali di beranda."
+        };
+      }
+      return json || { success: false, message: `Respon server tidak valid (HTTP ${resp.status}).` };
     }
 
     function bacaCacheLokal(key) {
@@ -2652,8 +2818,20 @@
 
         sedangCreateOrderPromise = (async () => {
           try {
-            const urlCreate = `${webAppUrl}?action=addTransaction&id_trx=${encodeURIComponent(idTrx)}&kode_produk=${encodeURIComponent(kProd)}&nama_produk=${encodeURIComponent(nProd)}&no_hp=${encodeURIComponent(noHp)}&total_bayar=${tot}${waQuery}${diskonQuery}`;
-            const resp = await fetch(urlCreate);
+                        const resp = await fetch(API_TRANSAKSI_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "addTransaction",
+                id_trx: idTrx,
+                kode_produk: kProd,
+                nama_produk: nProd,
+                no_hp: noHp,
+                no_wa: noWaKirim,
+                total_bayar: tot,
+                diskon: isDiskon ? "ya" : ""
+              })
+            });
             const resJson = await resp.json();
             sessionStorage.removeItem(`deka_pending_order_${idTrx}`);
 
@@ -2716,7 +2894,7 @@
       if (isManualClick && ikonRef) ikonRef.classList.add("fa-spin");
 
       try {
-        const resp = await fetch(`${webAppUrl}?action=getProducts&sub_action=cekStatus&id_trx=${encodeURIComponent(idTrx)}`);
+                const resp = await fetch(`${API_TRANSAKSI_URL}?action=cekStatus&id_trx=${encodeURIComponent(idTrx)}&_t=${Date.now()}`, { cache: "no-store" });
         const data = await resp.json();
 
         if (data && data.status && data.status !== "NOT_FOUND") {
@@ -2892,18 +3070,13 @@
     async function muatDetailAdmin() {
       if (!isAdminLoggedIn() || !idTrx) return;
       try {
-        const resp = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminGetDetailTrx",
-            token: getAdminToken(),
-            id_trx: idTrx
-          })
+        const resJson = await postTrxApi({
+          action: "adminGetDetailTrx",
+          id_trx: idTrx
         });
-        const resJson = await resp.json();
         if (resJson && resJson.auth_error) {
           localStorage.removeItem(ADMIN_TOKEN_KEY);
+          localStorage.removeItem(ADMIN_GAS_TOKEN_KEY);
           return;
         }
         if (resJson && resJson.success && resJson.data) {
@@ -2993,18 +3166,12 @@
       try {
         if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
 
-        const resp = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminUpdateTrx",
-            token: getAdminToken(),
-            id_trx: idTrx,
-            status: "PROSES",
-            tembak_ulang: true
-          })
+        const resJson = await postTrxApi({
+          action: "adminUpdateTrx",
+          id_trx: idTrx,
+          status: "PROSES",
+          tembak_ulang: true
         });
-        const resJson = await resp.json();
         if (resJson && resJson.auth_error) {
           alert("Sesi admin berakhir. Silakan login kembali di beranda.");
           return;
@@ -3044,17 +3211,11 @@
       try {
         if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
 
-        const respDup = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminDuplikatTrx",
-            token: getAdminToken(),
-            id_trx: idTrx,
-            langsung_proses: true
-          })
+        const resDup = await postTrxApi({
+          action: "adminDuplikatTrx",
+          id_trx: idTrx,
+          langsung_proses: true
         });
-        const resDup = await respDup.json();
         if (resDup && resDup.auth_error) {
           alert("Sesi admin berakhir. Silakan login kembali di beranda.");
           return;
@@ -3068,18 +3229,12 @@
         const ketAsli = (detailAdminData.keterangan || ketPubTerakhir || "").toString().trim();
         const ketDialihkan = (ketAsli ? ketAsli + " | " : "") + `Dialihkan manual admin ke ID Baru: #${newId} (${formatWaktuSekarangWib()})`;
 
-        const respOld = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminUpdateTrx",
-            token: getAdminToken(),
-            id_trx: idTrx,
-            status: MAINTENANCE_REPLACED_STATUS_TEXT,
-            keterangan: ketDialihkan
-          })
+        const resOld = await postTrxApi({
+          action: "adminUpdateTrx",
+          id_trx: idTrx,
+          status: MAINTENANCE_REPLACED_STATUS_TEXT,
+          keterangan: ketDialihkan
         });
-        const resOld = await respOld.json();
         localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
 
         maintMetaServer.queued = false;
@@ -3118,19 +3273,13 @@
         const ketAsli = (detailAdminData.keterangan || ketPubTerakhir || "").toString().trim();
         const ketBatal = (ketAsli ? ketAsli + " | " : "") + `Antrean maintenance dibatalkan manual oleh admin (${formatWaktuSekarangWib()})`;
 
-        const resp = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminUpdateTrx",
-            token: getAdminToken(),
-            id_trx: idTrx,
-            status: "GAGAL",
-            keterangan: ketBatal,
-            batal_antre_maintenance: true
-          })
+        const resJson = await postTrxApi({
+          action: "adminUpdateTrx",
+          id_trx: idTrx,
+          status: "GAGAL",
+          keterangan: ketBatal,
+          batal_antre_maintenance: true
         });
-        const resJson = await resp.json();
         if (resJson && resJson.auth_error) {
           alert("Sesi admin berakhir. Silakan login kembali di beranda.");
           return;
@@ -3165,18 +3314,12 @@
       try {
         if (sedangCreateOrderPromise) await sedangCreateOrderPromise;
 
-        const resp = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminUpdateTrx",
-            token: getAdminToken(),
-            id_trx: idTrx,
-            status: "PROSES",
-            tembak_ulang: isTrxAntreMaintenanceSekarang(statusSaatIni, ketPubTerakhir || detailAdminData.keterangan)
-          })
+        const resJson = await postTrxApi({
+          action: "adminUpdateTrx",
+          id_trx: idTrx,
+          status: "PROSES",
+          tembak_ulang: isTrxAntreMaintenanceSekarang(statusSaatIni, ketPubTerakhir || detailAdminData.keterangan)
         });
-        const resJson = await resp.json();
         if (resJson && resJson.auth_error) {
           alert("Sesi admin berakhir. Silakan login kembali di beranda.");
           return;
@@ -3261,24 +3404,18 @@
         const isAntreSebelum = isTrxAntreMaintenanceSekarang(statusSaatIni, ketPubTerakhir || detailAdminData.keterangan);
         const isBatalDiKet = /dibatalkan\s+(?:manual\s+)?(?:oleh\s+)?admin|batal\s+antre/i.test(ketBaru);
 
-        const resp = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminUpdateTrx",
-            token: getAdminToken(),
-            id_trx: idTrx,
-            nomor: nomorBaru,
-            no_wa: waBaru62,
-            modal: modalBaru,
-            harga_jual: jualBaru,
-            status: statusBaru,
-            keterangan: ketBaru,
-            tembak_ulang: (statusBaru === "PROSES" && isAntreSebelum),
-            batal_antre_maintenance: isBatalDiKet
-          })
+        const resJson = await postTrxApi({
+          action: "adminUpdateTrx",
+          id_trx: idTrx,
+          nomor: nomorBaru,
+          no_wa: waBaru62,
+          modal: modalBaru,
+          harga_jual: jualBaru,
+          status: statusBaru,
+          keterangan: ketBaru,
+          tembak_ulang: (statusBaru === "PROSES" && isAntreSebelum),
+          batal_antre_maintenance: isBatalDiKet
         });
-        const resJson = await resp.json();
         if (resJson && resJson.auth_error) {
           alert("Sesi admin berakhir. Silakan login kembali di beranda.");
           return;
@@ -3331,16 +3468,10 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Cek...</span>';
 
       try {
-        const resp = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminCekManual",
-            token: getAdminToken(),
-            id_trx: idTrx
-          })
+        const resJson = await postTrxApi({
+          action: "adminCekManual",
+          id_trx: idTrx
         });
-        const resJson = await resp.json();
         if (resJson && resJson.auth_error) {
           alert("Sesi admin berakhir. Silakan login kembali di beranda.");
           return;
@@ -3368,17 +3499,11 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Proses...</span>';
 
       try {
-        const resp = await fetch(webAppUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminDuplikatTrx",
-            token: getAdminToken(),
-            id_trx: idTrx,
-            langsung_proses: true
-          })
+        const resJson = await postTrxApi({
+          action: "adminDuplikatTrx",
+          id_trx: idTrx,
+          langsung_proses: true
         });
-        const resJson = await resp.json();
         if (resJson && resJson.auth_error) {
           alert("Sesi admin berakhir. Silakan login kembali di beranda.");
           return;
@@ -3402,63 +3527,31 @@
     }
 
     async function adminHapusBayar() {
-      if (!confirm(`Hapus transaksi #${idTrx} secara permanen dari Google Sheets dan MySQL?`)) return;
+      if (!confirm(`Hapus transaksi #${idTrx} secara permanen dari database MariaDB?`)) return;
       const btn = document.getElementById("btn-admin-hapus");
       const oldHtml = btn.innerHTML;
-      const token = getAdminToken();
       btn.disabled = true;
       btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i><span>Hapus...</span>';
 
       try {
-        const [gasSettled, phpSettled] = await Promise.allSettled([
-          fetch(webAppUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "adminHapusTrx",
-              token: token,
-              id_trx: idTrx
-            })
-          }).then(r => r.json()),
-          fetch(LAPORAN_PHP_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "delete_trx",
-              token: token,
-              id_trx: idTrx
-            })
-          }).then(r => r.json())
-        ]);
+        const resJson = await postTrxApi({
+          action: "adminHapusTrx",
+          id_trx: idTrx
+        });
 
-        const gasJson = gasSettled.status === "fulfilled" ? gasSettled.value : null;
-        const phpJson = phpSettled.status === "fulfilled" ? phpSettled.value : null;
-
-        if ((gasJson && gasJson.auth_error) || (phpJson && phpJson.auth_error)) {
-          alert("Sesi admin berakhir. Silakan login kembali di beranda.");
+        if (resJson && resJson.auth_error) {
+          alert("Sesi admin K-Play berakhir. Silakan login kembali di beranda.");
           return;
         }
 
-        const gasOk = Boolean(gasJson && gasJson.success);
-        const phpOk = Boolean(phpJson && phpJson.success);
-        const phpDeleted = Boolean(phpOk && Number(phpJson.deleted || 0) > 0);
-
-        if (gasOk || phpDeleted) {
+        if (resJson && resJson.success) {
           hapusCacheTrxLokal(idTrx);
-          if (gasOk && !phpOk) {
-            alert(`Transaksi #${idTrx} dihapus di Sheets, tetapi gagal sinkron hapus ke MySQL.`);
-          } else if (!gasOk && phpDeleted) {
-            alert(`Transaksi #${idTrx} dihapus di MySQL (tidak ditemukan di Sheets).`);
-          } else {
-            alert((gasJson && gasJson.message) || "Transaksi berhasil dihapus!");
-          }
+          alert(resJson.message || "Transaksi berhasil dihapus!");
           window.location.href = asalHalaman === "laporan"
             ? "index.html?open=laporan"
             : "index.html?open=riwayat";
         } else {
-          const pesanGas = gasJson && gasJson.message ? gasJson.message : "";
-          const pesanPhp = phpJson && phpJson.message ? phpJson.message : "";
-          alert("Gagal menghapus: " + (pesanGas || pesanPhp || "Terjadi kesalahan."));
+          alert("Gagal menghapus: " + ((resJson && resJson.message) || "Terjadi kesalahan."));
         }
       } catch (e) {
         alert("Gagal terhubung ke server.");
