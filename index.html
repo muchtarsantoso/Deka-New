@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111827">
   <title>DeKa Reload - Top Up &amp; Payment</title>
-    <script>
+      <script>
     (function () {
       try {
         var t = (localStorage.getItem("deka_site_theme_v1") || "default").toLowerCase().trim();
@@ -16,10 +16,39 @@
           sanji: "#14120b",
           barca: "#0b1530"
         };
-        if (themeColors[t]) {
-          document.documentElement.setAttribute("data-theme", t);
+        var activeTheme = themeColors[t] ? t : "default";
+        if (themeColors[activeTheme]) {
+          document.documentElement.setAttribute("data-theme", activeTheme);
           var mc = document.querySelector('meta[name="theme-color"]');
-          if (mc) mc.setAttribute("content", themeColors[t]);
+          if (mc) mc.setAttribute("content", themeColors[activeTheme]);
+        }
+        var bgRaw = localStorage.getItem("deka_site_bg_v1");
+        if (bgRaw) {
+          var bgMap = JSON.parse(bgRaw);
+          var entry = bgMap && bgMap[activeTheme];
+          if (entry && typeof entry === "object") {
+            var root = document.documentElement;
+            var url = (entry.url || "").toString().trim();
+            var safeUrl = url && !/[\s"'()<>{};\\]/.test(url) && (/^https?:\/\/.+/i.test(url) || (/^[a-zA-Z0-9._\-\/]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(url) && url.indexOf("..") === -1));
+            if (safeUrl) {
+              root.setAttribute("data-has-custom-bg", "1");
+              root.style.setProperty("--bg-image", 'url("' + url + '")');
+            }
+            if (entry.position) root.style.setProperty("--bg-pos", entry.position);
+            if (entry.size === "contain" || entry.size === "cover") root.style.setProperty("--bg-size", entry.size);
+            if (entry.overlay !== null && entry.overlay !== undefined && entry.overlay !== "") {
+              var pct = Math.max(0, Math.min(85, Math.round(Number(entry.overlay))));
+              if (!isNaN(pct)) {
+                var a = pct / 100;
+                var isLight = (entry.overlay_mode === "light") || (entry.overlay_mode !== "dark" && activeTheme === "nika");
+                var rgb = isLight ? "248, 250, 252" : "10, 14, 20";
+                var ov = pct === 0
+                  ? "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)"
+                  : "linear-gradient(180deg, rgba(" + rgb + "," + Math.max(0, a - 0.14).toFixed(2) + ") 0%, rgba(" + rgb + "," + a.toFixed(2) + ") 55%, rgba(" + rgb + "," + Math.min(0.95, a + 0.16).toFixed(2) + ") 100%)";
+                root.style.setProperty("--bg-overlay", ov);
+              }
+            }
+          }
         }
       } catch (e) {}
     })();
@@ -69,7 +98,7 @@
       --bg-card: rgba(26, 35, 33, 0.88);
       --bg-card-inner: rgba(17, 25, 23, 0.90);
       --bg-card-hover: rgba(34, 47, 44, 0.94);
-      --bg-image: url("bg-doom.jpg");
+      --bg-image: url("assets/bg/bg-doom.jpg");;
       --bg-overlay: linear-gradient(180deg, rgba(12, 20, 17, 0.56) 0%, rgba(15, 22, 20, 0.70) 55%, rgba(9, 15, 13, 0.86) 100%);
       --border-subtle: rgba(148, 163, 184, 0.30);
       --border-strong: rgba(148, 163, 184, 0.50);
@@ -111,7 +140,7 @@
       --bg-card: rgba(42, 17, 21, 0.88);
       --bg-card-inner: rgba(29, 12, 15, 0.90);
       --bg-card-hover: rgba(58, 22, 28, 0.94);
-      --bg-image: url("bg-ironman.jpg");
+      --bg-image: url("assets/bg/bg-ironman.jpg");
       --bg-overlay: linear-gradient(180deg, rgba(24, 9, 12, 0.54) 0%, rgba(27, 11, 14, 0.70) 55%, rgba(16, 6, 8, 0.86) 100%);
       --border-subtle: rgba(234, 179, 8, 0.32);
       --border-strong: rgba(243, 201, 105, 0.58);
@@ -153,7 +182,7 @@
       --bg-card: rgba(255, 255, 255, 0.88);
       --bg-card-inner: rgba(244, 245, 250, 0.94);
       --bg-card-hover: rgba(235, 238, 248, 0.97);
-      --bg-image: url("bg-nika.png");
+      --bg-image: url("assets/bg/bg-nika.png");
       --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(248, 249, 252, 0.68) 55%, rgba(241, 245, 249, 0.86) 100%);
       --border-subtle: rgba(100, 116, 139, 0.28);
       --border-strong: rgba(124, 58, 237, 0.44);
@@ -195,7 +224,7 @@
       --bg-card: rgba(34, 29, 14, 0.88);
       --bg-card-inner: rgba(22, 19, 9, 0.90);
       --bg-card-hover: rgba(48, 41, 19, 0.94);
-      --bg-image: url("bg-sanji.png");
+      --bg-image: url("assets/bg/bg-sanji.png");
       --bg-overlay: linear-gradient(180deg, rgba(20, 17, 8, 0.50) 0%, rgba(20, 18, 11, 0.68) 55%, rgba(12, 10, 5, 0.86) 100%);
       --border-subtle: rgba(250, 204, 21, 0.28);
       --border-strong: rgba(253, 224, 71, 0.54);
@@ -237,7 +266,7 @@
       --bg-card: rgba(18, 28, 60, 0.88);
       --bg-card-inner: rgba(12, 20, 44, 0.90);
       --bg-card-hover: rgba(38, 20, 52, 0.94);
-      --bg-image: url("bg-barca.png");
+      --bg-image: url("assets/bg/bg-barca.png");
       --bg-overlay: linear-gradient(180deg, rgba(11, 21, 48, 0.54) 0%, rgba(18, 12, 34, 0.68) 55%, rgba(28, 7, 20, 0.86) 100%);
       --border-subtle: rgba(165, 0, 68, 0.45);
       --border-strong: rgba(237, 187, 0, 0.55);
@@ -272,12 +301,35 @@
       --card-inset: rgba(237, 187, 0, 0.16);
     }
 
+        /* Default theme saat memakai custom background */
+    html[data-has-custom-bg="1"]:not([data-theme]) {
+      --bg-page: #111827;
+      --bg-container: rgba(17, 24, 39, 0.30);
+      --bg-overlay: linear-gradient(180deg, rgba(10, 14, 20, 0.48) 0%, rgba(17, 24, 39, 0.65) 55%, rgba(10, 14, 20, 0.84) 100%);
+    }
+    html[data-has-custom-bg="1"]:not([data-theme]) #page-wrapper {
+      background-color: var(--bg-container) !important;
+    }
+    html[data-has-custom-bg="1"]:not([data-theme]) #page-wrapper > header,
+    html[data-has-custom-bg="1"]:not([data-theme]) #page-wrapper > nav {
+      background-color: rgba(17, 24, 39, 0.86) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html[data-has-custom-bg="1"]:not([data-theme]) #grid-produk-utama a > div,
+    html[data-has-custom-bg="1"]:not([data-theme]) #card-info-layanan {
+      background-color: rgba(31, 41, 55, 0.86) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
     /* Background gambar mobile-safe (tidak glitch saat scroll di iOS/Android) */
     html[data-theme="doom"],
     html[data-theme="ironman"],
     html[data-theme="nika"],
     html[data-theme="sanji"],
-    html[data-theme="barca"] {
+    html[data-theme="barca"],
+    html[data-has-custom-bg="1"] {
       background-color: var(--bg-page);
       min-height: 100%;
     }
@@ -285,18 +337,26 @@
     html[data-theme="ironman"] body,
     html[data-theme="nika"] body,
     html[data-theme="sanji"] body,
-    html[data-theme="barca"] body {
+    html[data-theme="barca"] body,
+    html[data-has-custom-bg="1"] body {
       background-color: transparent !important;
-      color: var(--text-primary) !important;
       position: relative;
       z-index: 0;
       min-height: 100vh;
+    }
+    html[data-theme="doom"] body,
+    html[data-theme="ironman"] body,
+    html[data-theme="nika"] body,
+    html[data-theme="sanji"] body,
+    html[data-theme="barca"] body {
+      color: var(--text-primary) !important;
     }
     html[data-theme="doom"] body::before,
     html[data-theme="ironman"] body::before,
     html[data-theme="nika"] body::before,
     html[data-theme="sanji"] body::before,
-    html[data-theme="barca"] body::before {
+    html[data-theme="barca"] body::before,
+    html[data-has-custom-bg="1"] body::before {
       content: "";
       position: fixed;
       inset: 0;
@@ -306,8 +366,8 @@
       pointer-events: none;
       background-color: var(--bg-page);
       background-image: var(--bg-overlay), var(--bg-image);
-      background-size: cover;
-      background-position: center center;
+      background-size: var(--bg-size, cover);
+      background-position: var(--bg-pos, center center);
       background-repeat: no-repeat;
     }
 
@@ -320,7 +380,8 @@
     html[data-theme] #modal-laporan-admin > header,
     html[data-theme] #modal-riwayat > header,
     html[data-theme] #modal-telegram-admin > header,
-    html[data-theme] #modal-wa-admin > header {
+    html[data-theme] #modal-wa-admin > header,
+    html[data-theme] #modal-produk-admin > header {
       background-color: var(--bg-header) !important;
       border-bottom-color: var(--border-subtle) !important;
       backdrop-filter: blur(10px);
@@ -423,6 +484,8 @@
     html[data-theme] #modal-laporan-admin,
     html[data-theme] #modal-telegram-admin,
     html[data-theme] #modal-wa-admin,
+    html[data-theme] #modal-produk-admin,
+    html[data-theme] #produk-toolbar-wrap,
     html[data-theme] #list-riwayat,
     html[data-theme] #box-cari-riwayat-admin {
       background-color: var(--bg-page) !important;
@@ -432,19 +495,22 @@
       border-bottom-color: var(--border-subtle) !important;
     }
     html[data-theme] #modal-telegram-admin > div.fixed,
-    html[data-theme] #modal-wa-admin > div.fixed {
+    html[data-theme] #modal-wa-admin > div.fixed,
+    html[data-theme] #modal-produk-admin > div.fixed {
       background-color: var(--sticky-bg) !important;
       border-top-color: var(--border-subtle) !important;
     }
     html[data-theme] #modal-riwayat header button,
     html[data-theme] #modal-laporan-admin header button,
     html[data-theme] #modal-telegram-admin header button,
-    html[data-theme] #modal-wa-admin header button {
+    html[data-theme] #modal-wa-admin header button,
+    html[data-theme] #modal-produk-admin header button {
       border-color: var(--border-subtle) !important;
     }
     html[data-theme] #modal-laporan-admin header .bg-gray-800,
     html[data-theme] #modal-telegram-admin header .bg-gray-800,
-    html[data-theme] #modal-wa-admin header .bg-gray-800 {
+    html[data-theme] #modal-wa-admin header .bg-gray-800,
+    html[data-theme] #modal-produk-admin header .bg-gray-800 {
       background-color: var(--bg-card) !important;
     }
 
@@ -452,19 +518,22 @@
     html[data-theme] #list-riwayat .bg-gray-800,
     html[data-theme] #konten-laporan-admin .bg-gray-800,
     html[data-theme] #modal-telegram-admin .bg-gray-800,
-    html[data-theme] #modal-wa-admin .bg-gray-800 {
+    html[data-theme] #modal-wa-admin .bg-gray-800,
+    html[data-theme] #modal-produk-admin .bg-gray-800 {
       background-color: var(--bg-card) !important;
     }
     html[data-theme] #list-riwayat .border-gray-700,
     html[data-theme] #konten-laporan-admin .border-gray-700,
     html[data-theme] #modal-telegram-admin .border-gray-700,
-    html[data-theme] #modal-wa-admin .border-gray-700 {
+    html[data-theme] #modal-wa-admin .border-gray-700,
+    html[data-theme] #modal-produk-admin .border-gray-700 {
       border-color: var(--border-subtle) !important;
     }
     html[data-theme] #list-riwayat .bg-gray-900,
     html[data-theme] #konten-laporan-admin .bg-gray-900,
     html[data-theme] #modal-telegram-admin .bg-gray-900,
-    html[data-theme] #modal-wa-admin .bg-gray-900 {
+    html[data-theme] #modal-wa-admin .bg-gray-900,
+    html[data-theme] #modal-produk-admin .bg-gray-900 {
       background-color: var(--bg-card-inner) !important;
     }
     html[data-theme] #list-riwayat .border-gray-700\/70,
@@ -488,22 +557,53 @@
       color: var(--text-muted) !important;
     }
 
-    /* Modal Dialog Overlay (Login, PG, Tema, Detail, Edit, Duplikat, Hapus, Panduan, Password) */
+        /* Modal Dialog Overlay (Login, PG, Tema, Background, Detail, Edit, Duplikat, Hapus, Panduan, Password) */
     html[data-theme] #modal-login-admin,
     html[data-theme] #modal-pg-admin,
     html[data-theme] #modal-tema,
+    html[data-theme] #modal-background,
     html[data-theme] #modal-detail-struk-lap,
     html[data-theme] #modal-detail-trx-admin,
     html[data-theme] #modal-edit-trx,
     html[data-theme] #modal-duplikat-trx,
     html[data-theme] #modal-hapus-trx,
     html[data-theme] #modal-panduan,
-    html[data-theme] #modal-password {
+    html[data-theme] #modal-password,
+    html[data-theme] #modal-produk-form,
+    html[data-theme] #modal-quick-price,
+    html[data-theme] #modal-master-h2h,
+    html[data-theme] #modal-import-csv,
+    html[data-theme] #modal-hapus-produk {
       background-color: var(--modal-backdrop) !important;
     }
-    html[data-theme] #modal-login-admin > div,
+    html[data-theme] #modal-produk-form > div,
+    html[data-theme] #modal-quick-price > div,
+    html[data-theme] #modal-master-h2h > div,
+    html[data-theme] #modal-import-csv > div,
+    html[data-theme] #modal-hapus-produk > div {
+      background-color: var(--modal-bg) !important;
+      border-color: var(--border-strong) !important;
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 var(--card-inset);
+    }
+    html[data-theme] #modal-produk-form h3,
+    html[data-theme] #modal-quick-price h3,
+    html[data-theme] #modal-master-h2h h3,
+    html[data-theme] #modal-import-csv h3,
+    html[data-theme] #modal-hapus-produk h3 {
+      color: var(--text-heading) !important;
+    }
+    html[data-theme] #modal-produk-form .bg-gray-900,
+    html[data-theme] #modal-quick-price .bg-gray-900,
+    html[data-theme] #modal-master-h2h .bg-gray-900,
+    html[data-theme] #modal-import-csv .bg-gray-900,
+    html[data-theme] #modal-hapus-produk .bg-gray-900 {
+      background-color: var(--bg-card-inner) !important;
+      border-color: var(--border-subtle) !important;
+    }
+        html[data-theme] #modal-login-admin > div,
     html[data-theme] #modal-pg-admin > div,
     html[data-theme] #modal-tema > div,
+    html[data-theme] #modal-background > div,
     html[data-theme] #modal-detail-struk-lap > div,
     html[data-theme] #modal-detail-trx-admin > div,
     html[data-theme] #modal-edit-trx > div,
@@ -514,9 +614,10 @@
       background-color: var(--modal-bg) !important;
       box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 var(--card-inset);
     }
-    html[data-theme] #modal-login-admin > div,
+        html[data-theme] #modal-login-admin > div,
     html[data-theme] #modal-pg-admin > div,
     html[data-theme] #modal-tema > div,
+    html[data-theme] #modal-background > div,
     html[data-theme] #modal-detail-struk-lap > div,
     html[data-theme] #modal-detail-trx-admin > div,
     html[data-theme] #modal-edit-trx > div,
@@ -525,9 +626,10 @@
     html[data-theme] #modal-password > div {
       border-color: var(--border-strong) !important;
     }
-    html[data-theme] #modal-login-admin h3,
+        html[data-theme] #modal-login-admin h3,
     html[data-theme] #modal-pg-admin h3,
     html[data-theme] #modal-tema h3,
+    html[data-theme] #modal-background h3,
     html[data-theme] #modal-detail-struk-lap h3,
     html[data-theme] #modal-detail-trx-admin h3,
     html[data-theme] #modal-edit-trx h3,
@@ -561,9 +663,14 @@
     }
 
     /* Input, Select, Textarea di Semua Modal */
-    html[data-theme] #input-cari-trx,
+        html[data-theme] #input-cari-trx,
     html[data-theme] #login-identifier,
     html[data-theme] #login-password,
+    html[data-theme] #bg-theme-select,
+    html[data-theme] #bg-url-input,
+    html[data-theme] #bg-pos-select,
+    html[data-theme] #bg-size-select,
+    html[data-theme] #bg-overlay-mode,
     html[data-theme] #edit-trx-nomor,
     html[data-theme] #edit-trx-no-wa,
     html[data-theme] #edit-trx-modal,
@@ -574,7 +681,24 @@
     html[data-theme] #wa-target-input,
     html[data-theme] #wa-test-target-input,
     html[data-theme] #modal-telegram-admin textarea,
-    html[data-theme] #modal-wa-admin textarea {
+    html[data-theme] #modal-wa-admin textarea,
+    html[data-theme] #produk-search-input,
+    html[data-theme] #produk-filter-provider,
+    html[data-theme] #produk-filter-status,
+    html[data-theme] #pf-kode,
+    html[data-theme] #pf-nama,
+    html[data-theme] #pf-provider,
+    html[data-theme] #pf-kategori,
+    html[data-theme] #pf-harga-jual,
+    html[data-theme] #pf-modal-manual,
+    html[data-theme] #pf-urutan,
+    html[data-theme] #pf-ket-full,
+    html[data-theme] #pf-note,
+    html[data-theme] #qp-harga-jual,
+    html[data-theme] #qp-modal-manual,
+    html[data-theme] #master-search-input,
+    html[data-theme] #master-filter-kat,
+    html[data-theme] #csv-paste-input {
       background-color: var(--input-bg) !important;
       border-color: var(--input-border) !important;
       color: var(--text-primary) !important;
@@ -691,9 +815,11 @@
     html[data-theme="nika"] #grid-produk-utama a > span {
       text-shadow: 0 1px 5px rgba(255, 255, 255, 0.94);
     }
-    html[data-theme="nika"] #modal-login-admin > div,
+        html[data-theme="nika"] #modal-login-admin > div,
     html[data-theme="nika"] #modal-pg-admin > div,
     html[data-theme="nika"] #modal-tema > div,
+    html[data-theme="nika"] #modal-background > div,
+
     html[data-theme="nika"] #modal-detail-struk-lap > div,
     html[data-theme="nika"] #modal-detail-trx-admin > div,
     html[data-theme="nika"] #modal-edit-trx > div,
@@ -748,7 +874,8 @@
       color: #1e40af !important;
     }
     /* Pertahankan teks putih pada tombol solid, badge aktif, dan tab aktif */
-    html[data-theme="nika"] #btn-submit-login,
+        html[data-theme="nika"] #btn-submit-login,
+    html[data-theme="nika"] #btn-bg-simpan,
     html[data-theme="nika"] #lap-struk-link-bayar,
     html[data-theme="nika"] #btn-simpan-edit-trx,
     html[data-theme="nika"] #btn-dup-pending,
@@ -763,6 +890,16 @@
     html[data-theme="nika"] #tab-lap-bulanan.bg-blue-600,
     html[data-theme="nika"] #tg-filter-tabs button.bg-sky-600,
     html[data-theme="nika"] #wa-filter-tabs button.bg-green-600,
+    html[data-theme="nika"] #modal-produk-admin button.bg-purple-600,
+    html[data-theme="nika"] #modal-produk-admin button.bg-emerald-600,
+    html[data-theme="nika"] #modal-produk-admin button.bg-amber-600,
+    html[data-theme="nika"] #modal-produk-admin button.bg-blue-600,
+    html[data-theme="nika"] #modal-produk-form button.bg-purple-600,
+    html[data-theme="nika"] #modal-quick-price button.bg-purple-600,
+    html[data-theme="nika"] #modal-master-h2h button.bg-purple-600,
+    html[data-theme="nika"] #modal-import-csv button.bg-purple-600,
+    html[data-theme="nika"] #modal-import-csv button.bg-emerald-600,
+    html[data-theme="nika"] #modal-hapus-produk button.bg-red-600,
     html[data-theme="nika"] #modal-panduan span.rounded-full.bg-blue-600,
     html[data-theme="nika"] .theme-option-card.is-active .rounded-full,
     html[data-theme="nika"] #banner-maint-pill,
@@ -805,7 +942,7 @@
     <header class="p-4 flex justify-between items-center bg-gray-900 sticky top-0 z-50 border-b border-gray-800 gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-800 border border-gray-700 shadow-lg overflow-hidden flex-shrink-0">
-          <img src="logo.png" alt="DeKa Reload" class="w-full h-full object-cover">
+          <img src="assets/logo.png" alt="DeKa Reload" class="w-full h-full object-cover">
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -881,6 +1018,14 @@
                 <span id="badge-menu-wa" class="text-[9px] bg-green-500/20 text-green-300 border border-green-500/30 px-1.5 py-0.5 rounded uppercase">Atur</span>
               </button>
 
+              <button id="menu-item-produk" onclick="bukaModalProdukAdmin()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-purple-400 font-semibold transition">
+                <span class="flex items-center gap-3">
+                  <i class="fas fa-boxes w-4 text-center"></i>
+                  <span>Kelola Produk</span>
+                </span>
+                <span id="badge-menu-produk" class="text-[9px] bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded uppercase">DB</span>
+              </button>
+
               <button onclick="tutupMenuUtama(); bukaRiwayat();" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
                 <span class="flex items-center gap-3">
                   <i class="fas fa-history w-4 text-center text-indigo-400"></i>
@@ -891,12 +1036,20 @@
 
               <div class="border-t border-gray-700/80 my-1"></div>
 
-              <button id="menu-item-tema" onclick="bukaModalTema()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
+                            <button id="menu-item-tema" onclick="bukaModalTema()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
                 <span class="flex items-center gap-3">
                   <i class="fas fa-palette w-4 text-center text-amber-400"></i>
                   <span>Tema Website</span>
                 </span>
                 <span id="badge-menu-tema" class="text-[9px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded uppercase">Default</span>
+              </button>
+
+              <button id="menu-item-background" onclick="bukaModalBackground()" class="hidden w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center justify-between text-gray-200 font-medium transition">
+                <span class="flex items-center gap-3">
+                  <i class="fas fa-image w-4 text-center text-pink-400"></i>
+                  <span>Background Web</span>
+                </span>
+                <span id="badge-menu-bg" class="text-[9px] bg-gray-700/80 text-gray-300 border border-gray-600 px-1.5 py-0.5 rounded uppercase">Bawaan</span>
               </button>
 
               <a href="https://wa.me/628811168230?text=Halo%20Admin%20DeKa%20Reload,%20saya%20butuh%20bantuan%20transaksi." target="_blank" onclick="tutupMenuUtama()" class="w-full px-4 py-2.5 text-left hover:bg-gray-700/80 flex items-center gap-3 text-gray-200 font-medium transition">
@@ -967,7 +1120,7 @@
         <!-- Telkomsel -->
         <a href="transaksi.html?provider=Telkomsel" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-red-500/50">
-            <img src="https://lh3.googleusercontent.com/d/1Z-ZQuFff3Ty1iGaiY-U13R-sL6Yy1J7t" alt="Telkomsel" class="w-full h-full object-cover">
+            <img src="assets/icons/telkomsel.png" alt="Telkomsel" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">Telkomsel</span>
         </a>
@@ -975,7 +1128,7 @@
         <!-- Indosat -->
         <a href="transaksi.html?provider=KUOTA INI Indosat" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-yellow-500/50">
-            <img src="https://lh3.googleusercontent.com/d/1WJ7ZccDWmHxvHV5ZFxxdLXEqITYYR3zf" alt="Indosat" class="w-full h-full object-cover">
+            <img src="assets/icons/indosat.png" alt="Indosat" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">Indosat</span>
         </a>
@@ -983,7 +1136,7 @@
         <!-- BY.U -->
         <a href="transaksi.html?provider=KUOTA BY By.U" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-cyan-500/50">
-            <img src="https://lh3.googleusercontent.com/d/1AwUwRBsjlBayp5lDhko1yPA9IXYHyHVd" alt="By.U" class="w-full h-full object-cover">
+            <img src="assets/icons/byu.png" alt="By.U" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">By.U</span>
         </a>
@@ -991,7 +1144,7 @@
         <!-- XL -->
         <a href="transaksi.html?provider=XL" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-blue-500/50">
-            <img src="https://lh3.googleusercontent.com/d/1CWc5DlujKGcijDWRzNKRsgdByemL6JuO" alt="XL" class="w-full h-full object-cover">
+            <img src="assets/icons/xl.png" alt="XL" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">XL</span>
         </a>
@@ -999,7 +1152,7 @@
         <!-- Axis -->
         <a href="transaksi.html?provider=AXIS" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-purple-500/50">
-            <img src="https://lh3.googleusercontent.com/d/1IrFIrT35QEJx6NPsHdsSnbDkjFHS5R83" alt="Axis" class="w-full h-full object-cover">
+            <img src="assets/icons/axis.png" alt="Axis" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">Axis</span>
         </a>
@@ -1007,7 +1160,7 @@
         <!-- Tri -->
         <a href="transaksi.html?provider=TRI" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-orange-500/50">
-            <img src="https://lh3.googleusercontent.com/d/1xLOcIFwS-E5cpw7TxRGlouV7cOZqUHC8" alt="Tri" class="w-full h-full object-cover">
+            <img src="assets/icons/tri.png" alt="Tri" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">Tri</span>
         </a>
@@ -1015,7 +1168,7 @@
         <!-- Smartfren -->
         <a href="transaksi.html?provider=SMARTFREN" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-pink-500/50">
-            <img src="https://lh3.googleusercontent.com/d/1cWa6gihDQaBJYNfjFdnOujiIweoeZp2l" alt="Smartfren" class="w-full h-full object-cover">
+            <img src="assets/icons/smartfren.png" alt="Smartfren" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">Smartfren</span>
         </a>
@@ -1023,7 +1176,7 @@
         <!-- PLN Token -->
         <a href="transaksi.html?provider=TOKEN PLN" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-yellow-400/50">
-            <img src="https://lh3.googleusercontent.com/d/1tyTu0mvaYjKG1ZgPF750mOBAKM6qpHzS" alt="PLN Token" class="w-full h-full object-cover">
+            <img src="assets/icons/pln.png" alt="PLN Token" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium">PLN Token</span>
         </a>
@@ -1031,7 +1184,7 @@
         <!-- Top Up E-Wallet -->
         <a href="transaksi.html?provider=TOP UP E-WALLET" class="flex flex-col items-center gap-2 group">
           <div class="w-14 h-14 bg-gray-800 border border-gray-700 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg overflow-hidden group-hover:scale-105 group-hover:border-emerald-500/50">
-            <img src="https://lh3.googleusercontent.com/d/15ja1tqi18l__WEiSYn8VB-D8SDeWeauo" alt="E-Wallet" class="w-full h-full object-cover">
+            <img src="assets/icons/ewallet.png" alt="E-Wallet" class="w-full h-full object-cover">
           </div>
           <span class="text-[11px] text-gray-300 font-medium text-center">E-Wallet</span>
         </a>
@@ -1218,16 +1371,150 @@
           </button>
         </div>
 
-                <div id="tema-feedback-box" class="hidden mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
+                        <div id="tema-feedback-box" class="hidden mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
 
-        <p class="mt-4 pt-3 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
+        <button type="button" onclick="tutupModalTema(); bukaModalBackground();" class="w-full mt-3.5 bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-300 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-2 active:scale-[0.99]">
+          <i class="fas fa-image"></i>
+          <span>Atur / Ganti Background Web</span>
+        </button>
+
+        <p class="mt-3 pt-3 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
           <i class="fas fa-globe text-blue-400 mt-0.5 flex-shrink-0"></i>
           <span>Tersimpan global di server &amp; otomatis diterapkan ke <b>semua perangkat</b> pengunjung. Pastikan file <b>bg-doom.jpg</b>, <b>bg-ironman.jpg</b>, <b>bg-nika.png</b>, <b>bg-sanji.png</b>, dan <b>bg-barca.png</b> berada di folder yang sama dengan <b>index.html</b>.</span>
         </p>
       </div>
     </div>
 
-    <!-- MODAL LOGIN ADMIN -->
+    <!-- MODAL PENGATURAN BACKGROUND WEBSITE (KHUSUS ADMIN) -->
+    <div id="modal-background" class="fixed inset-0 bg-gray-900/95 z-[76] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[92vh] overflow-y-auto space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-500/35 flex items-center justify-center flex-shrink-0">
+              <i class="fas fa-image text-pink-400 text-base"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-bold text-base text-white leading-tight truncate">Background Web</h3>
+              <p class="text-[10px] text-gray-400 mt-0.5 truncate">Status: <b id="bg-status-label" class="text-pink-300">Bawaan</b></p>
+            </div>
+          </div>
+          <button type="button" onclick="tutupModalBackground()" class="w-8 h-8 rounded-lg bg-gray-900 hover:bg-gray-700 border border-gray-700 text-gray-400 hover:text-white flex items-center justify-center transition">
+            <i class="fas fa-times text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Pilih Target Tema -->
+        <div>
+          <label for="bg-theme-select" class="text-[11px] font-semibold text-gray-300 block mb-1">Target Tema</label>
+          <select id="bg-theme-select" onchange="onGantiTemaTargetBg()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none focus:border-pink-500">
+            <option value="default">Default (Gelap Klasik)</option>
+            <option value="doom">Doctor Doom</option>
+            <option value="ironman">Iron Man</option>
+            <option value="nika">Luffy Nika (Terang)</option>
+            <option value="sanji">Sanji</option>
+            <option value="barca">Barca</option>
+          </select>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] text-gray-400">
+            <span>Pratinjau Tampilan</span>
+            <span id="bg-preview-source" class="font-mono text-gray-400 truncate max-w-[60%]">Bawaan</span>
+          </div>
+          <div id="bg-preview-box" class="w-full h-32 rounded-xl border border-gray-600 bg-gray-900 flex items-center justify-center overflow-hidden relative" style="background-size:cover; background-position:center center; background-repeat:no-repeat;">
+            <span id="bg-preview-placeholder" class="text-[11px] text-gray-400 text-center px-3">Tidak ada gambar background</span>
+            <span id="bg-preview-sample-card" class="hidden bg-gray-800/85 border border-white/20 rounded-lg px-3 py-1.5 text-[10px] font-bold text-white shadow">Contoh Tampilan Kartu</span>
+          </div>
+        </div>
+
+        <!-- Upload Gambar dari HP / Komputer -->
+        <div class="bg-gray-900/80 border border-gray-700 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-white">Upload dari Galeri / File</label>
+            <button type="button" id="btn-bg-batal-file" onclick="batalFileBg()" class="hidden text-[10px] text-red-400 hover:underline font-semibold">Batalkan File</button>
+          </div>
+          <input type="file" id="bg-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="onPilihFileBg(event)" class="hidden">
+          <button type="button" onclick="document.getElementById('bg-file-input').click()" class="w-full py-2.5 px-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-dashed border-pink-400/60 text-pink-300 text-xs font-bold flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <span id="bg-file-btn-label">Pilih Gambar (JPG / PNG / WebP / GIF)</span>
+          </button>
+          <p id="bg-file-info" class="text-[10px] text-gray-400 leading-snug">Otomatis dikompres di browser &amp; tersimpan di hosting K-Play (<b>uploads/backgrounds</b>).</p>
+        </div>
+
+        <!-- Input URL Manual -->
+        <div>
+          <label for="bg-url-input" class="text-[11px] font-semibold text-gray-300 block mb-1">Atau Tempel URL / Nama File <span class="text-gray-500 font-normal">(opsional)</span></label>
+          <input type="text" id="bg-url-input" oninput="onInputSettingBg()" placeholder="https://... / link Google Drive / bg-baru.jpg" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-[11px] font-mono text-white focus:outline-none focus:border-pink-500">
+        </div>
+
+        <!-- Posisi & Ukuran -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="bg-pos-select" class="text-[11px] font-semibold text-gray-300 block mb-1">Posisi</label>
+            <select id="bg-pos-select" onchange="onInputSettingBg()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-pink-500">
+              <option value="center center">Tengah</option>
+              <option value="center top">Atas</option>
+              <option value="center bottom">Bawah</option>
+              <option value="left center">Kiri</option>
+              <option value="right center">Kanan</option>
+            </select>
+          </div>
+          <div>
+            <label for="bg-size-select" class="text-[11px] font-semibold text-gray-300 block mb-1">Ukuran</label>
+            <select id="bg-size-select" onchange="onInputSettingBg()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-pink-500">
+              <option value="cover">Penuh (Cover)</option>
+              <option value="contain">Utuh (Contain)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pengaturan Overlay -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-semibold text-gray-300 flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="bg-overlay-default" checked onchange="onInputSettingBg()" class="accent-pink-500">
+              <span>Overlay bawaan tema</span>
+            </label>
+            <span id="bg-overlay-val" class="text-[10px] font-mono text-pink-300 font-bold">Bawaan</span>
+          </div>
+          <div id="bg-overlay-controls" class="hidden space-y-2">
+            <input type="range" id="bg-overlay-range" min="0" max="85" step="5" value="60" oninput="onInputSettingBg()" class="w-full accent-pink-500">
+            <select id="bg-overlay-mode" onchange="onInputSettingBg()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-pink-500">
+              <option value="auto">Warna Lapisan: Otomatis (sesuai tema)</option>
+              <option value="dark">Warna Lapisan: Gelap</option>
+              <option value="light">Warna Lapisan: Terang (Putih)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Terapkan ke semua tema -->
+        <label class="flex items-center gap-2 bg-gray-900/70 border border-gray-700 rounded-xl px-3 py-2 cursor-pointer text-[11px] text-gray-200">
+          <input type="checkbox" id="bg-apply-all" class="accent-pink-500">
+          <span>Terapkan background ini ke <b>semua tema</b></span>
+        </label>
+
+        <div id="bg-feedback-box" class="hidden mt-3.5 rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="btn-bg-reset" onclick="resetBackgroundAdmin()" class="bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 px-3 rounded-xl text-xs transition active:scale-95">
+            Reset
+          </button>
+          <button type="button" id="btn-bg-simpan" onclick="simpanBackgroundAdmin()" class="flex-1 bg-pink-600 hover:bg-pink-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2 active:scale-95">
+            <i class="fas fa-save"></i>
+            <span>Simpan Background</span>
+          </button>
+        </div>
+
+        <p class="pt-2 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
+          <i class="fas fa-globe text-pink-400 mt-0.5 flex-shrink-0"></i>
+          <span>Tersimpan global di server &amp; otomatis tampil di <b>Beranda, Transaksi, dan Detail Pembayaran</b> semua pengunjung.</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- MODAL LOGIN ADMIN --> 
+
     <div id="modal-login-admin" class="fixed inset-0 bg-gray-900/95 z-[75] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
       <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl relative animate-struk">
         <button onclick="tutupModalLogin()" class="absolute top-3.5 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
@@ -1242,7 +1529,7 @@
         <form onsubmit="submitLoginAdmin(event)" class="space-y-3.5">
           <div>
             <label class="text-[11px] text-gray-300 font-semibold block mb-1">Email / No. WA / Username</label>
-            <input type="text" id="login-identifier" required placeholder="Contoh: atoheboy / 0881..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-blue-500">
+            <input type="text" id="login-identifier" required placeholder="Contoh: admin / email admin" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-blue-500">
           </div>
 
           <div>
@@ -1327,7 +1614,7 @@
 
         <div class="mt-4 pt-3 border-t border-gray-700/80 text-[10px] text-gray-400 leading-relaxed flex items-start gap-2">
           <i class="fas fa-info-circle text-amber-400 mt-0.5 flex-shrink-0"></i>
-          <span>Untuk memakai KPayment, pastikan <b class="text-gray-200">KPAYMENT_API_KEY</b> sudah diisi di <code class="text-cyan-300">Untitled 2.gs</code> dan URL Web App GAS sudah didaftarkan sebagai webhook di dashboard pay.k-play.my.id.</span>
+          <span>Pengaturan gateway disimpan di MariaDB (<code class="text-cyan-300">app_settings</code>). Untuk memakai KPayment, pastikan <b class="text-gray-200">KPAYMENT_API_KEY</b> sudah diisi di <code class="text-cyan-300">integrations.php</code>  .</span>
         </div>
       </div>
     </div>
@@ -1368,7 +1655,7 @@
 
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[10px] text-amber-200 leading-relaxed flex items-start gap-2">
           <i class="fas fa-tools text-amber-300 mt-0.5 flex-shrink-0"></i>
-          <span>Template <b>Maintenance Retry</b> (gagal maintenance 23:30–00:30 WIB masuk antrean &amp; duplikat ID baru pukul 00:30 WIB) dimuat otomatis dari <code class="text-amber-100">Untitled 2.gs</code>.</span>
+          <span>Template &amp; sakelar notifikasi Telegram (termasuk <b>Maintenance Retry</b>) kini tersimpan di MariaDB (maks. 512 KB, bebas batas 8.800 byte GAS).</span>
         </div>
 
         <div id="tg-filter-tabs" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
@@ -1377,7 +1664,7 @@
 
       <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 p-3 z-20 space-y-2">
         <div class="flex items-center justify-between text-[10px] px-0.5">
-          <span id="tg-byte-counter" class="font-mono text-gray-400">0 / 8.800 byte</span>
+          <span id="tg-byte-counter" class="font-mono text-gray-400">0 / 524.288 byte</span>
           <span id="tg-dirty-badge" class="hidden font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded">Belum disimpan</span>
         </div>
         <div class="flex gap-2">
@@ -1466,7 +1753,7 @@
 
       <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 p-3 z-20 space-y-2">
         <div class="flex items-center justify-between text-[10px] px-0.5">
-          <span id="wa-byte-counter" class="font-mono text-gray-400">0 / 8.800 byte</span>
+          <span id="wa-byte-counter" class="font-mono text-gray-400">0 / 524.288 byte</span>
           <span id="wa-dirty-badge" class="hidden font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded">Belum disimpan</span>
         </div>
         <div class="flex gap-2">
@@ -1735,7 +2022,7 @@
               <option value="DIALIHKAN">DIALIHKAN (Sudah Dibuat ID Baru)</option>
             </select>
             <p id="peringatan-status-proses" class="hidden text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 mt-1.5 leading-relaxed">
-              <i class="fas fa-bolt mr-1"></i> Mengubah status ke <b>PROSES</b> akan langsung menembak pengisian ke server OKEConnect via tembak.php!
+              <i class="fas fa-bolt mr-1"></i> Mengubah status ke <b>PROSES</b> akan langsung menembak pengisian ke server OKEConnect!
             </p>
             <p id="info-status-maintenance-edit" class="hidden text-[10px] text-purple-200 bg-purple-500/10 border border-purple-500/30 rounded-lg p-2 mt-1.5 leading-relaxed"></p>
             <label id="wrap-batal-antre-maint" class="hidden mt-1.5 flex items-start gap-2 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 cursor-pointer">
@@ -1800,7 +2087,8 @@
         </div>
 
         <h3 class="font-bold text-base text-white mb-1">Hapus Transaksi?</h3>
-        <p class="text-xs text-gray-400 mb-3 leading-relaxed">Data transaksi ini akan dihapus permanen dari Google Sheets, MySQL, dan perhitungan laba.</p>
+        <p class="text-xs text-gray-400 mb-3 leading-relaxed">Data transaksi ini akan dihapus permanen dari database MariaDB dan perhitungan laba.
+</p>
 
         <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
           <p class="text-gray-400">ID TRX: <b id="hapus-info-id" class="text-blue-300 font-mono">-</b></p>
@@ -1905,19 +2193,420 @@
       </div>
     </div>
 
+       <!-- MODAL KELOLA PRODUK KATALOG (MARIADB — KHUSUS ADMIN) -->
+    <div id="modal-produk-admin" class="fixed inset-0 bg-gray-900 z-[75] hidden flex-col">
+      <header class="flex items-center justify-between p-4 sticky top-0 bg-gray-900 border-b border-gray-800 shadow-md z-10 gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="tutupModalProdukAdmin()" class="text-gray-400 hover:text-white active:scale-90 transition flex-shrink-0">
+            <i class="fas fa-arrow-left text-xl"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-bold text-base leading-tight truncate flex items-center gap-1.5">
+              <i class="fas fa-boxes text-purple-400"></i>
+              <span>Kelola Produk</span>
+            </h1>
+            <p id="produk-status-label" class="text-[10px] text-purple-300 truncate">Memuat katalog...</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" onclick="muatDaftarProdukAdmin(true)" title="Muat Ulang Katalog" class="w-9 h-9 rounded-xl bg-gray-800 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90">
+            <i id="ikon-refresh-produk" class="fas fa-sync-alt text-sm"></i>
+          </button>
+          <button type="button" onclick="bukaFormProdukBaru()" title="Tambah Produk Baru" class="w-9 h-9 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center transition active:scale-90 shadow">
+            <i class="fas fa-plus text-sm"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-3 pb-28">
+        <div id="produk-feedback-box" class="hidden rounded-xl p-3 text-[11px] font-semibold border leading-relaxed"></div>
+
+        <!-- Panel Mode Sumber Katalog, Sakelar Promo & Status Cron H2H -->
+        <div class="bg-gray-800 border border-gray-700 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-white">Sumber Katalog</span>
+                <span id="produk-source-badge" class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35">Hybrid</span>
+              </div>
+              <p id="produk-source-desc" class="text-[10px] text-gray-400 mt-0.5 leading-snug">Sinkronisasi Google Sheets masih diizinkan selama uji coba.</p>
+            </div>
+            <button type="button" id="btn-produk-source-mode" onclick="toggleSourceModeProduk()" class="px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold whitespace-nowrap transition active:scale-95 flex-shrink-0">
+              Kunci MariaDB
+            </button>
+          </div>
+
+          <div class="border-t border-gray-700/70 pt-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-white leading-tight">Promo Diskon Paket Data</p>
+              <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">Sakelar <code class="text-purple-300">enable_diskon_promo</code> di <code class="text-purple-300">products.php</code> (link <code class="text-purple-300">&amp;diskon=ya</code>).</p>
+            </div>
+            <button type="button" id="produk-promo-toggle" onclick="togglePromoDiskonProduk()" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-purple-500 p-0.5 transition flex-shrink-0 flex items-center">
+              <span id="produk-promo-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition"></span>
+            </button>
+          </div>
+
+          <div class="border-t border-gray-700/70 pt-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] text-gray-400 uppercase font-semibold">Sinkronisasi H2H (OKEConnect)</p>
+              <p id="produk-cron-status" class="text-[11px] font-mono text-gray-200 mt-0.5 break-words">Memuat status cron...</p>
+            </div>
+            <button type="button" id="btn-produk-sync-h2h" onclick="syncHargaH2hManual()" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold whitespace-nowrap flex items-center gap-1.5 transition active:scale-95 flex-shrink-0">
+              <i id="ikon-sync-h2h" class="fas fa-cloud-download-alt"></i>
+              <span>Tarik H2H</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Statistik (Tap untuk Filter Cepat) -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="pilihFilterStatProduk('all')" class="bg-gray-800 hover:bg-gray-700/80 border border-gray-700 rounded-xl p-2.5 text-left transition active:scale-95">
+            <span class="block text-[9px] text-gray-400 uppercase">Total</span>
+            <span id="pstat-total" class="block text-sm font-extrabold text-white mt-0.5">0</span>
+          </button>
+          <button type="button" onclick="pilihFilterStatProduk('aktif')" class="bg-gray-800 hover:bg-gray-700/80 border border-gray-700 rounded-xl p-2.5 text-left transition active:scale-95">
+            <span class="block text-[9px] text-gray-400 uppercase">Aktif</span>
+            <span id="pstat-aktif" class="block text-sm font-extrabold text-emerald-400 mt-0.5">0</span>
+          </button>
+          <button type="button" onclick="pilihFilterStatProduk('nonaktif')" class="bg-gray-800 hover:bg-gray-700/80 border border-gray-700 rounded-xl p-2.5 text-left transition active:scale-95">
+            <span class="block text-[9px] text-gray-400 uppercase">Nonaktif</span>
+            <span id="pstat-nonaktif" class="block text-sm font-extrabold text-gray-400 mt-0.5">0</span>
+          </button>
+          <button type="button" onclick="pilihFilterStatProduk('rugi')" class="bg-gray-800 hover:bg-gray-700/80 border border-gray-700 rounded-xl p-2.5 text-left transition active:scale-95">
+            <span class="block text-[9px] text-gray-400 uppercase">Rugi</span>
+            <span id="pstat-rugi" class="block text-sm font-extrabold text-red-400 mt-0.5">0</span>
+          </button>
+          <button type="button" onclick="pilihFilterStatProduk('gangguan')" class="bg-gray-800 hover:bg-gray-700/80 border border-gray-700 rounded-xl p-2.5 text-left transition active:scale-95">
+            <span class="block text-[9px] text-gray-400 uppercase">Gangguan</span>
+            <span id="pstat-gangguan" class="block text-sm font-extrabold text-amber-400 mt-0.5">0</span>
+          </button>
+          <button type="button" onclick="pilihFilterStatProduk('manual')" class="bg-gray-800 hover:bg-gray-700/80 border border-gray-700 rounded-xl p-2.5 text-left transition active:scale-95">
+            <span class="block text-[9px] text-gray-400 uppercase">Modal Man.</span>
+            <span id="pstat-manual" class="block text-sm font-extrabold text-cyan-400 mt-0.5">0</span>
+          </button>
+        </div>
+
+        <!-- Baris Aksi Cepat Master & CSV -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="bukaModalMasterH2h()" class="col-span-1 py-2 px-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-purple-300 text-[10px] font-bold flex flex-col items-center gap-1 transition active:scale-95">
+            <i class="fas fa-search-plus text-xs"></i>
+            <span>Master</span>
+          </button>
+          <button type="button" onclick="exportCsvProduk('semi')" title="Export CSV pemisah titik koma (Excel Indonesia)" class="col-span-1 py-2 px-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-emerald-300 text-[10px] font-bold flex flex-col items-center gap-1 transition active:scale-95">
+            <i class="fas fa-file-download text-xs"></i>
+            <span>CSV (;)</span>
+          </button>
+          <button type="button" onclick="exportCsvProduk('comma')" title="Export CSV pemisah koma (Google Sheets)" class="col-span-1 py-2 px-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-cyan-300 text-[10px] font-bold flex flex-col items-center gap-1 transition active:scale-95">
+            <i class="fas fa-file-csv text-xs"></i>
+            <span>CSV (,)</span>
+          </button>
+          <button type="button" onclick="bukaModalImportCsv()" class="col-span-1 py-2 px-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-amber-300 text-[10px] font-bold flex flex-col items-center gap-1 transition active:scale-95">
+            <i class="fas fa-file-upload text-xs"></i>
+            <span>Import</span>
+          </button>
+        </div>
+
+        <!-- Toolbar Pencarian & Filter -->
+        <div id="produk-toolbar-wrap" class="space-y-2 bg-gray-900">
+          <div class="relative">
+            <i class="fas fa-search absolute left-3.5 top-3 text-gray-500 text-xs"></i>
+            <input type="text" id="produk-search-input" oninput="terapkanFilterProduk(true)" placeholder="Cari kode, nama kuota, provider, kategori..." class="w-full bg-gray-800 border border-gray-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="produk-filter-provider" onchange="terapkanFilterProduk(true)" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-2 text-[11px] font-semibold text-white focus:outline-none focus:border-purple-500">
+              <option value="">Semua Provider</option>
+            </select>
+            <select id="produk-filter-status" onchange="terapkanFilterProduk(true)" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-2 text-[11px] font-semibold text-white focus:outline-none focus:border-purple-500">
+              <option value="all">Semua Status</option>
+              <option value="aktif">Aktif saja</option>
+              <option value="nonaktif">Nonaktif saja</option>
+              <option value="rugi">Rugi / Minus (Aktif)</option>
+              <option value="gangguan">Gangguan H2H (Aktif)</option>
+              <option value="manual">Modal Manual</option>
+              <option value="nomaster">Tidak Ada di Master</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-gray-400 px-1">
+            <span id="produk-count-label">Menampilkan 0 produk</span>
+            <button type="button" onclick="resetFilterProduk()" class="text-purple-300 hover:underline font-semibold">Reset Filter</button>
+          </div>
+        </div>
+
+        <!-- Daftar Produk -->
+        <div id="produk-list-container" class="space-y-2.5"></div>
+        <button type="button" id="btn-produk-load-more" onclick="tampilkanLebihBanyakProduk()" class="hidden w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-bold text-purple-300 transition active:scale-95">
+          Tampilkan Lebih Banyak
+        </button>
+      </div>
+
+      <!-- Bar Bawah Tetap -->
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gray-900/95 backdrop-blur-md border-t border-gray-800 p-3 z-20 flex gap-2">
+        <button type="button" onclick="bukaModalMasterH2h()" class="flex-1 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-purple-300 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
+          <i class="fas fa-database text-[11px]"></i>
+          <span>Dari Master H2H</span>
+        </button>
+        <button type="button" onclick="bukaFormProdukBaru()" class="flex-1 bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-1.5 active:scale-95">
+          <i class="fas fa-plus"></i>
+          <span>Tambah Produk</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL FORM TAMBAH / EDIT 1 PRODUK -->
+    <div id="modal-produk-form" class="fixed inset-0 bg-gray-900/95 z-[80] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[92vh] overflow-y-auto space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="pf-title" class="font-bold text-base text-white">Tambah Produk</h3>
+          <button type="button" onclick="tutupFormProduk()" class="w-8 h-8 rounded-lg bg-gray-900 hover:bg-gray-700 border border-gray-700 text-gray-400 hover:text-white flex items-center justify-center">
+            <i class="fas fa-times text-sm"></i>
+          </button>
+        </div>
+
+        <form onsubmit="simpanFormProduk(event)" class="space-y-2.5 text-xs">
+          <input type="hidden" id="pf-mode" value="create">
+          <input type="hidden" id="pf-old-kode" value="">
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="pf-kode" class="text-[10px] text-gray-300 font-semibold block mb-1">Kode Produk *</label>
+              <input type="text" id="pf-kode" required placeholder="T7G28" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-purple-500">
+            </div>
+            <div>
+              <label for="pf-urutan" class="text-[10px] text-gray-300 font-semibold block mb-1">Urutan Tampil</label>
+              <input type="number" id="pf-urutan" min="0" placeholder="Otomatis" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-purple-500">
+            </div>
+          </div>
+
+          <div>
+            <label for="pf-nama" class="text-[10px] text-gray-300 font-semibold block mb-1">Nama Tampil *</label>
+            <input type="text" id="pf-nama" required placeholder="Contoh: 7gb 28hr" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-purple-500">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="pf-provider" class="text-[10px] text-gray-300 font-semibold block mb-1">Provider *</label>
+              <input type="text" id="pf-provider" list="pf-provider-list" required placeholder="Telkomsel" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-purple-500">
+              <datalist id="pf-provider-list"></datalist>
+            </div>
+            <div>
+              <label for="pf-kategori" class="text-[10px] text-gray-300 font-semibold block mb-1">Kategori</label>
+              <input type="text" id="pf-kategori" list="pf-kategori-list" placeholder="KUOTA TRI" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-purple-500">
+              <datalist id="pf-kategori-list"></datalist>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="pf-harga-jual" class="text-[10px] text-gray-300 font-semibold block mb-1">Harga Jual (Rp) *</label>
+              <input type="number" id="pf-harga-jual" min="0" required oninput="hitungPreviewMarginForm()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-sm font-bold text-blue-300 focus:outline-none focus:border-purple-500">
+            </div>
+            <div>
+              <label for="pf-modal-manual" class="text-[10px] text-gray-300 font-semibold block mb-1">Modal Manual (Rp)</label>
+              <input type="number" id="pf-modal-manual" min="0" placeholder="Kosong = H2H" oninput="hitungPreviewMarginForm()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-sm font-bold text-amber-300 focus:outline-none focus:border-purple-500">
+            </div>
+          </div>
+
+          <div class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+            <span id="pf-ref-h2h" class="text-gray-400 truncate">Modal H2H: -</span>
+            <span id="pf-preview-margin" class="font-extrabold text-emerald-400 flex-shrink-0">Laba: Rp 0</span>
+          </div>
+
+          <div>
+            <label for="pf-ket-full" class="text-[10px] text-gray-300 font-semibold block mb-1">Keterangan Lengkap</label>
+            <textarea id="pf-ket-full" rows="2" placeholder="Detail kuota / masa aktif..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-purple-500"></textarea>
+          </div>
+
+          <div>
+            <label for="pf-note" class="text-[10px] text-gray-300 font-semibold block mb-1">Note / Catatan Tambahan</label>
+            <textarea id="pf-note" rows="2" placeholder="Opsional..." class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-purple-500"></textarea>
+          </div>
+
+          <label class="flex items-center gap-2 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 cursor-pointer">
+            <input type="checkbox" id="pf-aktif" checked class="accent-purple-500">
+            <span class="text-[11px] font-semibold text-gray-200">Aktifkan (tampil di halaman toko)</span>
+          </label>
+
+          <div id="pf-feedback-box" class="hidden rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="tutupFormProduk()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl transition">Batal</button>
+            <button type="submit" id="btn-pf-simpan" class="flex-1 bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 rounded-xl transition shadow-lg">Simpan Produk</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT CEPAT HARGA JUAL / MODAL MANUAL -->
+    <div id="modal-quick-price" class="fixed inset-0 bg-gray-900/95 z-[81] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span id="qp-kode-badge" class="text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/35 px-2 py-0.5 rounded">-</span>
+            <h3 id="qp-nama" class="font-bold text-sm text-white mt-1 truncate">Edit Harga Cepat</h3>
+          </div>
+          <button type="button" onclick="tutupQuickPrice()" class="w-8 h-8 rounded-lg bg-gray-900 hover:bg-gray-700 border border-gray-700 text-gray-400 hover:text-white flex items-center justify-center">
+            <i class="fas fa-times text-sm"></i>
+          </button>
+        </div>
+
+        <form onsubmit="simpanQuickPrice(event)" class="space-y-3 text-xs">
+          <p id="qp-ref-h2h" class="text-[11px] text-gray-400">Modal H2H: -</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="qp-harga-jual" class="text-[10px] text-gray-300 font-semibold block mb-1">Harga Jual (Rp)</label>
+              <input type="number" id="qp-harga-jual" min="0" required oninput="hitungPreviewQuickPrice()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-blue-300 focus:outline-none focus:border-purple-500">
+            </div>
+            <div>
+              <label for="qp-modal-manual" class="text-[10px] text-gray-300 font-semibold block mb-1">Modal Manual</label>
+              <input type="number" id="qp-modal-manual" min="0" placeholder="Kosong = H2H" oninput="hitungPreviewQuickPrice()" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2.5 text-sm font-bold text-amber-300 focus:outline-none focus:border-purple-500">
+            </div>
+          </div>
+
+          <div class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 flex justify-between items-center">
+            <span class="text-[11px] text-gray-400">Estimasi Margin:</span>
+            <span id="qp-preview-margin" class="font-extrabold text-sm text-emerald-400">Rp 0</span>
+          </div>
+
+          <div id="qp-feedback-box" class="hidden rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="tutupQuickPrice()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl transition">Batal</button>
+            <button type="submit" id="btn-qp-simpan" class="flex-1 bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 rounded-xl transition shadow-lg">Simpan Harga</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL JELAJAHI MASTER_PRODUK (OKECONNECT) -->
+    <div id="modal-master-h2h" class="fixed inset-0 bg-gray-900/95 z-[80] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-4 w-full max-w-sm shadow-2xl relative animate-struk max-h-[92vh] flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base text-white">Cari Master H2H</h3>
+            <p class="text-[10px] text-gray-400">Ambil produk langsung dari tabel <code class="text-purple-300">master_produk</code>.</p>
+          </div>
+          <button type="button" onclick="tutupModalMasterH2h()" class="w-8 h-8 rounded-lg bg-gray-900 hover:bg-gray-700 border border-gray-700 text-gray-400 hover:text-white flex items-center justify-center">
+            <i class="fas fa-times text-sm"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex gap-1.5">
+            <input type="text" id="master-search-input" onkeydown="if(event.key==='Enter') cariMasterProdukAdmin();" placeholder="Ketik kode / nama / kuota..." class="flex-1 bg-gray-900 border border-gray-600 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-purple-500">
+            <button type="button" onclick="cariMasterProdukAdmin()" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition active:scale-95">Cari</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="master-filter-kat" onchange="cariMasterProdukAdmin()" class="flex-1 bg-gray-900 border border-gray-600 rounded-xl p-2 text-[11px] text-white focus:outline-none focus:border-purple-500">
+              <option value="">Semua Kategori H2H</option>
+            </select>
+            <label class="flex items-center gap-1.5 text-[10px] text-gray-300 whitespace-nowrap cursor-pointer">
+              <input type="checkbox" id="master-only-new" checked onchange="cariMasterProdukAdmin()" class="accent-purple-500">
+              <span>Belum dijual</span>
+            </label>
+          </div>
+          <p id="master-count-label" class="text-[10px] text-gray-400">Ketuk Cari untuk melihat produk OKEConnect.</p>
+        </div>
+
+        <div id="master-list-container" class="flex-1 overflow-y-auto space-y-2 pr-0.5 min-h-[160px]"></div>
+      </div>
+    </div>
+
+    <!-- MODAL IMPORT CSV MASSAL (DENGAN DRY-RUN PREVIEW AMAN) -->
+    <div id="modal-import-csv" class="fixed inset-0 bg-gray-900/95 z-[80] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-gray-800 border border-gray-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl relative animate-struk max-h-[92vh] overflow-y-auto space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base text-white">Import CSV Massal</h3>
+            <p class="text-[10px] text-gray-400">Mendukung pemisah titik koma (;) dan koma (,).</p>
+          </div>
+          <button type="button" onclick="tutupModalImportCsv()" class="w-8 h-8 rounded-lg bg-gray-900 hover:bg-gray-700 border border-gray-700 text-gray-400 hover:text-white flex items-center justify-center">
+            <i class="fas fa-times text-sm"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-gray-900 border border-dashed border-purple-500/50 rounded-xl p-3 text-center space-y-1.5">
+            <input type="file" id="csv-file-input" accept=".csv,.txt,text/csv,text/plain" onchange="onPilihFileCsv(event)" class="hidden">
+            <button type="button" onclick="document.getElementById('csv-file-input').click()" class="w-full py-2 px-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-purple-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+              <i class="fas fa-file-csv"></i>
+              <span id="csv-file-label">Pilih File .csv (Maks 2 MB)</span>
+            </button>
+            <p class="text-[10px] text-gray-400">Kolom wajib: <code>kode</code> &amp; <code>harga_jual</code>. Kolom <code>harga_modal_manual</code> tidak ditimpa jika tidak ada di CSV.</p>
+          </div>
+
+          <div>
+            <label for="csv-paste-input" class="text-[10px] text-gray-300 font-semibold block mb-1">Atau Tempel Isi CSV di Sini</label>
+            <textarea id="csv-paste-input" rows="4" oninput="resetPreviewCsv()" placeholder="kode;nama;provider;kategori;harga_jual;aktif&#10;T7G28;7gb 28hr;TRI;KUOTA TRI;34500;1" class="w-full bg-gray-900 border border-gray-600 rounded-xl p-2 text-[10px] font-mono text-white focus:outline-none focus:border-purple-500"></textarea>
+          </div>
+
+          <label class="flex items-start gap-2 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5 cursor-pointer">
+            <input type="checkbox" id="csv-replace-missing" onchange="resetPreviewCsv()" class="mt-0.5 accent-red-500">
+            <span class="text-[10px] text-red-200 leading-snug"><b>Hapus produk yang tidak ada di CSV</b> (biarkan kosong jika hanya ingin tambah/update).</span>
+          </label>
+
+          <div id="csv-preview-box" class="hidden bg-gray-900 border border-emerald-500/35 rounded-xl p-3 text-[11px] space-y-1.5 leading-relaxed"></div>
+          <div id="csv-feedback-box" class="hidden rounded-xl p-2.5 text-[11px] font-semibold border leading-relaxed"></div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="btn-csv-preview" onclick="prosesImportCsv(true)" class="flex-1 bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 rounded-xl transition text-xs">1. Cek Preview</button>
+            <button type="button" id="btn-csv-commit" disabled onclick="prosesImportCsv(false)" class="flex-1 bg-gray-700 text-gray-400 font-bold py-2.5 rounded-xl transition text-xs cursor-not-allowed">2. Simpan DB</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS PRODUK -->
+    <div id="modal-hapus-produk" class="fixed inset-0 bg-gray-900/95 z-[85] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-gray-800 border border-red-500/40 rounded-2xl p-6 w-full max-w-sm shadow-2xl text-center relative animate-struk">
+        <button type="button" onclick="tutupModalHapusProduk()" class="absolute top-3 right-4 text-gray-400 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+        <div class="w-14 h-14 bg-red-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-red-500/30">
+          <i class="fas fa-trash-alt text-2xl text-red-400"></i>
+        </div>
+        <h3 class="font-bold text-base text-white mb-1">Hapus Produk?</h3>
+        <p class="text-xs text-gray-400 mb-3 leading-relaxed">Hanya dihapus dari katalog <b>daftar_harga</b>. Data referensi <b>master_produk</b> tetap aman.</p>
+        <div class="bg-gray-900 border border-gray-700 rounded-xl p-3 text-left text-xs space-y-1 mb-4">
+          <p class="text-gray-400">Kode: <b id="hapus-produk-kode" class="text-purple-300 font-mono">-</b></p>
+          <p class="text-gray-400">Nama: <b id="hapus-produk-nama" class="text-white">-</b></p>
+          <p class="text-gray-400">Provider: <b id="hapus-produk-provider" class="text-gray-200">-</b></p>
+          <p class="text-gray-400">Harga Jual: <b id="hapus-produk-harga" class="text-blue-300">-</b></p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="tutupModalHapusProduk()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-2.5 rounded-xl text-xs transition">Batal</button>
+          <button type="button" id="btn-konfirmasi-hapus-produk" onclick="eksekusiHapusProduk()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-1.5">
+            <i class="fas fa-trash-alt"></i> Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- TOAST NOTIFIKASI RINGKAS -->
     <div id="toast-deka" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[95] w-[92%] max-w-[380px] rounded-xl px-4 py-2.5 text-xs font-semibold border shadow-2xl items-center gap-2 backdrop-blur-sm"></div>
+
 
   </div>
  <script>
     // ====================================================================
     // KONFIGURASI BACKEND & CACHE LOKAL (SELARAS bayar.html & transaksi.html)
     // ====================================================================
-    const webAppUrl = "https://script.google.com/macros/s/AKfycbwVdzWWQZ8o1cUYnnWgmexuCOMl9wL2iw-l0GxPtkzvOGEKczoXgcmSqBcsKZUGrmDKiA/exec";
+    const API_TRANSAKSI_URL = "https://api.deka-web.online/api_transaksi.php";
+    const API_AUTH_URL = "https://api.deka-web.online/api_auth.php";
+    const API_SETTINGS_URL = "https://api.deka-web.online/api_settings.php";
+    const API_CONFIG_ADMIN_URL = "https://api.deka-web.online/api_config_admin.php";
+    const API_PRODUK_ADMIN_URL = "https://api.deka-web.online/api_produk_admin.php";
     const RIWAYAT_PHP_URL = "https://api.deka-web.online/riwayat.php";
     const LAPORAN_PHP_URL = "https://api.deka-web.online/laporan.php";
+    const ADMIN_GAS_TOKEN_KEY = "deka_admin_gas_token"; // sisa token lama untuk dibersihkan
 
-    const SITE_THEME_KEY = "deka_site_theme_v1";
+        const SITE_THEME_KEY = "deka_site_theme_v1";
+    const SITE_BG_KEY = "deka_site_bg_v1";
+    const SITE_BG_BUILTINS = {
+  default: "",
+  doom: "assets/bg/bg-doom.jpg",
+  ironman: "assets/bg/bg-ironman.jpg",
+  nika: "assets/bg/bg-nika.png",
+  sanji: "assets/bg/bg-sanji.png",
+  barca: "assets/bg/bg-barca.png"
+};
     const ADMIN_TOKEN_KEY = "deka_admin_session_token";
     const ADMIN_SALDO_CACHE_KEY = "deka_admin_last_saldo_v1";
     const ADMIN_PG_CACHE_KEY = "deka_admin_active_pg_v1";
@@ -1926,8 +2615,8 @@
     const LAPORAN_ADMIN_CACHE_KEY = "deka_laporan_admin_cache_v1";
     const DELETED_IDS_KEY = "deka_recent_deleted_ids_v1";
 
-    const TG_CONFIG_MAX_BYTES = 8800;
-    const WA_CONFIG_MAX_BYTES = 8800;
+    const TG_CONFIG_MAX_BYTES = 524288;
+    const WA_CONFIG_MAX_BYTES = 524288;
     const DELETED_ID_TTL_MS = 3 * 60 * 1000;
 
     // Jadwal maintenance harian H2H (23:30-00:30 WIB)
@@ -2000,11 +2689,14 @@
     let pgConfigState = null;
     let pgSedangGanti = false;
 
-    // State Tema Website Global
+        // State Tema Website Global
     let serverSiteThemeState = null;
     let temaSedangGanti = false;
     let temaSyncSedangJalan = false;
 
+    // State Custom Background Global
+    let bgSedangSimpan = false;
+    let bgPendingFile = null; // { base64, name, mime, previewUrl, sizeKb }
     // State Template Telegram Admin
     let tgData = null;
     let tgDraft = null;
@@ -2017,7 +2709,27 @@
     let waDraft = null;
     let waOriginalSig = "";
     let waTabAktif = "Semua";
-    let waSedangSimpan = false;
+        let waSedangSimpan = false;
+
+    // State Kelola Produk Katalog (MariaDB)
+    let produkListData = [];
+    let produkFilteredData = [];
+    let produkMetaState = {
+      sourceMode: "hybrid",
+      promoAktif: true,
+      masterCount: 0,
+      providers: [],
+      kategoris: [],
+      cronHarga: null
+    };
+    let produkRenderLimit = 60;
+    let produkSedangSyncH2h = false;
+    let produkSedangSimpan = false;
+    let produkQpAktif = null;
+    let produkHapusAktif = null;
+    let masterSearchResults = [];
+    let csvPreviewReady = false;
+
 
     // ====================================================================
     // MANAJEMEN TEMA WEBSITE (DEFAULT / DOCTOR DOOM / IRON MAN)
@@ -2087,6 +2799,89 @@
       });
     }
 
+        function normalisasiBgUrlClient(rawUrl) {
+      const s = (rawUrl || "").toString().trim();
+      if (!s) return "";
+      if (/[\s"'()<>{};\\]/.test(s)) return "";
+      const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/i);
+      if (m1 && m1[1]) return "https://lh3.googleusercontent.com/d/" + m1[1];
+      const m2 = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]{10,})/i);
+      if (m2 && m2[1]) return "https://lh3.googleusercontent.com/d/" + m2[1];
+      if (/^https?:\/\/.+/i.test(s)) return s;
+      if (/^[a-zA-Z0-9._\-\/]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(s) && s.indexOf("..") === -1) return s;
+      return "";
+    }
+
+    function buatOverlayBgCss(themeName, overlayVal, overlayMode) {
+      if (overlayVal === null || overlayVal === undefined || overlayVal === "") return "";
+      let pct = Number(overlayVal);
+      if (!isFinite(pct)) return "";
+      pct = Math.max(0, Math.min(85, Math.round(pct)));
+      if (pct === 0) return "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%)";
+      const a = pct / 100;
+      const mode = (overlayMode || "auto").toString().toLowerCase();
+      const isLight = (mode === "light") || (mode !== "dark" && themeName === "nika");
+      const rgb = isLight ? "248, 250, 252" : "10, 14, 20";
+      return `linear-gradient(180deg, rgba(${rgb}, ${Math.max(0, a - 0.14).toFixed(2)}) 0%, rgba(${rgb}, ${a.toFixed(2)}) 55%, rgba(${rgb}, ${Math.min(0.95, a + 0.16).toFixed(2)}) 100%)`;
+    }
+
+    function getSavedSiteBgConfig() {
+      try {
+        const raw = localStorage.getItem(SITE_BG_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function syncBgMenuBadge() {
+      const badge = document.getElementById("badge-menu-bg");
+      if (!badge) return;
+      const cfg = getSavedSiteBgConfig();
+      const entry = cfg[getSavedSiteTheme()];
+      const isCustom = Boolean(entry && (entry.url || (entry.overlay !== null && entry.overlay !== undefined) || (entry.position && entry.position !== "center center") || (entry.size && entry.size !== "cover")));
+      badge.textContent = isCustom ? "Custom" : "Bawaan";
+      badge.className = isCustom
+        ? "text-[9px] bg-pink-500/20 text-pink-300 border border-pink-500/35 px-1.5 py-0.5 rounded uppercase flex-shrink-0"
+        : "text-[9px] bg-gray-700/80 text-gray-300 border border-gray-600 px-1.5 py-0.5 rounded uppercase flex-shrink-0";
+    }
+
+    function applySiteBgForTheme(themeName, bgConfigOpt) {
+      const theme = normalizeSiteTheme(themeName);
+      const cfg = (bgConfigOpt && typeof bgConfigOpt === "object") ? bgConfigOpt : getSavedSiteBgConfig();
+      const entry = cfg[theme];
+      const root = document.documentElement;
+
+      root.removeAttribute("data-has-custom-bg");
+      root.style.removeProperty("--bg-image");
+      root.style.removeProperty("--bg-pos");
+      root.style.removeProperty("--bg-size");
+      root.style.removeProperty("--bg-overlay");
+
+      if (entry && typeof entry === "object") {
+        const safeUrl = normalisasiBgUrlClient(entry.url || "");
+        if (safeUrl) {
+          root.setAttribute("data-has-custom-bg", "1");
+          root.style.setProperty("--bg-image", `url("${safeUrl}")`);
+        }
+        if (entry.position) root.style.setProperty("--bg-pos", entry.position);
+        if (entry.size === "contain" || entry.size === "cover") root.style.setProperty("--bg-size", entry.size);
+        const ov = buatOverlayBgCss(theme, entry.overlay, entry.overlay_mode);
+        if (ov) root.style.setProperty("--bg-overlay", ov);
+      }
+      syncBgMenuBadge();
+    }
+
+    function saveSiteBgConfig(bgConfigObj) {
+      const clean = (bgConfigObj && typeof bgConfigObj === "object" && !Array.isArray(bgConfigObj)) ? bgConfigObj : {};
+      try {
+        localStorage.setItem(SITE_BG_KEY, JSON.stringify(clean));
+      } catch (e) {}
+      applySiteBgForTheme(getSavedSiteTheme(), clean);
+      return clean;
+    }
+
     function applySiteTheme(themeName) {
       const theme = normalizeSiteTheme(themeName);
       const meta = SITE_THEME_META[theme] || SITE_THEME_META.default;
@@ -2099,11 +2894,12 @@
       if (metaColor) {
         metaColor.setAttribute("content", meta.metaColor);
       }
+      applySiteBgForTheme(theme, getSavedSiteBgConfig());
       syncThemeUI(theme);
       return theme;
     }
 
-        function saveSiteTheme(themeName) {
+    function saveSiteTheme(themeName) {
       const theme = normalizeSiteTheme(themeName);
       try {
         localStorage.setItem(SITE_THEME_KEY, theme);
@@ -2112,20 +2908,32 @@
     }
 
     async function syncSiteThemeFromServer() {
-      if (temaSyncSedangJalan || temaSedangGanti) return;
+      if (temaSyncSedangJalan || temaSedangGanti || bgSedangSimpan) return;
       temaSyncSedangJalan = true;
       try {
-        const resp = await fetch(`${webAppUrl}?action=getSiteTheme&_t=${Date.now()}`, {
+        const resp = await fetch(`${API_SETTINGS_URL}?action=public&_t=${Date.now()}`, {
           cache: "no-store"
         });
         const json = await resp.json();
-        if (json && json.site_theme) {
-          const serverTheme = normalizeSiteTheme(json.site_theme);
+        const settings = (json && json.ok && json.settings && typeof json.settings === "object") ? json.settings : null;
+        if (settings && settings.site_theme) {
+          const serverTheme = normalizeSiteTheme(settings.site_theme);
           serverSiteThemeState = serverTheme;
           if (serverTheme !== getSavedSiteTheme()) {
             saveSiteTheme(serverTheme);
           } else {
             syncThemeUI(serverTheme);
+          }
+        }
+        if (settings && settings.site_bg && typeof settings.site_bg === "object" && !Array.isArray(settings.site_bg)) {
+          const oldSig = JSON.stringify(getSavedSiteBgConfig());
+          const newSig = JSON.stringify(settings.site_bg);
+          if (oldSig !== newSig) {
+            saveSiteBgConfig(settings.site_bg);
+            const modalBg = document.getElementById("modal-background");
+            if (modalBg && !modalBg.classList.contains("hidden") && !bgPendingFile) {
+              muatNilaiFormBgModal();
+            }
           }
         }
       } catch (e) {
@@ -2135,6 +2943,396 @@
       }
     }
 
+    // ====================================================================
+    // MANAJEMEN BACKGROUND WEBSITE (KHUSUS ADMIN)
+    // ====================================================================
+    function bukaModalBackground() {
+      tutupMenuUtama();
+      if (!isAdminLoggedIn()) return bukaModalLogin();
+      bgPendingFile = null;
+      const sel = document.getElementById("bg-theme-select");
+      if (sel) sel.value = getSavedSiteTheme();
+      const applyAll = document.getElementById("bg-apply-all");
+      if (applyAll) applyAll.checked = false;
+      tampilFeedbackBox("bg-feedback-box", "");
+      muatNilaiFormBgModal();
+      tampilkanModal("modal-background");
+      syncSiteThemeFromServer();
+    }
+
+    function tutupModalBackground() {
+      bgPendingFile = null;
+      sembunyikanModal("modal-background");
+    }
+
+    function onGantiTemaTargetBg() {
+      bgPendingFile = null;
+      const inpFile = document.getElementById("bg-file-input");
+      if (inpFile) inpFile.value = "";
+      tampilFeedbackBox("bg-feedback-box", "");
+      muatNilaiFormBgModal();
+    }
+
+    function muatNilaiFormBgModal() {
+      const target = normalizeSiteTheme(document.getElementById("bg-theme-select")?.value || getSavedSiteTheme());
+      const cfg = getSavedSiteBgConfig();
+      const entry = cfg[target] || null;
+
+      const urlInp = document.getElementById("bg-url-input");
+      const posSel = document.getElementById("bg-pos-select");
+      const sizeSel = document.getElementById("bg-size-select");
+      const ovDef = document.getElementById("bg-overlay-default");
+      const ovRange = document.getElementById("bg-overlay-range");
+      const ovMode = document.getElementById("bg-overlay-mode");
+      const statusLbl = document.getElementById("bg-status-label");
+
+      if (urlInp) urlInp.value = (entry && entry.url) ? entry.url : "";
+      if (posSel) posSel.value = (entry && entry.position) ? entry.position : "center center";
+      if (sizeSel) sizeSel.value = (entry && entry.size) ? entry.size : "cover";
+
+      const useDefaultOv = !(entry && entry.overlay !== null && entry.overlay !== undefined);
+      if (ovDef) ovDef.checked = useDefaultOv;
+      if (ovRange) ovRange.value = useDefaultOv ? 60 : Math.max(0, Math.min(85, Number(entry.overlay)));
+      if (ovMode) ovMode.value = (entry && entry.overlay_mode) ? entry.overlay_mode : "auto";
+
+      if (statusLbl) {
+        if (entry && entry.url) {
+          statusLbl.textContent = entry.storage === "local" ? "Custom (Lokal)" : (entry.drive_file_id ? "Custom (Drive)" : "Custom (URL)");
+        } else if (entry) {
+          statusLbl.textContent = "Bawaan (Disesuaikan)";
+        } else {
+          statusLbl.textContent = "Bawaan";
+        }
+      }
+      updateInfoFileBgUI();
+      renderPreviewBgModal();
+    }
+
+    function updateInfoFileBgUI() {
+      const btnCancel = document.getElementById("btn-bg-batal-file");
+      const btnLbl = document.getElementById("bg-file-btn-label");
+      const info = document.getElementById("bg-file-info");
+      if (bgPendingFile) {
+        if (btnCancel) btnCancel.classList.remove("hidden");
+        if (btnLbl) btnLbl.textContent = `Ganti File (${bgPendingFile.name})`;
+        if (info) info.innerHTML = `<span class="text-emerald-300 font-semibold"><i class="fas fa-check-circle mr-1"></i>Siap diunggah (${bgPendingFile.sizeKb} KB).</span> Klik <b>Simpan Background</b>.`;
+      } else {
+        if (btnCancel) btnCancel.classList.add("hidden");
+        if (btnLbl) btnLbl.textContent = "Pilih Gambar (JPG / PNG / WebP / GIF)";
+        if (info) info.innerHTML = 'Otomatis dikompres di browser &amp; tersimpan di hosting K-Play (<b>uploads/backgrounds</b>).';
+      }
+    }
+
+    function batalFileBg() {
+      bgPendingFile = null;
+      const inpFile = document.getElementById("bg-file-input");
+      if (inpFile) inpFile.value = "";
+      updateInfoFileBgUI();
+      renderPreviewBgModal();
+    }
+
+    function kompresGambarBackground(file, themeTarget) {
+      return new Promise((resolve, reject) => {
+        const mime = (file.type || "").toLowerCase();
+        if (mime === "image/gif" || (mime === "image/webp" && file.size <= 1200 * 1024)) {
+          if (file.size > 3.5 * 1024 * 1024) {
+            return reject(new Error("Ukuran GIF terlalu besar (maksimal 3,5 MB)."));
+          }
+          const fr = new FileReader();
+          fr.onload = () => {
+            const dataUrl = fr.result.toString();
+            resolve({
+              base64: dataUrl,
+              name: file.name || "background.gif",
+              mime: mime || "image/gif",
+              previewUrl: dataUrl,
+              sizeKb: Math.max(1, Math.round(file.size / 1024))
+            });
+          };
+          fr.onerror = () => reject(new Error("Gagal membaca file gambar."));
+          fr.readAsDataURL(file);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("File bukan gambar yang valid."));
+          img.onload = () => {
+            const encodeAt = (maxDim, quality) => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = (themeTarget === "nika") ? "#f4f5f9" : "#111827";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              return canvas.toDataURL("image/jpeg", quality);
+            };
+            let out = encodeAt(1440, 0.82);
+            if (Math.ceil(out.length * 0.75) > 1500 * 1024) {
+              out = encodeAt(1200, 0.70);
+            }
+            const kb = Math.max(1, Math.round((out.length * 0.75) / 1024));
+            resolve({
+              base64: out,
+              name: (file.name || "background").replace(/\.[^.]+$/, "") + ".jpg",
+              mime: "image/jpeg",
+              previewUrl: out,
+              sizeKb: kb
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onPilihFileBg(ev) {
+      const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+      if (!file) return;
+      const target = normalizeSiteTheme(document.getElementById("bg-theme-select")?.value || getSavedSiteTheme());
+      tampilFeedbackBox("bg-feedback-box", "Mengompres gambar...", "info");
+      try {
+        bgPendingFile = await kompresGambarBackground(file, target);
+        tampilFeedbackBox("bg-feedback-box", "");
+        updateInfoFileBgUI();
+        renderPreviewBgModal();
+      } catch (err) {
+        bgPendingFile = null;
+        ev.target.value = "";
+        updateInfoFileBgUI();
+        tampilFeedbackBox("bg-feedback-box", err.message || "Gagal memproses gambar.", "error");
+      }
+    }
+
+    function onInputSettingBg() {
+      renderPreviewBgModal();
+    }
+
+    function renderPreviewBgModal() {
+      const target = normalizeSiteTheme(document.getElementById("bg-theme-select")?.value || getSavedSiteTheme());
+      const box = document.getElementById("bg-preview-box");
+      const ph = document.getElementById("bg-preview-placeholder");
+      const card = document.getElementById("bg-preview-sample-card");
+      const srcLbl = document.getElementById("bg-preview-source");
+      const ovDef = document.getElementById("bg-overlay-default");
+      const ovWrap = document.getElementById("bg-overlay-controls");
+      const ovRange = document.getElementById("bg-overlay-range");
+      const ovMode = document.getElementById("bg-overlay-mode");
+      const ovValLbl = document.getElementById("bg-overlay-val");
+      const posSel = document.getElementById("bg-pos-select");
+      const sizeSel = document.getElementById("bg-size-select");
+      const urlInp = document.getElementById("bg-url-input");
+
+      const useDefaultOv = Boolean(ovDef && ovDef.checked);
+      if (ovWrap) ovWrap.classList.toggle("hidden", useDefaultOv);
+      if (ovValLbl) ovValLbl.textContent = useDefaultOv ? "Bawaan" : `${ovRange ? ovRange.value : 60}%`;
+
+      let previewUrl = "";
+      let srcLabel = "Bawaan";
+      if (bgPendingFile) {
+        previewUrl = bgPendingFile.previewUrl;
+        srcLabel = `Upload: ${bgPendingFile.name}`;
+      } else {
+        const rawUrl = (urlInp ? urlInp.value : "").trim();
+        if (rawUrl) {
+          const norm = normalisasiBgUrlClient(rawUrl);
+          if (norm) {
+            previewUrl = norm;
+            srcLabel = "URL Custom";
+          } else {
+            srcLabel = "URL belum valid";
+          }
+        } else {
+          previewUrl = SITE_BG_BUILTINS[target] || "";
+          srcLabel = previewUrl ? `Bawaan: ${previewUrl}` : "Polos (#111827)";
+        }
+      }
+
+      if (srcLbl) srcLbl.textContent = srcLabel;
+      if (!box) return;
+
+      if (!previewUrl) {
+        box.style.backgroundImage = "none";
+        box.style.backgroundColor = "#111827";
+        if (ph) ph.classList.remove("hidden");
+        if (card) card.classList.add("hidden");
+        return;
+      }
+
+      const ovCss = useDefaultOv
+        ? (target === "nika"
+          ? "linear-gradient(180deg, rgba(255,255,255,0.56) 0%, rgba(241,245,249,0.84) 100%)"
+          : "linear-gradient(180deg, rgba(10,14,20,0.48) 0%, rgba(10,14,20,0.80) 100%)")
+        : buatOverlayBgCss(target, ovRange ? ovRange.value : 60, ovMode ? ovMode.value : "auto");
+
+      box.style.backgroundImage = `${ovCss}, url("${previewUrl}")`;
+      box.style.backgroundPosition = (posSel && posSel.value) || "center center";
+      box.style.backgroundSize = (sizeSel && sizeSel.value) || "cover";
+      if (ph) ph.classList.add("hidden");
+      if (card) card.classList.remove("hidden");
+    }
+
+    function dataUrlToBlob(dataUrl, fallbackMime) {
+      const parts = (dataUrl || "").split(",");
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = (mimeMatch && mimeMatch[1]) || fallbackMime || "image/jpeg";
+      const bin = atob(parts[1] || "");
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function simpanBackgroundAdmin() {
+      if (!isAdminLoggedIn()) {
+        tutupModalBackground();
+        return bukaModalLogin();
+      }
+      if (bgSedangSimpan) return;
+
+      const target = normalizeSiteTheme(document.getElementById("bg-theme-select")?.value || getSavedSiteTheme());
+      const applyAll = Boolean(document.getElementById("bg-apply-all")?.checked);
+      const rawUrl = (document.getElementById("bg-url-input")?.value || "").trim();
+      const pos = document.getElementById("bg-pos-select")?.value || "center center";
+      const size = document.getElementById("bg-size-select")?.value || "cover";
+      const useDefaultOv = Boolean(document.getElementById("bg-overlay-default")?.checked);
+      const overlay = useDefaultOv ? null : Number(document.getElementById("bg-overlay-range")?.value || 60);
+      const overlayMode = document.getElementById("bg-overlay-mode")?.value || "auto";
+
+      if (!bgPendingFile && rawUrl !== "" && !normalisasiBgUrlClient(rawUrl)) {
+        tampilFeedbackBox("bg-feedback-box", "URL/nama file background tidak valid.", "error");
+        return;
+      }
+
+      bgSedangSimpan = true;
+      const btnSave = document.getElementById("btn-bg-simpan");
+      const btnReset = document.getElementById("btn-bg-reset");
+      const oldHtml = btnSave ? btnSave.innerHTML : "";
+      if (btnSave) { btnSave.disabled = true; btnSave.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>${bgPendingFile ? "Mengunggah..." : "Menyimpan..."}</span>`; }
+      if (btnReset) btnReset.disabled = true;
+      tampilFeedbackBox("bg-feedback-box", bgPendingFile ? "Mengunggah gambar ke K-Play & menyimpan..." : "Menyimpan pengaturan background...", "info");
+
+      try {
+        let resp;
+        if (bgPendingFile) {
+          const fd = new FormData();
+          fd.append("file", dataUrlToBlob(bgPendingFile.base64, bgPendingFile.mime), bgPendingFile.name || "background.jpg");
+          fd.append("theme", target);
+          fd.append("apply_all", applyAll ? "1" : "0");
+          fd.append("position", pos);
+          fd.append("size", size);
+          fd.append("overlay", overlay === null ? "" : String(overlay));
+          fd.append("overlay_mode", overlayMode);
+
+          resp = await fetch(`${API_SETTINGS_URL}?action=upload_bg`, {
+            method: "POST",
+            credentials: "include",
+            headers: getPhpAuthHeaders(false),
+            body: fd
+          });
+        } else {
+          resp = await fetch(`${API_SETTINGS_URL}?action=save_bg`, {
+            method: "POST",
+            credentials: "include",
+            headers: getPhpAuthHeaders(true),
+            body: JSON.stringify({
+              theme: target,
+              apply_all: applyAll,
+              url: rawUrl,
+              clear_url: (rawUrl === ""),
+              position: pos,
+              size: size,
+              overlay: overlay,
+              overlay_mode: overlayMode
+            })
+          });
+        }
+
+        const res = await resp.json();
+        if (resp.status === 401 || (res && res.auth_error)) {
+          tutupModalBackground();
+          tanganiAuthError();
+          return;
+        }
+        if (res && (res.ok || res.success)) {
+          bgPendingFile = null;
+          const inpFile = document.getElementById("bg-file-input");
+          if (inpFile) inpFile.value = "";
+          if (res.site_bg && typeof res.site_bg === "object" && !Array.isArray(res.site_bg)) {
+            saveSiteBgConfig(res.site_bg);
+          }
+          muatNilaiFormBgModal();
+          tampilFeedbackBox("bg-feedback-box", res.message || "Background berhasil disimpan!", "success");
+          showToast("Background website diperbarui!", "success");
+        } else {
+          tampilFeedbackBox("bg-feedback-box", (res && res.message) || "Gagal menyimpan background.", "error");
+        }
+      } catch (e) {
+        tampilFeedbackBox("bg-feedback-box", "Koneksi ke server K-Play gagal saat menyimpan background.", "error");
+      } finally {
+        bgSedangSimpan = false;
+        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = oldHtml; }
+        if (btnReset) btnReset.disabled = false;
+      }
+    }
+
+    async function resetBackgroundAdmin() {
+      if (!isAdminLoggedIn()) {
+        tutupModalBackground();
+        return bukaModalLogin();
+      }
+      if (bgSedangSimpan) return;
+      const target = normalizeSiteTheme(document.getElementById("bg-theme-select")?.value || getSavedSiteTheme());
+      const applyAll = Boolean(document.getElementById("bg-apply-all")?.checked);
+const konf = applyAll
+        ? "Kembalikan SEMUA tema ke background bawaan?"
+        : `Kembalikan tema ${target.toUpperCase()} ke background bawaan?`;
+      if (!confirm(konf)) return;
+
+      bgSedangSimpan = true;
+      tampilFeedbackBox("bg-feedback-box", "Mengembalikan ke bawaan...", "info");
+      try {
+        const resp = await fetch(`${API_SETTINGS_URL}?action=reset_bg`, {
+          method: "POST",
+          credentials: "include",
+          headers: getPhpAuthHeaders(true),
+          body: JSON.stringify({
+            theme: target,
+            reset_all: applyAll
+          })
+        });
+        const res = await resp.json();
+        if (resp.status === 401 || (res && res.auth_error)) {
+          tutupModalBackground();
+          tanganiAuthError();
+          return;
+        }
+        if (res && (res.ok || res.success)) {
+          bgPendingFile = null;
+          if (res.site_bg && typeof res.site_bg === "object" && !Array.isArray(res.site_bg)) {
+            saveSiteBgConfig(res.site_bg);
+          }
+          muatNilaiFormBgModal();
+          tampilFeedbackBox("bg-feedback-box", res.message || "Background dikembalikan ke bawaan.", "success");
+          showToast("Background direset ke bawaan.", "success");
+        } else {
+          tampilFeedbackBox("bg-feedback-box", (res && res.message) || "Gagal mereset background.", "error");
+        }
+      } catch (e) {
+        tampilFeedbackBox("bg-feedback-box", "Koneksi ke server K-Play gagal.", "error");
+      } finally {
+        bgSedangSimpan = false;
+      }
+    }
+     
     function bukaModalTema() {
       tutupMenuUtama();
       if (!isAdminLoggedIn()) return bukaModalLogin();
@@ -2170,21 +3368,30 @@
       tampilFeedbackBox("tema-feedback-box", `Menyimpan tema ${meta.label} ke server global...`, "info");
 
       try {
-        const res = await postGas({
-          action: "adminSetSiteTheme",
-          token: getAdminToken(),
-          theme: targetTheme
+        const resp = await fetch(`${API_SETTINGS_URL}?action=set`, {
+          method: "POST",
+          credentials: "include",
+          headers: getPhpAuthHeaders(true),
+          body: JSON.stringify({
+            key: "site_theme",
+            value: targetTheme,
+            value_type: "string",
+            group_name: "theme",
+            is_public: 1
+          })
         });
-        if (res && res.auth_error) {
+        const res = await resp.json();
+        if (resp.status === 401 || (res && res.auth_error)) {
           tutupModalTema();
           tanganiAuthError();
           return;
         }
-        if (res && res.success) {
-          const aktif = saveSiteTheme(res.site_theme || targetTheme);
+        if (res && (res.ok || res.success)) {
+          const savedItem = Array.isArray(res.saved) ? res.saved.find(x => x && x.key === "site_theme") : null;
+          const aktif = saveSiteTheme((savedItem && savedItem.value) || targetTheme);
           serverSiteThemeState = aktif;
           const metaAktif = SITE_THEME_META[aktif] || meta;
-          tampilFeedbackBox("tema-feedback-box", res.message || `Tema diubah ke ${metaAktif.label} untuk semua perangkat.`, "success");
+          tampilFeedbackBox("tema-feedback-box", `Tema diubah ke ${metaAktif.label} untuk semua perangkat.`, "success");
           showToast(`Tema global: ${metaAktif.label}`, "success");
         } else {
           tampilFeedbackBox("tema-feedback-box", (res && res.message) || "Gagal menyimpan tema ke server.", "error");
@@ -2197,9 +3404,11 @@
       }
     }
 
-    window.addEventListener("storage", function(ev) {
+        window.addEventListener("storage", function(ev) {
       if (ev.key === SITE_THEME_KEY) {
         applySiteTheme(ev.newValue || "default");
+      } else if (ev.key === SITE_BG_KEY) {
+        applySiteBgForTheme(getSavedSiteTheme(), getSavedSiteBgConfig());
       }
     });
 
@@ -2221,6 +3430,49 @@
     // ====================================================================
     function getAdminToken() {
       return (localStorage.getItem(ADMIN_TOKEN_KEY) || "").trim();
+    }
+
+    function getAdminGasToken() {
+      return (localStorage.getItem(ADMIN_GAS_TOKEN_KEY) || "").trim();
+    }
+
+    function isGasBridgeLoggedIn() {
+      return getAdminGasToken() !== "";
+    }
+
+    function getPhpAuthHeaders(isJson = true) {
+      const headers = {};
+      if (isJson) headers["Content-Type"] = "application/json";
+      const tok = getAdminToken();
+      if (tok) headers["Authorization"] = "Bearer " + tok;
+      return headers;
+    }
+
+    async function callConfigAdminPhp(action, bodyObj = null) {
+      const isPost = bodyObj !== null;
+      const url = `${API_CONFIG_ADMIN_URL}?action=${encodeURIComponent(action)}` + (isPost ? "" : `&_t=${Date.now()}`);
+      const opts = {
+        method: isPost ? "POST" : "GET",
+        credentials: "include",
+        headers: getPhpAuthHeaders(isPost),
+        cache: "no-store"
+      };
+      if (isPost) opts.body = JSON.stringify(bodyObj);
+      const resp = await fetch(url, opts);
+      let json = null;
+      try { json = await resp.json(); } catch (e) {}
+      if (resp.status === 401 || (json && json.auth_error)) {
+        return {
+          ok: false,
+          success: false,
+          auth_error: true,
+          message: (json && json.message) || "Sesi admin berakhir. Silakan login kembali."
+        };
+      }
+      if (!json || typeof json !== "object") {
+        return { ok: false, success: false, message: `Respon server tidak valid (HTTP ${resp.status}).` };
+      }
+      return json;
     }
 
     function isAdminLoggedIn() {
@@ -2620,28 +3872,49 @@
         warning: "bg-amber-500/15 border-amber-500/40 text-amber-200",
         info: "bg-blue-500/15 border-blue-500/40 text-blue-200"
       };
-            const marginCls = (elId === "pg-feedback-box" || elId === "tema-feedback-box") ? "mt-3.5 p-2.5" : "p-3";
+                  const marginCls = (elId === "pg-feedback-box" || elId === "tema-feedback-box" || elId === "bg-feedback-box") ? "mt-3.5 p-2.5" : "p-3";
 
       box.className = `${marginCls} rounded-xl text-[11px] font-semibold border leading-relaxed whitespace-pre-line ${styles[tipe] || styles.info}`;
       box.textContent = pesan;
     }
 
     async function postGas(payload) {
-      const resp = await fetch(webAppUrl, {
+      const bodyObj = Object.assign({}, payload || {});
+      const tok = getAdminToken();
+      if (tok && Object.prototype.hasOwnProperty.call(bodyObj, "token")) {
+        bodyObj.token = tok;
+      }
+      const resp = await fetch(API_TRANSAKSI_URL, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        credentials: "include",
+        headers: getPhpAuthHeaders(true),
+        body: JSON.stringify(bodyObj)
       });
-      return await resp.json();
+      let json = null;
+      try { json = await resp.json(); } catch (e) {}
+      if (resp.status === 401 || (json && json.auth_error)) {
+        return {
+          success: false,
+          auth_error: true,
+          message: (json && json.message) || "Sesi admin berakhir. Silakan login kembali."
+        };
+      }
+      if (!json || typeof json !== "object") {
+        return { success: false, message: `Respon server tidak valid (HTTP ${resp.status}).` };
+      }
+      return json;
     }
 
     function tanganiAuthError() {
       localStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.removeItem(ADMIN_GAS_TOKEN_KEY);
       localStorage.removeItem(ADMIN_SALDO_CACHE_KEY);
       localStorage.removeItem(ADMIN_PG_CACHE_KEY);
       localStorage.removeItem(RIWAYAT_ADMIN_CACHE_KEY);
       localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
-      laporanDataCache = null;
+            laporanDataCache = null;
+      produkListData = [];
+      produkFilteredData = [];
       perbaruiUIStatusAdmin();
       showToast("Sesi admin berakhir. Silakan login kembali.", "warning");
     }
@@ -2696,18 +3969,18 @@
       const dotsWrap = document.getElementById("carousel-dots");
       if (!inner || !dotsWrap) return;
 
-      const daftarBanner = [
-        { src: "banner1.png", alt: "Top Up Cepat DeKa Reload" },
-        { src: "banner2.png", alt: "Top Up E-Wallet" },
-        { src: "banner3.png", alt: "Paket Data Hemat" },
-        { src: "banner4.png", alt: "Isi Pulsa Instan" },
-        { src: "banner5.png", alt: "Token PLN 24 Jam" },
-        { src: "banner6.png", alt: "Bayar Pakai QRIS" },
-        { src: "banner7.png", alt: "Notifikasi WA Real-Time" },
-        { src: "banner8.png", alt: "Aman & Terpercaya" },
-        { src: "banner9.png", alt: "Bantuan CS Admin" },
-        { src: "banner10.png", alt: "Info Maintenance Harian" }
-      ];
+        const daftarBanner = [
+    { src: "assets/banners/banner1.png", alt: "Top Up Cepat DeKa Reload" },
+    { src: "assets/banners/banner2.png", alt: "Top Up E-Wallet" },
+    { src: "assets/banners/banner3.png", alt: "Paket Data Hemat" },
+    { src: "assets/banners/banner4.png", alt: "Isi Pulsa Instan" },
+    { src: "assets/banners/banner5.png", alt: "Token PLN 24 Jam" },
+    { src: "assets/banners/banner6.png", alt: "Bayar Pakai QRIS" },
+    { src: "assets/banners/banner7.png", alt: "Notifikasi WA Real-Time" },
+    { src: "assets/banners/banner8.png", alt: "Aman & Terpercaya" },
+    { src: "assets/banners/banner9.png", alt: "Bantuan CS Admin" },
+    { src: "assets/banners/banner10.png", alt: "Info Maintenance Harian" }
+  ];
 
       inner.innerHTML = daftarBanner.map(b => `
         <div class="w-full h-full flex-shrink-0">
@@ -2777,8 +4050,12 @@
       toggleHidden("menu-item-laporan", admin);
       toggleHidden("menu-item-pg", admin);
       toggleHidden("menu-item-telegram", admin);
-      toggleHidden("menu-item-wa", admin);
-      toggleHidden("menu-item-tema", admin);
+            toggleHidden("menu-item-wa", admin);
+      toggleHidden("menu-item-produk", admin);
+
+            toggleHidden("menu-item-tema", admin);
+      toggleHidden("menu-item-background", admin);
+
       toggleHidden("badge-menu-riwayat", admin);
       toggleHidden("menu-divider-logout", admin);
       toggleHidden("menu-item-logout", admin);
@@ -2895,27 +4172,30 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
 
       try {
-        const res = await postGas({ action: "adminLogin", identifier: id, password: pass });
-        if (res && res.success && res.token) {
-          localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
-          const bulat = bulatkanSaldoRibuanBawah(res.sisa_saldo || "");
-          if (bulat) localStorage.setItem(ADMIN_SALDO_CACHE_KEY, bulat);
-          if (res.active_gateway) localStorage.setItem(ADMIN_PG_CACHE_KEY, res.active_gateway);
-          if (res.site_theme) {
-            serverSiteThemeState = normalizeSiteTheme(res.site_theme);
-            saveSiteTheme(serverSiteThemeState);
-          }
-          document.getElementById("login-password").value = "";
-          tutupModalLogin();
-          perbaruiUIStatusAdmin();
-          showToast("Login berhasil! Mode Admin aktif.", "success");
-          muatSaldoHeaderAdmin(false);
-          muatConfigPgAdmin(false);
-        } else {
-          errEl.textContent = (res && res.message) || "Login gagal. Periksa kembali kredensial Anda.";
+        const respPhp = await fetch(`${API_AUTH_URL}?action=login`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: id, password: pass, remember: true })
+        });
+        const phpRes = await respPhp.json();
+        if (!respPhp.ok || !phpRes || !phpRes.ok || !phpRes.token) {
+          errEl.textContent = (phpRes && phpRes.message) || "Login gagal. Periksa username/email & password Anda.";
+          return;
         }
+
+        localStorage.setItem(ADMIN_TOKEN_KEY, phpRes.token);
+        localStorage.removeItem(ADMIN_GAS_TOKEN_KEY);
+
+        document.getElementById("login-password").value = "";
+        tutupModalLogin();
+        perbaruiUIStatusAdmin();
+        syncSiteThemeFromServer();
+        muatConfigPgAdmin(false);
+        muatSaldoHeaderAdmin(false);
+        showToast("Login berhasil! Mode Admin aktif.", "success");
       } catch (err) {
-        errEl.textContent = "Gagal terhubung ke server GAS.";
+        errEl.textContent = "Gagal terhubung ke server autentikasi K-Play.";
       } finally {
         btn.disabled = false;
         btn.innerHTML = oldHtml;
@@ -2926,25 +4206,33 @@
       tutupMenuUtama();
       if (!confirm("Keluar dari Mode Administrator?")) return;
       const token = getAdminToken();
-      localStorage.removeItem(ADMIN_TOKEN_KEY);
+            localStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.removeItem(ADMIN_GAS_TOKEN_KEY);
       localStorage.removeItem(ADMIN_SALDO_CACHE_KEY);
       localStorage.removeItem(ADMIN_PG_CACHE_KEY);
       localStorage.removeItem(RIWAYAT_ADMIN_CACHE_KEY);
       localStorage.removeItem(LAPORAN_ADMIN_CACHE_KEY);
-      laporanDataCache = null;
+            laporanDataCache = null;
+      produkListData = [];
+      produkFilteredData = [];
       perbaruiUIStatusAdmin();
       showToast("Anda telah logout.", "info");
 
+      const jobs = [];
       if (token) {
-        Promise.allSettled([
-          postGas({ action: "adminLogout", token }),
-          fetch(LAPORAN_PHP_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "logout", token })
-          })
-        ]);
+        jobs.push(fetch(`${API_AUTH_URL}?action=logout`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }
+        }));
+        jobs.push(fetch(LAPORAN_PHP_URL, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+          body: JSON.stringify({ action: "logout", token })
+        }));
       }
+      if (jobs.length) Promise.allSettled(jobs);
     }
 
     // ====================================================================
@@ -3012,7 +4300,7 @@
       const ikon = document.getElementById("ikon-refresh-pg");
       if (tampilSpinner && ikon) ikon.classList.add("fa-spin");
       try {
-        const res = await postGas({ action: "adminGetPgConfig", token: getAdminToken() });
+        const res = await callConfigAdminPhp("get_pg");
         if (res && res.auth_error) {
           tutupModalPgAdmin();
           tanganiAuthError();
@@ -3039,7 +4327,7 @@
       pgSedangGanti = true;
       tampilFeedbackBox("pg-feedback-box", `Mengganti gateway ke ${targetGw}...`, "info");
       try {
-        const res = await postGas({ action: "adminSetPgConfig", token: getAdminToken(), gateway: targetGw });
+        const res = await callConfigAdminPhp("set_pg", { gateway: targetGw });
         if (res && res.auth_error) {
           tutupModalPgAdmin();
           tanganiAuthError();
@@ -3120,7 +4408,7 @@
       if (statusLbl) statusLbl.textContent = "Memuat pengaturan...";
 
       try {
-        const res = await postGas({ action: "adminGetTelegramConfig", token: getAdminToken() });
+                const res = await callConfigAdminPhp("get_tg");
         if (res && res.auth_error) {
           sembunyikanModal("modal-telegram-admin");
           tanganiAuthError();
@@ -3132,7 +4420,7 @@
           tgOriginalSig = getTgDraftSignature();
 
           if (statusLbl) {
-            statusLbl.textContent = res.data.telegram_ready ? "Bot Telegram Siap • Tersinkron Server" : "Bot Token / Chat ID belum diisi";
+            statusLbl.textContent = res.data.telegram_ready ? "Bot Telegram Siap • MariaDB K-Play" : "Bot Token / Chat ID belum diisi di integrations.php";
             statusLbl.className = res.data.telegram_ready ? "text-[10px] text-sky-400 truncate" : "text-[10px] text-amber-300 truncate";
           }
           const badgeMenu = document.getElementById("badge-menu-telegram");
@@ -3289,9 +4577,7 @@
         btn.innerHTML = '<i class="fas fa-spinner fa-spin text-[9px]"></i> Kirim...';
       }
       try {
-        const res = await postGas({
-          action: "adminTestTelegram",
-          token: getAdminToken(),
+        const res = await callConfigAdminPhp("test_tg", {
           key,
           template: (tgDraft.templates && tgDraft.templates[key]) || ""
         });
@@ -3325,9 +4611,7 @@
       if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Menyimpan...</span>';
 
       try {
-        const res = await postGas({
-          action: "adminSetTelegramConfig",
-          token: getAdminToken(),
+        const res = await callConfigAdminPhp("set_tg", {
           templates: tgDraft.templates || {},
           enabled: tgDraft.enabled || {}
         });
@@ -3361,7 +4645,7 @@
       if (!isAdminLoggedIn()) return;
       if (!confirm("Kembalikan SEMUA template notifikasi Telegram ke setelan bawaan?")) return;
       try {
-        const res = await postGas({ action: "adminResetTelegramConfig", token: getAdminToken() });
+        const res = await callConfigAdminPhp("reset_tg", {});
         if (res && res.auth_error) {
           sembunyikanModal("modal-telegram-admin");
           tanganiAuthError();
@@ -3395,7 +4679,7 @@
       if (!inp || !prev) return;
       const raw = inp.value.trim();
       if (!raw) {
-        prev.textContent = "Kosong = gunakan nomor default ADMIN_WA dari Untitled 2.gs.";
+        prev.textContent = "Kosong = gunakan nomor default dari integrations.php.";
         prev.className = "text-[10px] text-gray-400 leading-snug";
         return;
       }
@@ -3454,7 +4738,7 @@
       if (statusLbl) statusLbl.textContent = "Memuat pengaturan...";
 
       try {
-        const res = await postGas({ action: "adminGetWaConfig", token: getAdminToken() });
+        const res = await callConfigAdminPhp("get_wa");
         if (res && res.auth_error) {
           sembunyikanModal("modal-wa-admin");
           tanganiAuthError();
@@ -3476,9 +4760,9 @@
           const notice = document.getElementById("wa-flag-notice");
           if (notice) {
             const warns = [];
-            if (!res.data.wa_ready) warns.push("Konfigurasi API K-Hub di Untitled 2.gs belum lengkap.");
-            if (res.data.admin_enabled_flag === false) warns.push("ENABLE_WA_ADMIN_NOTIF bernilai false di Untitled 2.gs (notif WA admin nonaktif global).");
-            if (res.data.buyer_enabled_flag === false) warns.push("ENABLE_WA_BUYER_NOTIF bernilai false di Untitled 2.gs (notif WA pembeli nonaktif global).");
+            if (!res.data.wa_ready) warns.push("Konfigurasi API K-Hub di integrations.php belum lengkap.");
+            if (res.data.admin_enabled_flag === false) warns.push("enable_wa_admin_notif bernilai false di app_settings (notif WA admin nonaktif global).");
+            if (res.data.buyer_enabled_flag === false) warns.push("enable_wa_buyer_notif bernilai false di app_settings (notif WA pembeli nonaktif global).");
             if (warns.length) {
               notice.innerHTML = warns.map(w => `<div><i class="fas fa-exclamation-triangle mr-1"></i>${escapeHtml(w)}</div>`).join("");
               notice.classList.remove("hidden");
@@ -3706,9 +4990,7 @@
         btn.innerHTML = '<i class="fas fa-spinner fa-spin text-[9px]"></i> Kirim...';
       }
       try {
-        const res = await postGas({
-          action: "adminTestWa",
-          token: getAdminToken(),
+        const res = await callConfigAdminPhp("test_wa", {
           key,
           template: (waDraft.templates && waDraft.templates[key]) || "",
           target: targetUse
@@ -3751,9 +5033,7 @@
       if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Menyimpan...</span>';
 
       try {
-        const res = await postGas({
-          action: "adminSetWaConfig",
-          token: getAdminToken(),
+        const res = await callConfigAdminPhp("set_wa", {
           target: waDraft.target,
           templates: waDraft.templates || {},
           enabled: waDraft.enabled || {}
@@ -3791,7 +5071,7 @@
       if (!isAdminLoggedIn()) return;
       if (!confirm("Kembalikan SEMUA template notifikasi WhatsApp K-Hub ke setelan bawaan?")) return;
       try {
-        const res = await postGas({ action: "adminResetWaConfig", token: getAdminToken() });
+        const res = await callConfigAdminPhp("reset_wa", {});
         if (res && res.auth_error) {
           sembunyikanModal("modal-wa-admin");
           tanganiAuthError();
@@ -3862,7 +5142,8 @@
       try {
         const resp = await fetch(LAPORAN_PHP_URL, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          credentials: "include",
+          headers: getPhpAuthHeaders(true),
           body: JSON.stringify({
             action: "get_laporan",
             token: getAdminToken(),
@@ -4236,10 +5517,10 @@
           } catch (ePhp) {}
 
           if (!loaded) {
-            const respGas = await fetch(`${webAppUrl}?action=getProducts&sub_action=getRiwayat`);
-            const jsonGas = await respGas.json();
-            if (Array.isArray(jsonGas)) {
-              hasilArr = jsonGas.map(x => normalisasiItemRiwayat(x, false));
+            const respPhp2 = await fetch(`${API_TRANSAKSI_URL}?action=getRiwayat&limit=50&_t=${Date.now()}`, { cache: "no-store" });
+            const jsonPhp2 = await respPhp2.json();
+            if (Array.isArray(jsonPhp2)) {
+              hasilArr = jsonPhp2.map(x => normalisasiItemRiwayat(x, false));
             }
           }
           simpanCacheLokal(RIWAYAT_PUBLIC_CACHE_KEY, hasilArr);
@@ -4785,36 +6066,16 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menghapus...';
 
       try {
-        const [gasSettled, phpSettled] = await Promise.allSettled([
-          postGas({ action: "adminHapusTrx", token, id_trx: targetId }),
-          fetch(LAPORAN_PHP_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete_trx", token, id_trx: targetId })
-          }).then(r => r.json())
-        ]);
-
-        const gasJson = gasSettled.status === "fulfilled" ? gasSettled.value : null;
-        const phpJson = phpSettled.status === "fulfilled" ? phpSettled.value : null;
-
-        if ((gasJson && gasJson.auth_error) || (phpJson && phpJson.auth_error)) {
+        const res = await postGas({ action: "adminHapusTrx", token, id_trx: targetId });
+        if (res && res.auth_error) {
           tutupModalHapusTrx();
           tanganiAuthError();
           return;
         }
-
-        const gasOk = Boolean(gasJson && gasJson.success);
-        const phpOk = Boolean(phpJson && phpJson.success);
-        const phpDeleted = Boolean(phpOk && Number(phpJson.deleted || 0) > 0);
-
-        if (gasOk || phpDeleted) {
+        if (res && res.success) {
           tandaiIdTerhapusLokal(targetId);
           tutupModalHapusTrx();
-          if (gasOk && !phpOk) {
-            showToast(`#${targetId} dihapus di Sheets (gagal sinkron MySQL).`, "warning");
-          } else {
-            showToast((gasJson && gasJson.message) || `Transaksi #${targetId} dihapus!`, "success");
-          }
+          showToast(res.message || `Transaksi #${targetId} dihapus!`, "success");
           if (asal === "laporan") {
             renderTabLaporan();
             muatDataLaporan(true, false);
@@ -4822,8 +6083,7 @@
             renderDaftarRiwayat();
           }
         } else {
-          const msg = (gasJson && gasJson.message) || (phpJson && phpJson.message) || "Gagal menghapus transaksi.";
-          showToast(msg, "error");
+          showToast((res && res.message) || "Gagal menghapus transaksi.", "error");
         }
       } catch (e) {
         showToast("Gagal terhubung ke server saat menghapus.", "error");
@@ -4850,8 +6110,8 @@
       perbaruiUIStatusAdmin();
 
       if (isAdminLoggedIn()) {
-        muatSaldoHeaderAdmin(false);
         muatConfigPgAdmin(false);
+        muatSaldoHeaderAdmin(false);
       }
 
       const params = new URLSearchParams(window.location.search);
@@ -4869,6 +6129,865 @@
     }
 
     inisialisasiHalaman();
+   // =====================================================================
+    // PANEL KELOLA PRODUK KATALOG (MARIADB) — TAHAP 3B
+    // =====================================================================
+    function formatRupiahProduk(angka) {
+      const n = Math.round(Number(angka) || 0);
+      const prefix = n < 0 ? "-Rp " : "Rp ";
+      return prefix + Math.abs(n).toLocaleString("id-ID");
+    }
+
+    function escapeHtmlProduk(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setProdukFeedback(boxId, msg, tipe = "info") {
+      const el = document.getElementById(boxId);
+      if (!el) return;
+      if (!msg) {
+        el.className = "hidden rounded-xl p-3 text-[11px] font-semibold border leading-relaxed";
+        el.textContent = "";
+        return;
+      }
+      const styles = {
+        ok: "bg-emerald-500/15 border-emerald-500/40 text-emerald-300",
+        err: "bg-red-500/15 border-red-500/40 text-red-300",
+        warn: "bg-amber-500/15 border-amber-500/40 text-amber-300",
+        info: "bg-purple-500/15 border-purple-500/40 text-purple-200"
+      };
+      el.className = "rounded-xl p-3 text-[11px] font-semibold border leading-relaxed " + (styles[tipe] || styles.info);
+      el.textContent = msg;
+    }
+
+    function getAdminHeadersProduk(isJson = true) {
+      return getPhpAuthHeaders(isJson);
+    }
+
+    async function fetchApiProduk(url, options = {}) {
+      const res = await fetch(url, {
+        credentials: "include",
+        ...options
+      });
+      if (res.status === 401) {
+        if (typeof tanganiAuthError === "function") tanganiAuthError();
+        throw new Error("Sesi admin berakhir. Silakan login kembali.");
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.message || data.error || ("HTTP " + res.status));
+      }
+      return data;
+    }
+
+        function bukaModalProdukAdmin() {
+      tutupMenuUtama();
+      const modal = document.getElementById("modal-produk-admin");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setProdukFeedback("produk-feedback-box", "");
+      if (produkListData.length === 0) {
+        muatDaftarProdukAdmin(false);
+      } else {
+        renderMetaProdukAdmin();
+        terapkanFilterProduk(false);
+      }
+    }
+
+    function tutupModalProdukAdmin() {
+      const modal = document.getElementById("modal-produk-admin");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function muatDaftarProdukAdmin(tampilkanToast = true) {
+      const ikon = document.getElementById("ikon-refresh-produk");
+      const label = document.getElementById("produk-status-label");
+      if (ikon) ikon.classList.add("fa-spin");
+      if (label) label.textContent = "Memuat katalog dari MariaDB...";
+
+      try {
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=list&_t=" + Date.now(), {
+          method: "GET",
+          headers: getAdminHeadersProduk(false)
+        });
+
+        produkListData = Array.isArray(data.items) ? data.items : [];
+        produkMetaState = {
+          sourceMode: data.katalog_source_mode || "hybrid",
+          promoAktif: Boolean(data.enable_diskon_promo),
+          masterCount: Number(data.master_count || 0),
+          providers: Array.isArray(data.providers) ? data.providers : [],
+          kategoris: Array.isArray(data.kategoris) ? data.kategoris : [],
+          cronHarga: data.cron_harga || null
+        };
+
+        renderStatistikProduk(data.stats || {});
+        renderMetaProdukAdmin();
+        isiDropdownFilterProduk();
+        terapkanFilterProduk(true);
+
+        if (label) {
+          label.textContent = `${produkListData.length} produk • Master H2H: ${produkMetaState.masterCount}`;
+        }
+        if (tampilkanToast && typeof showToast === "function") {
+          showToast("Katalog produk berhasil diperbarui.", "success");
+        }
+      } catch (err) {
+        if (label) label.textContent = "Gagal memuat katalog";
+        setProdukFeedback("produk-feedback-box", "Gagal memuat katalog: " + err.message, "err");
+      } finally {
+        if (ikon) ikon.classList.remove("fa-spin");
+      }
+    }
+
+    function renderStatistikProduk(stats) {
+      const map = {
+        "pstat-total": stats.total,
+        "pstat-aktif": stats.aktif,
+        "pstat-nonaktif": stats.nonaktif,
+        "pstat-rugi": stats.rugi,
+        "pstat-gangguan": stats.gangguan_h2h,
+        "pstat-manual": stats.modal_manual
+      };
+      Object.keys(map).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(Number(map[id] || 0));
+      });
+    }
+
+    function hitungUlangStatistikDariList() {
+      const s = { total: 0, aktif: 0, nonaktif: 0, rugi: 0, gangguan_h2h: 0, modal_manual: 0 };
+      produkListData.forEach((it) => {
+        s.total++;
+        if (it.aktif) s.aktif++; else s.nonaktif++;
+        if (it.aktif && it.rugi) s.rugi++;
+        if (it.aktif && it.h2h_gangguan) s.gangguan_h2h++;
+        if (it.harga_modal_manual !== null && it.harga_modal_manual !== undefined) s.modal_manual++;
+      });
+      renderStatistikProduk(s);
+    }
+
+    function renderMetaProdukAdmin() {
+      // Source Mode (Hybrid vs MariaDB Only)
+      const isLocked = produkMetaState.sourceMode === "mariadb_only";
+      const badge = document.getElementById("produk-source-badge");
+      const desc = document.getElementById("produk-source-desc");
+      const btnMode = document.getElementById("btn-produk-source-mode");
+
+      if (badge) {
+        badge.textContent = isLocked ? "MariaDB Only" : "Hybrid";
+        badge.className = isLocked
+          ? "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+          : "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35";
+      }
+      if (desc) {
+        desc.textContent = isLocked
+          ? "Terkunci ke MariaDB. Sinkronisasi Google Sheets (sync_daftar_harga.php) diblokir."
+          : "Sinkronisasi Google Sheets masih diizinkan selama uji coba.";
+      }
+      if (btnMode) {
+        btnMode.textContent = isLocked ? "Buka Hybrid" : "Kunci MariaDB";
+        btnMode.className = isLocked
+          ? "px-2.5 py-1.5 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-[10px] font-bold whitespace-nowrap transition active:scale-95 flex-shrink-0"
+          : "px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold whitespace-nowrap transition active:scale-95 flex-shrink-0";
+      }
+
+      // Sakelar Promo
+      const on = Boolean(produkMetaState.promoAktif);
+      const tgl = document.getElementById("produk-promo-toggle");
+      const knob = document.getElementById("produk-promo-knob");
+      if (tgl) {
+        tgl.setAttribute("aria-checked", on ? "true" : "false");
+        tgl.className = "w-11 h-6 rounded-full p-0.5 transition flex-shrink-0 flex items-center " + (on ? "bg-purple-500" : "bg-gray-600");
+      }
+      if (knob) {
+        knob.className = "w-5 h-5 rounded-full bg-white shadow transform transition " + (on ? "translate-x-5" : "translate-x-0");
+      }
+
+      // Status Cron H2H
+      const cronEl = document.getElementById("produk-cron-status");
+      if (cronEl) {
+        const c = produkMetaState.cronHarga;
+        if (!c || !c.last_run_at) {
+          cronEl.textContent = "Belum pernah berjalan.";
+        } else {
+          const st = String(c.last_status || "").toUpperCase();
+          cronEl.textContent = `[${st}] ${c.last_run_at} — ${c.last_message || ""}`;
+        }
+      }
+    }
+
+    function isiDropdownFilterProduk() {
+      const selProv = document.getElementById("produk-filter-provider");
+      if (selProv) {
+        const cur = selProv.value;
+        selProv.innerHTML = `<option value="">Semua Provider</option>` +
+          produkMetaState.providers.map((p) => `<option value="${escapeHtmlProduk(p)}">${escapeHtmlProduk(p)}</option>`).join("");
+        if (produkMetaState.providers.includes(cur)) selProv.value = cur;
+      }
+
+      const dlProv = document.getElementById("pf-provider-list");
+      if (dlProv) {
+        dlProv.innerHTML = produkMetaState.providers.map((p) => `<option value="${escapeHtmlProduk(p)}"></option>`).join("");
+      }
+      const dlKat = document.getElementById("pf-kategori-list");
+      if (dlKat) {
+        dlKat.innerHTML = produkMetaState.kategoris.map((k) => `<option value="${escapeHtmlProduk(k)}"></option>`).join("");
+      }
+    }
+
+    function pilihFilterStatProduk(statusKey) {
+      const sel = document.getElementById("produk-filter-status");
+      if (sel) sel.value = statusKey;
+      terapkanFilterProduk(true);
+    }
+
+    function resetFilterProduk() {
+      const q = document.getElementById("produk-search-input");
+      const p = document.getElementById("produk-filter-provider");
+      const s = document.getElementById("produk-filter-status");
+      if (q) q.value = "";
+      if (p) p.value = "";
+      if (s) s.value = "all";
+      terapkanFilterProduk(true);
+    }
+
+    function terapkanFilterProduk(resetLimit = true) {
+      if (resetLimit) produkRenderLimit = 60;
+      const q = (document.getElementById("produk-search-input")?.value || "").trim().toLowerCase();
+      const prov = (document.getElementById("produk-filter-provider")?.value || "").trim();
+      const stat = (document.getElementById("produk-filter-status")?.value || "all").trim();
+
+      produkFilteredData = produkListData.filter((it) => {
+        if (prov && it.provider !== prov) return false;
+        if (stat === "aktif" && !it.aktif) return false;
+        if (stat === "nonaktif" && it.aktif) return false;
+        if (stat === "rugi" && !(it.aktif && it.rugi)) return false;
+        if (stat === "gangguan" && !(it.aktif && it.h2h_gangguan)) return false;
+        if (stat === "manual" && (it.harga_modal_manual === null || it.harga_modal_manual === undefined)) return false;
+        if (stat === "nomaster" && it.ada_di_master) return false;
+
+        if (q) {
+          const hay = `${it.kode} ${it.nama} ${it.provider} ${it.kategori} ${it.note} ${it.keterangan_full}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      renderListProduk();
+    }
+
+    function tampilkanLebihBanyakProduk() {
+      produkRenderLimit += 60;
+      renderListProduk();
+    }
+
+    function renderListProduk() {
+      const box = document.getElementById("produk-list-container");
+      const countEl = document.getElementById("produk-count-label");
+      const btnMore = document.getElementById("btn-produk-load-more");
+      if (!box) return;
+
+      const total = produkFilteredData.length;
+      const tampil = produkFilteredData.slice(0, produkRenderLimit);
+      if (countEl) countEl.textContent = `Menampilkan ${tampil.length} dari ${total} produk`;
+
+      if (tampil.length === 0) {
+        box.innerHTML = `<div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 text-center text-xs text-gray-400">Tidak ada produk yang cocok dengan filter.</div>`;
+        if (btnMore) btnMore.classList.add("hidden");
+        return;
+      }
+
+      box.innerHTML = tampil.map((it) => {
+        const kodeEsc = escapeHtmlProduk(it.kode);
+        const kodeAttr = JSON.stringify(it.kode).replace(/"/g, "&quot;");
+        const isAktif = Boolean(it.aktif);
+        const badgeGangguan = it.h2h_gangguan
+          ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35">GANGGUAN</span>` : "";
+        const badgeRugi = it.rugi
+          ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/35">RUGI</span>` : "";
+        const badgeModal = it.modal_sumber === "manual"
+          ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/35">Modal Man.</span>`
+          : (!it.ada_di_master ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-700 text-gray-300 border border-gray-600">Non-Master</span>` : "");
+
+        const marginClass = it.margin < 0 ? "text-red-400" : (it.margin === 0 ? "text-amber-300" : "text-emerald-400");
+
+        return `
+          <div class="bg-gray-800 border ${it.rugi && isAktif ? "border-red-500/50" : "border-gray-700"} rounded-2xl p-3 space-y-2 ${!isAktif ? "opacity-65" : ""}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/35 px-1.5 py-0.5 rounded">${kodeEsc}</span>
+                  <span class="text-[10px] text-gray-400">${escapeHtmlProduk(it.provider)}</span>
+                  ${badgeGangguan}${badgeRugi}${badgeModal}
+                </div>
+                <p class="text-xs font-bold text-white mt-1 leading-snug">${escapeHtmlProduk(it.nama)}</p>
+                <p class="text-[10px] text-gray-400">${escapeHtmlProduk(it.kategori)}</p>
+              </div>
+              <button type="button" onclick="toggleAktifProduk(${kodeAttr})" class="px-2 py-1 rounded-lg text-[10px] font-bold flex-shrink-0 transition active:scale-95 ${isAktif ? "bg-emerald-600 text-white" : "bg-gray-700 text-gray-300"}">
+                ${isAktif ? "AKTIF" : "OFF"}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 bg-gray-900 border border-gray-700 rounded-xl p-2 text-[10px]">
+              <div>
+                <span class="block text-gray-400">Jual</span>
+                <span class="font-bold text-blue-300">${formatRupiahProduk(it.harga_jual)}</span>
+              </div>
+              <div>
+                <span class="block text-gray-400">Modal (${escapeHtmlProduk(it.modal_sumber)})</span>
+                <span class="font-bold text-gray-200">${formatRupiahProduk(it.modal_efektif)}</span>
+              </div>
+              <div>
+                <span class="block text-gray-400">Laba</span>
+                <span class="font-extrabold ${marginClass}">${formatRupiahProduk(it.margin)}</span>
+              </div>
+            </div>
+
+            <div class="flex gap-1.5">
+              <button type="button" onclick="bukaQuickPrice(${kodeAttr})" class="flex-1 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-blue-300 text-[10px] font-bold transition active:scale-95">
+                <i class="fas fa-tag mr-1"></i>Harga
+              </button>
+              <button type="button" onclick="bukaFormEditProduk(${kodeAttr})" class="flex-1 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-purple-300 text-[10px] font-bold transition active:scale-95">
+                <i class="fas fa-edit mr-1"></i>Edit
+              </button>
+              <button type="button" onclick="bukaKonfirmasiHapusProduk(${kodeAttr})" class="px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/35 border border-red-500/35 text-red-300 text-[10px] font-bold transition active:scale-95">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (btnMore) {
+        if (total > tampil.length) {
+          btnMore.classList.remove("hidden");
+          btnMore.textContent = `Tampilkan Lebih Banyak (sisa ${total - tampil.length})`;
+        } else {
+          btnMore.classList.add("hidden");
+        }
+      }
+    }
+
+    function updateItemDiStateProduk(newItem) {
+      if (!newItem || !newItem.kode) return;
+      const idx = produkListData.findIndex((x) => x.kode === newItem.kode);
+      if (idx >= 0) {
+        produkListData[idx] = newItem;
+      } else {
+        produkListData.unshift(newItem);
+      }
+      hitungUlangStatistikDariList();
+      terapkanFilterProduk(false);
+    }
+
+    // ---- 1. TOGGLE AKTIF / NONAKTIF ----
+    async function toggleAktifProduk(kode) {
+      try {
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=toggle_aktif", {
+          method: "POST",
+          headers: getAdminHeadersProduk(true),
+          body: JSON.stringify({ kode })
+        });
+        if (data.item) updateItemDiStateProduk(data.item);
+        if (typeof showToast === "function") showToast(data.message || "Status diperbarui.", "success");
+      } catch (err) {
+        setProdukFeedback("produk-feedback-box", "Gagal ubah status: " + err.message, "err");
+      }
+    }
+
+    // ---- 2. QUICK PRICE ----
+    function bukaQuickPrice(kode) {
+      const it = produkListData.find((x) => x.kode === kode);
+      if (!it) return;
+      produkQpAktif = it;
+      document.getElementById("qp-kode-badge").textContent = it.kode;
+      document.getElementById("qp-nama").textContent = it.nama;
+      document.getElementById("qp-ref-h2h").textContent = it.ada_di_master
+        ? `Modal H2H OKEConnect: ${formatRupiahProduk(it.harga_modal_h2h)}`
+        : "Tidak ada di master_produk (isi Modal Manual jika perlu).";
+      document.getElementById("qp-harga-jual").value = it.harga_jual;
+      document.getElementById("qp-modal-manual").value = (it.harga_modal_manual !== null && it.harga_modal_manual !== undefined) ? it.harga_modal_manual : "";
+      setProdukFeedback("qp-feedback-box", "");
+      hitungPreviewQuickPrice();
+      const modal = document.getElementById("modal-quick-price");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function tutupQuickPrice() {
+      const modal = document.getElementById("modal-quick-price");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      produkQpAktif = null;
+    }
+
+    function hitungPreviewQuickPrice() {
+      if (!produkQpAktif) return;
+      const jual = Number(document.getElementById("qp-harga-jual").value || 0);
+      const manRaw = document.getElementById("qp-modal-manual").value.trim();
+      const modalEf = manRaw !== "" ? Number(manRaw) : Number(produkQpAktif.harga_modal_h2h || 0);
+      const margin = jual - modalEf;
+      const el = document.getElementById("qp-preview-margin");
+      el.textContent = formatRupiahProduk(margin);
+      el.className = "font-extrabold text-sm " + (margin < 0 ? "text-red-400" : (margin === 0 ? "text-amber-300" : "text-emerald-400"));
+    }
+
+    async function simpanQuickPrice(e) {
+      e.preventDefault();
+      if (!produkQpAktif || produkSedangSimpan) return;
+      produkSedangSimpan = true;
+      const btn = document.getElementById("btn-qp-simpan");
+      if (btn) btn.disabled = true;
+
+      const payload = {
+        kode: produkQpAktif.kode,
+        harga_jual: document.getElementById("qp-harga-jual").value,
+        harga_modal_manual: document.getElementById("qp-modal-manual").value.trim()
+      };
+
+      try {
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=quick_price", {
+          method: "POST",
+          headers: getAdminHeadersProduk(true),
+          body: JSON.stringify(payload)
+        });
+        if (data.item) updateItemDiStateProduk(data.item);
+        tutupQuickPrice();
+        if (typeof showToast === "function") showToast(data.message || "Harga diperbarui.", "success");
+      } catch (err) {
+        setProdukFeedback("qp-feedback-box", err.message, "err");
+      } finally {
+        produkSedangSimpan = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ---- 3. FORM TAMBAH / EDIT PRODUK ----
+    let pfRefModalH2h = 0;
+
+    function bukaFormProdukBaru(prefill = null) {
+      document.getElementById("pf-title").textContent = prefill ? "Tambah dari Master H2H" : "Tambah Produk Baru";
+      document.getElementById("pf-mode").value = "create";
+      document.getElementById("pf-old-kode").value = "";
+      document.getElementById("pf-kode").value = prefill ? prefill.kode : "";
+      document.getElementById("pf-urutan").value = "";
+      document.getElementById("pf-nama").value = prefill ? prefill.produk : "";
+      document.getElementById("pf-provider").value = "";
+      document.getElementById("pf-kategori").value = prefill ? (prefill.kategori || "") : "";
+      document.getElementById("pf-harga-jual").value = prefill ? (Number(prefill.harga_modal || 0) + 2000) : "";
+      document.getElementById("pf-modal-manual").value = "";
+      document.getElementById("pf-ket-full").value = prefill ? (prefill.keterangan || "") : "";
+      document.getElementById("pf-note").value = "";
+      document.getElementById("pf-aktif").checked = true;
+      pfRefModalH2h = prefill ? Number(prefill.harga_modal || 0) : 0;
+      document.getElementById("pf-ref-h2h").textContent = prefill
+        ? `Modal H2H: ${formatRupiahProduk(pfRefModalH2h)}`
+        : "Modal H2H: (otomatis jika kode ada di master)";
+      setProdukFeedback("pf-feedback-box", "");
+      hitungPreviewMarginForm();
+
+      const modal = document.getElementById("modal-produk-form");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function bukaFormEditProduk(kode) {
+      const it = produkListData.find((x) => x.kode === kode);
+      if (!it) return;
+      document.getElementById("pf-title").textContent = "Edit Produk: " + it.kode;
+      document.getElementById("pf-mode").value = "edit";
+      document.getElementById("pf-old-kode").value = it.kode;
+      document.getElementById("pf-kode").value = it.kode;
+      document.getElementById("pf-urutan").value = it.urutan;
+      document.getElementById("pf-nama").value = it.nama;
+      document.getElementById("pf-provider").value = it.provider;
+      document.getElementById("pf-kategori").value = it.kategori;
+      document.getElementById("pf-harga-jual").value = it.harga_jual;
+      document.getElementById("pf-modal-manual").value = (it.harga_modal_manual !== null && it.harga_modal_manual !== undefined) ? it.harga_modal_manual : "";
+      document.getElementById("pf-ket-full").value = (it.keterangan_full && it.keterangan_full !== "-") ? it.keterangan_full : "";
+      document.getElementById("pf-note").value = (it.note && it.note !== "-") ? it.note : "";
+      document.getElementById("pf-aktif").checked = Boolean(it.aktif);
+      pfRefModalH2h = Number(it.harga_modal_h2h || 0);
+      document.getElementById("pf-ref-h2h").textContent = it.ada_di_master
+        ? `Modal H2H: ${formatRupiahProduk(pfRefModalH2h)}`
+        : "Tidak ada di master_produk";
+      setProdukFeedback("pf-feedback-box", "");
+      hitungPreviewMarginForm();
+
+      const modal = document.getElementById("modal-produk-form");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function tutupFormProduk() {
+      const modal = document.getElementById("modal-produk-form");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function hitungPreviewMarginForm() {
+      const jual = Number(document.getElementById("pf-harga-jual").value || 0);
+      const manRaw = document.getElementById("pf-modal-manual").value.trim();
+      const modalEf = manRaw !== "" ? Number(manRaw) : pfRefModalH2h;
+      const margin = jual - modalEf;
+      const el = document.getElementById("pf-preview-margin");
+      el.textContent = "Laba: " + formatRupiahProduk(margin);
+      el.className = "font-extrabold flex-shrink-0 " + (margin < 0 ? "text-red-400" : (margin === 0 ? "text-amber-300" : "text-emerald-400"));
+    }
+
+    async function simpanFormProduk(e) {
+      e.preventDefault();
+      if (produkSedangSimpan) return;
+      produkSedangSimpan = true;
+      const btn = document.getElementById("btn-pf-simpan");
+      if (btn) btn.disabled = true;
+
+      const oldKode = document.getElementById("pf-old-kode").value.trim();
+      const newKode = document.getElementById("pf-kode").value.trim();
+      const payload = {
+        mode: document.getElementById("pf-mode").value,
+        old_kode: oldKode,
+        kode: newKode,
+        urutan: document.getElementById("pf-urutan").value.trim(),
+        nama: document.getElementById("pf-nama").value.trim(),
+        provider: document.getElementById("pf-provider").value.trim(),
+        kategori: document.getElementById("pf-kategori").value.trim(),
+        harga_jual: document.getElementById("pf-harga-jual").value,
+        harga_modal_manual: document.getElementById("pf-modal-manual").value.trim(),
+        keterangan_full: document.getElementById("pf-ket-full").value.trim(),
+        note: document.getElementById("pf-note").value.trim(),
+        aktif: document.getElementById("pf-aktif").checked ? 1 : 0
+      };
+
+      try {
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=save", {
+          method: "POST",
+          headers: getAdminHeadersProduk(true),
+          body: JSON.stringify(payload)
+        });
+        if (oldKode && oldKode !== newKode) {
+          produkListData = produkListData.filter((x) => x.kode !== oldKode);
+        }
+        if (data.item) updateItemDiStateProduk(data.item);
+        tutupFormProduk();
+        if (typeof showToast === "function") showToast(data.message || "Produk tersimpan.", "success");
+      } catch (err) {
+        setProdukFeedback("pf-feedback-box", err.message, "err");
+      } finally {
+        produkSedangSimpan = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ---- 4. HAPUS PRODUK ----
+    function bukaKonfirmasiHapusProduk(kode) {
+      const it = produkListData.find((x) => x.kode === kode);
+      if (!it) return;
+      produkHapusAktif = it;
+      document.getElementById("hapus-produk-kode").textContent = it.kode;
+      document.getElementById("hapus-produk-nama").textContent = it.nama;
+      document.getElementById("hapus-produk-provider").textContent = it.provider;
+      document.getElementById("hapus-produk-harga").textContent = formatRupiahProduk(it.harga_jual);
+      const modal = document.getElementById("modal-hapus-produk");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function tutupModalHapusProduk() {
+      const modal = document.getElementById("modal-hapus-produk");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      produkHapusAktif = null;
+    }
+
+    async function eksekusiHapusProduk() {
+      if (!produkHapusAktif) return;
+      const btn = document.getElementById("btn-konfirmasi-hapus-produk");
+      if (btn) btn.disabled = true;
+      const kode = produkHapusAktif.kode;
+
+      try {
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=delete", {
+          method: "POST",
+          headers: getAdminHeadersProduk(true),
+          body: JSON.stringify({ kode })
+        });
+        produkListData = produkListData.filter((x) => x.kode !== kode);
+        hitungUlangStatistikDariList();
+        terapkanFilterProduk(false);
+        tutupModalHapusProduk();
+        if (typeof showToast === "function") showToast(data.message || "Produk dihapus.", "success");
+      } catch (err) {
+        setProdukFeedback("produk-feedback-box", "Gagal menghapus: " + err.message, "err");
+        tutupModalHapusProduk();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ---- 5. JELAJAHI MASTER_PRODUK (OKECONNECT) ----
+    function bukaModalMasterH2h() {
+      const modal = document.getElementById("modal-master-h2h");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (masterSearchResults.length === 0) cariMasterProdukAdmin();
+    }
+
+    function tutupModalMasterH2h() {
+      const modal = document.getElementById("modal-master-h2h");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function cariMasterProdukAdmin() {
+      const q = (document.getElementById("master-search-input")?.value || "").trim();
+      const kat = (document.getElementById("master-filter-kat")?.value || "").trim();
+      const onlyNew = document.getElementById("master-only-new")?.checked ? "1" : "0";
+      const listEl = document.getElementById("master-list-container");
+      const countEl = document.getElementById("master-count-label");
+      if (listEl) listEl.innerHTML = `<div class="text-center text-xs text-gray-400 py-6">Mencari di master_produk...</div>`;
+
+      try {
+        const url = `${API_PRODUK_ADMIN_URL}?action=search_master&q=${encodeURIComponent(q)}&kategori=${encodeURIComponent(kat)}&only_new=${onlyNew}&limit=60`;
+        const data = await fetchApiProduk(url, { method: "GET", headers: getAdminHeadersProduk(false) });
+
+        masterSearchResults = Array.isArray(data.items) ? data.items : [];
+        const selKat = document.getElementById("master-filter-kat");
+        if (selKat && Array.isArray(data.kategoris) && selKat.options.length <= 1) {
+          selKat.innerHTML = `<option value="">Semua Kategori H2H</option>` +
+            data.kategoris.map((k) => `<option value="${escapeHtmlProduk(k)}">${escapeHtmlProduk(k)}</option>`).join("");
+        }
+        if (countEl) countEl.textContent = `Ditemukan ${masterSearchResults.length} produk (maks 60 ditampilkan).`;
+
+        if (masterSearchResults.length === 0) {
+          listEl.innerHTML = `<div class="text-center text-xs text-gray-400 py-6">Tidak ada hasil di master_produk.</div>`;
+          return;
+        }
+        listEl.innerHTML = masterSearchResults.map((m, idx) => `
+          <div class="bg-gray-900 border border-gray-700 rounded-xl p-2.5 flex items-start justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-mono font-bold text-purple-300">${escapeHtmlProduk(m.kode)}</span>
+                ${m.gangguan ? `<span class="text-[9px] px-1 rounded bg-amber-500/20 text-amber-300">GANGGUAN</span>` : ""}
+                ${m.sudah_dijual ? `<span class="text-[9px] px-1 rounded bg-emerald-500/20 text-emerald-300">DIJUAL</span>` : ""}
+              </div>
+              <p class="font-semibold text-white text-[11px] leading-snug mt-0.5">${escapeHtmlProduk(m.produk)}</p>
+              <p class="text-[10px] text-gray-400">${escapeHtmlProduk(m.kategori)} • Modal: <b class="text-emerald-400">${formatRupiahProduk(m.harga_modal)}</b></p>
+            </div>
+            <button type="button" onclick="pilihProdukDariMaster(${idx})" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold flex-shrink-0">
+              + Ambil
+            </button>
+          </div>
+        `).join("");
+      } catch (err) {
+        if (listEl) listEl.innerHTML = `<div class="text-center text-xs text-red-400 py-6">${escapeHtmlProduk(err.message)}</div>`;
+      }
+    }
+
+    function pilihProdukDariMaster(idx) {
+      const m = masterSearchResults[idx];
+      if (!m) return;
+      tutupModalMasterH2h();
+      bukaFormProdukBaru(m);
+    }
+
+    // ---- 6. TARIK HARGA H2H MANUAL ----
+    async function syncHargaH2hManual() {
+      if (produkSedangSyncH2h) return;
+      produkSedangSyncH2h = true;
+      const ikon = document.getElementById("ikon-sync-h2h");
+      if (ikon) ikon.className = "fas fa-spinner fa-spin";
+      setProdukFeedback("produk-feedback-box", "Menarik data harga terbaru dari OKEConnect...", "info");
+
+      try {
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=sync_h2h_now", {
+          method: "POST",
+          headers: getAdminHeadersProduk(true),
+          body: JSON.stringify({})
+        });
+        setProdukFeedback("produk-feedback-box", data.message || "Sinkronisasi H2H berhasil!", "ok");
+        await muatDaftarProdukAdmin(false);
+      } catch (err) {
+        setProdukFeedback("produk-feedback-box", "Gagal tarik H2H: " + err.message, "err");
+      } finally {
+        produkSedangSyncH2h = false;
+        if (ikon) ikon.className = "fas fa-cloud-download-alt";
+      }
+    }
+
+    // ---- 7. KUNCI / BUKA KUNCI MARIADB (katalog_source_mode) ----
+    async function toggleSourceModeProduk() {
+      const targetMode = produkMetaState.sourceMode === "mariadb_only" ? "hybrid" : "mariadb_only";
+      const pesanKonfirmasi = targetMode === "mariadb_only"
+        ? "Kunci katalog ke MariaDB? Setelah ini, tombol sinkronisasi Google Sheets (sync_daftar_harga.php) akan ditolak agar tidak menimpa data web."
+        : "Buka kembali mode Hybrid (Google Sheets diizinkan menulis ulang ke MariaDB)?";
+      if (!confirm(pesanKonfirmasi)) return;
+
+      try {
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=set_source_mode", {
+          method: "POST",
+          headers: getAdminHeadersProduk(true),
+          body: JSON.stringify({ mode: targetMode })
+        });
+        produkMetaState.sourceMode = data.katalog_source_mode || targetMode;
+        renderMetaProdukAdmin();
+        setProdukFeedback("produk-feedback-box", data.message, "ok");
+      } catch (err) {
+        setProdukFeedback("produk-feedback-box", "Gagal ubah mode katalog: " + err.message, "err");
+      }
+    }
+
+    // ---- 8. SAKELAR PROMO (enable_diskon_promo via api_config_admin.php) ----
+    async function togglePromoDiskonProduk() {
+      const targetVal = !produkMetaState.promoAktif;
+      try {
+        const data = await fetchApiProduk(API_CONFIG_ADMIN_URL + "?action=update_setting", {
+          method: "POST",
+          headers: getAdminHeadersProduk(true),
+          body: JSON.stringify({ key: "enable_diskon_promo", value: targetVal ? "1" : "0" })
+        });
+        produkMetaState.promoAktif = targetVal;
+        renderMetaProdukAdmin();
+        if (typeof showToast === "function") {
+          showToast(data.message || ("Promo " + (targetVal ? "DIAKTIFKAN" : "DINONAKTIFKAN")), "success");
+        }
+      } catch (err) {
+        setProdukFeedback("produk-feedback-box", "Gagal ubah sakelar promo: " + err.message, "err");
+      }
+    }
+
+    // ---- 9. EXPORT CSV ----
+    async function exportCsvProduk(sep = "semi") {
+      try {
+        const res = await fetch(`${API_PRODUK_ADMIN_URL}?action=export_csv&sep=${encodeURIComponent(sep)}&_t=${Date.now()}`, {
+          method: "GET",
+          credentials: "include",
+          headers: getAdminHeadersProduk(false)
+        });
+        if (res.status === 401) {
+          if (typeof tanganiAuthError === "function") tanganiAuthError();
+          return;
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `katalog_deka_reload_${sep}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        if (typeof showToast === "function") showToast("File CSV berhasil diunduh.", "success");
+      } catch (err) {
+        setProdukFeedback("produk-feedback-box", "Gagal export CSV: " + err.message, "err");
+      }
+    }
+
+    // ---- 10. IMPORT CSV (DRY-RUN PREVIEW + SIMPAN) ----
+    function bukaModalImportCsv() {
+      resetPreviewCsv();
+      setProdukFeedback("csv-feedback-box", "");
+      const modal = document.getElementById("modal-import-csv");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function tutupModalImportCsv() {
+      const modal = document.getElementById("modal-import-csv");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function onPilihFileCsv(e) {
+      const f = e.target.files?.[0];
+      const lbl = document.getElementById("csv-file-label");
+      if (lbl) lbl.textContent = f ? f.name : "Pilih File .csv (Maks 2 MB)";
+      resetPreviewCsv();
+    }
+
+    function resetPreviewCsv() {
+      csvPreviewReady = false;
+      const prevBox = document.getElementById("csv-preview-box");
+      if (prevBox) {
+        prevBox.classList.add("hidden");
+        prevBox.innerHTML = "";
+      }
+      const btnCommit = document.getElementById("btn-csv-commit");
+      if (btnCommit) {
+        btnCommit.disabled = true;
+        btnCommit.className = "flex-1 bg-gray-700 text-gray-400 font-bold py-2.5 rounded-xl transition text-xs cursor-not-allowed";
+      }
+    }
+
+    async function prosesImportCsv(dryRun = true) {
+      if (!dryRun && !csvPreviewReady) return;
+      if (!dryRun && !confirm("Yakin menyimpan perubahan CSV ini ke database daftar_harga?")) return;
+
+      const fileInput = document.getElementById("csv-file-input");
+      const pasteText = (document.getElementById("csv-paste-input")?.value || "").trim();
+      const replaceMissing = document.getElementById("csv-replace-missing")?.checked ? "1" : "0";
+      const file = fileInput?.files?.[0] || null;
+
+      if (!file && !pasteText) {
+        setProdukFeedback("csv-feedback-box", "Pilih file .csv atau tempel teks CSV terlebih dahulu.", "warn");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("dry_run", dryRun ? "1" : "0");
+      fd.append("replace_missing", replaceMissing);
+      if (file) fd.append("file", file);
+      else fd.append("csv_text", pasteText);
+
+            const headers = getPhpAuthHeaders(false);
+
+      try {
+        setProdukFeedback("csv-feedback-box", dryRun ? "Menganalisis CSV..." : "Menyimpan ke database...", "info");
+        const data = await fetchApiProduk(API_PRODUK_ADMIN_URL + "?action=import_csv", {
+          method: "POST",
+          headers,
+          body: fd
+        });
+
+        if (dryRun) {
+          csvPreviewReady = true;
+          const prevBox = document.getElementById("csv-preview-box");
+          if (prevBox) {
+            prevBox.classList.remove("hidden");
+            const contoh = (data.contoh_perubahan_harga || []).slice(0, 5)
+              .map((c) => `<li><code>${escapeHtmlProduk(c.kode)}</code>: ${formatRupiahProduk(c.lama)} → <b>${formatRupiahProduk(c.baru)}</b></li>`).join("");
+            prevBox.innerHTML = `
+              <p class="font-bold text-emerald-300">Hasil Preview (${escapeHtmlProduk(data.delimiter || "-")})</p>
+              <p>Total baris valid: <b>${data.total_baris}</b> • Baru: <b class="text-emerald-400">${data.tambah_baru}</b> • Update: <b class="text-blue-300">${data.update}</b> • Hapus: <b class="text-red-400">${data.akan_dihapus || 0}</b></p>
+              ${contoh ? `<ul class="list-disc list-inside text-[10px] text-gray-300 mt-1">${contoh}</ul>` : ""}
+            `;
+          }
+          const btnCommit = document.getElementById("btn-csv-commit");
+          if (btnCommit) {
+            btnCommit.disabled = false;
+            btnCommit.className = "flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition text-xs";
+          }
+          setProdukFeedback("csv-feedback-box", data.message || "Preview siap. Klik '2. Simpan DB' untuk menerapkan.", "ok");
+        } else {
+          setProdukFeedback("csv-feedback-box", data.message || "Import CSV berhasil!", "ok");
+          resetPreviewCsv();
+          await muatDaftarProdukAdmin(false);
+        }
+      } catch (err) {
+        setProdukFeedback("csv-feedback-box", err.message, "err");
+      }
+    }
+
   </script>
 </body>
 </html>
